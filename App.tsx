@@ -1,0 +1,301 @@
+import React, { useState, createContext, useEffect } from 'react';
+import { HashRouter, Routes, Route, Navigate } from 'react-router-dom';
+import Layout from './components/Layout';
+import Home from './pages/Home';
+import Generator from './pages/Generator';
+import Results from './pages/Results';
+import StudyPlan from './pages/StudyPlan';
+import Settings from './pages/Settings';
+import LiveClass from './pages/LiveClass';
+import Quiz from './pages/Quiz';
+import Presentation from './pages/Presentation';
+import SmartNotebook from './pages/SmartNotebook';
+import Toolkit from './pages/Toolkit';
+import { AgeGroup, LearningStyle, AppState, AppContextType, LekoResponse, UserProfile, Note, FlashcardDeck, StudyTask, LiveSession, Subject } from './types';
+
+// Mock Data for Initial State
+const INITIAL_NOTES: Note[] = [
+  { id: '1', title: 'Biology Class - Cells', date: 'Oct 24', content: 'The mitochondria is the powerhouse of the cell.', attachments: [] },
+  { id: '2', title: 'History Project Ideas', date: 'Oct 22', content: 'Focus on the Roman Empire architecture.', attachments: [] },
+];
+
+const INITIAL_DECKS: FlashcardDeck[] = [
+  { 
+      id: '1', 
+      title: 'French Vocabulary', 
+      date: 'Oct 24', 
+      cards: [{ front: 'Bonjour', back: 'Hello' }, { front: 'Chat', back: 'Cat' }] 
+  },
+  { 
+      id: '2', 
+      title: 'Chemical Elements', 
+      date: 'Oct 22', 
+      cards: [{ front: 'H', back: 'Hydrogen' }, { front: 'O', back: 'Oxygen' }] 
+  },
+];
+
+const INITIAL_TASKS: StudyTask[] = [
+    { id: '1', title: 'Math Homework', day: 'Mon', hour: 14, subject: { name: 'Math', color: '#ef4444' }, completed: false },
+    { id: '2', title: 'Read History Ch. 4', day: 'Tue', hour: 10, subject: { name: 'History', color: '#eab308' }, completed: false },
+];
+
+const INITIAL_SUBJECTS: Subject[] = [
+    { name: 'Math', color: '#ef4444' },
+    { name: 'Science', color: '#22c55e' },
+    { name: 'History', color: '#eab308' },
+    { name: 'English', color: '#3b82f6' },
+    { name: 'Art', color: '#a855f7' },
+];
+
+const INITIAL_LIVE: LiveSession[] = [
+    { id: '1', date: 'Oct 24', duration: '15:30', topic: 'Science Q&A' },
+    { id: '2', date: 'Oct 20', duration: '08:45', topic: 'Math Help' },
+];
+
+const initialState: AppState = {
+  userProfile: {
+    name: '',
+    email: '',
+    avatar: null,
+    age: 13
+  },
+  ageGroup: AgeGroup.PRETEEN,
+  learningStyle: LearningStyle.VISUAL,
+  currentResult: null,
+  isGenerating: false,
+  
+  // History States
+  aiHistory: [],
+  notebookHistory: INITIAL_NOTES,
+  flashcardsHistory: INITIAL_DECKS,
+  studyPlan: INITIAL_TASKS,
+  subjects: INITIAL_SUBJECTS,
+  liveHistory: INITIAL_LIVE,
+
+  gamification: {
+    xp: 350,
+    level: 2,
+    streak: 5,
+    challenges: [],
+    pet: { name: 'Leko', stage: 'BABY', mood: 'HAPPY' }
+  },
+  pomodoro: {
+    timeLeft: 25 * 60,
+    isActive: false,
+    mode: 'FOCUS',
+    completedCount: 0
+  }
+};
+
+export const AppContext = createContext<AppContextType>({} as AppContextType);
+
+const App: React.FC = () => {
+  // Load initial state from local storage if available
+  const [state, setState] = useState<AppState>(() => {
+    const savedProfile = localStorage.getItem('leko_profile');
+    const savedAgeGroup = localStorage.getItem('leko_agegroup');
+    
+    // Check Pomodoro Date
+    const lastPomodoroDate = localStorage.getItem('leko_pomodoro_date');
+    const today = new Date().toDateString();
+    const shouldResetPomodoro = lastPomodoroDate !== today;
+
+    // Load subjects if saved
+    const savedSubjects = localStorage.getItem('leko_subjects');
+
+    return {
+      ...initialState,
+      userProfile: savedProfile ? JSON.parse(savedProfile) : initialState.userProfile,
+      ageGroup: savedAgeGroup ? (savedAgeGroup as AgeGroup) : initialState.ageGroup,
+      subjects: savedSubjects ? JSON.parse(savedSubjects) : initialState.subjects,
+      pomodoro: {
+        ...initialState.pomodoro,
+        completedCount: shouldResetPomodoro ? 0 : parseInt(localStorage.getItem('leko_pomodoro_count') || '0')
+      }
+    };
+  });
+
+  // Persistence Effects
+  useEffect(() => {
+    localStorage.setItem('leko_profile', JSON.stringify(state.userProfile));
+  }, [state.userProfile]);
+
+  useEffect(() => {
+    localStorage.setItem('leko_agegroup', state.ageGroup);
+  }, [state.ageGroup]);
+
+  useEffect(() => {
+    localStorage.setItem('leko_subjects', JSON.stringify(state.subjects));
+  }, [state.subjects]);
+
+  useEffect(() => {
+    localStorage.setItem('leko_pomodoro_date', new Date().toDateString());
+    localStorage.setItem('leko_pomodoro_count', state.pomodoro.completedCount.toString());
+  }, [state.pomodoro.completedCount]);
+
+
+  const setUserProfile = (profile: UserProfile) => setState(prev => ({ ...prev, userProfile: profile }));
+  const setAgeGroup = (age: AgeGroup) => setState(prev => ({ ...prev, ageGroup: age }));
+  const setLearningStyle = (style: LearningStyle) => setState(prev => ({ ...prev, learningStyle: style }));
+  const setResult = (result: LekoResponse) => {
+    setState(prev => {
+        const history = prev.aiHistory.filter(h => h.id !== result.id);
+        return {
+            ...prev,
+            currentResult: result,
+            aiHistory: [result, ...history]
+        };
+    });
+  };
+  const setIsGenerating = (isGenerating: boolean) => setState(prev => ({ ...prev, isGenerating }));
+  
+  // Actions
+  const addNote = (note: Note) => setState(prev => ({ ...prev, notebookHistory: [note, ...prev.notebookHistory] }));
+  const deleteNote = (id: string) => setState(prev => ({ ...prev, notebookHistory: prev.notebookHistory.filter(n => n.id !== id) }));
+  
+  const deleteFlashcardDeck = (id: string) => setState(prev => ({ ...prev, flashcardsHistory: prev.flashcardsHistory.filter(d => d.id !== id) }));
+  
+  const deleteAiResult = (id: string) => setState(prev => ({ 
+      ...prev, 
+      aiHistory: prev.aiHistory.filter(r => r.id !== id),
+      currentResult: prev.currentResult?.id === id ? null : prev.currentResult
+  }));
+
+  const addStudyTask = (task: StudyTask) => setState(prev => ({ ...prev, studyPlan: [...prev.studyPlan, task] }));
+  const deleteStudyTask = (id: string) => setState(prev => ({ ...prev, studyPlan: prev.studyPlan.filter(t => t.id !== id) }));
+  
+  // Subject Actions
+  const addSubject = (subject: Subject) => setState(prev => ({ ...prev, subjects: [...prev.subjects, subject] }));
+  const editSubject = (oldName: string, newSubject: Subject) => setState(prev => ({
+      ...prev,
+      subjects: prev.subjects.map(s => s.name === oldName ? newSubject : s),
+      // Update linked tasks
+      studyPlan: prev.studyPlan.map(t => t.subject.name === oldName ? { ...t, subject: newSubject } : t)
+  }));
+  const deleteSubject = (name: string) => setState(prev => ({
+      ...prev,
+      subjects: prev.subjects.filter(s => s.name !== name),
+      studyPlan: prev.studyPlan.filter(t => t.subject.name !== name) // Optional: Remove tasks or keep them orphan? Removing for consistency.
+  }));
+
+  const addLiveSession = (session: LiveSession) => setState(prev => ({ ...prev, liveHistory: [session, ...prev.liveHistory] }));
+  const deleteLiveSession = (id: string) => setState(prev => ({ ...prev, liveHistory: prev.liveHistory.filter(s => s.id !== id) }));
+  
+  const updateXP = (amount: number) => setState(prev => ({ ...prev, gamification: { ...prev.gamification, xp: prev.gamification.xp + amount } }));
+  
+  // Pomodoro
+  const togglePomodoro = () => setState(prev => ({ ...prev, pomodoro: { ...prev.pomodoro, isActive: !prev.pomodoro.isActive } }));
+  const resetPomodoro = () => setState(prev => ({ 
+      ...prev, 
+      pomodoro: { 
+          ...prev.pomodoro, 
+          isActive: false, 
+          timeLeft: prev.pomodoro.mode === 'FOCUS' ? 25 * 60 : 5 * 60 
+      } 
+  }));
+  const switchPomodoroMode = () => setState(prev => {
+      const newMode = prev.pomodoro.mode === 'FOCUS' ? 'BREAK' : 'FOCUS';
+      return { 
+          ...prev, 
+          pomodoro: { 
+              ...prev.pomodoro, 
+              isActive: false, 
+              mode: newMode,
+              timeLeft: newMode === 'FOCUS' ? 25 * 60 : 5 * 60
+          } 
+      };
+  });
+
+  // Timer Effect
+  useEffect(() => {
+    let interval: any = null;
+    if (state.pomodoro.isActive && state.pomodoro.timeLeft > 0) {
+      interval = setInterval(() => {
+        setState(prev => ({
+          ...prev,
+          pomodoro: { ...prev.pomodoro, timeLeft: prev.pomodoro.timeLeft - 1 }
+        }));
+      }, 1000);
+    } else if (state.pomodoro.timeLeft === 0 && state.pomodoro.isActive) {
+       // Timer Done
+       setState(prev => {
+           // Check if date changed during the session (e.g., crossing midnight)
+           const now = new Date();
+           const todayString = now.toDateString();
+           const lastDate = localStorage.getItem('leko_pomodoro_date');
+           
+           let currentCount = prev.pomodoro.completedCount;
+           if (lastDate && lastDate !== todayString) {
+               currentCount = 0; // Reset for new day
+           }
+
+           const isFocus = prev.pomodoro.mode === 'FOCUS';
+           const newCount = isFocus ? currentCount + 1 : currentCount;
+
+           return {
+               ...prev,
+               pomodoro: {
+                   ...prev.pomodoro,
+                   isActive: false,
+                   completedCount: newCount,
+                   mode: isFocus ? 'BREAK' : 'FOCUS',
+                   timeLeft: isFocus ? 5 * 60 : 25 * 60
+               },
+               gamification: {
+                   ...prev.gamification,
+                   xp: prev.gamification.xp + (isFocus ? 50 : 10)
+               }
+           };
+       });
+    }
+    return () => clearInterval(interval);
+  }, [state.pomodoro.isActive, state.pomodoro.timeLeft]);
+
+  const contextValue: AppContextType = {
+    state,
+    setUserProfile,
+    setAgeGroup,
+    setLearningStyle,
+    setResult,
+    setIsGenerating,
+    addNote,
+    deleteNote,
+    deleteFlashcardDeck,
+    deleteAiResult,
+    addStudyTask,
+    deleteStudyTask,
+    addSubject,
+    editSubject,
+    deleteSubject,
+    addLiveSession,
+    deleteLiveSession,
+    updateXP,
+    togglePomodoro,
+    resetPomodoro,
+    switchPomodoroMode
+  };
+
+  return (
+    <AppContext.Provider value={contextValue}>
+      <HashRouter>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/generator" element={<Generator />} />
+            <Route path="/results" element={<Results />} />
+            <Route path="/study-plan" element={<StudyPlan />} />
+            <Route path="/settings" element={<Settings />} />
+            <Route path="/live" element={<LiveClass />} />
+            <Route path="/quiz" element={<Quiz />} />
+            <Route path="/presentation" element={<Presentation />} />
+            <Route path="/notebook" element={<SmartNotebook />} />
+            <Route path="/toolkit" element={<Toolkit />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Layout>
+      </HashRouter>
+    </AppContext.Provider>
+  );
+};
+
+export default App;

@@ -1,0 +1,9 @@
+{
+  "name": "Leko v2 ",
+  "description": "Leko transforms your messy notes, photos, and textbooks into structured plans, flashcards, and easy explanations.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera",
+    "geolocation"
+  ]
+}
