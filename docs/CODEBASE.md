@@ -1,0 +1,159 @@
+# Leko – Codebase Documentation
+
+This document helps developers and AI assistants work effectively in the Leko codebase. It describes architecture, patterns, key files, and conventions.
+
+---
+
+## 1. Project Overview
+
+**Leko** is an AI-powered study companion that turns notes, URLs, and images into structured study guides (outlines, flashcards, quizzes, activities). It targets multiple age groups (Child 5–10, Preteen 11–14, Teen 15–18, Young Adult 18–25, Adult) and adapts content and UI accordingly.
+
+- **Origin:** Prototype from [Google AI Studio](https://ai.studio/apps/drive/1WlA--ka7b3nfB386T4kTMmMqwC0dYitK).
+- **Stack:** React 19, TypeScript, Vite 6, React Router 7, Tailwind (CDN), **Google Gemini** (`@google/genai`), jsPDF, html2canvas, lucide-react.
+- **Run:** `npm install` → set `GEMINI_API_KEY` in `.env.local` → `npm run dev` (port 3000).
+
+---
+
+## 2. Architecture Summary
+
+| Layer | Description |
+|-------|-------------|
+| **State** | Single React Context (`AppContext`) in `App.tsx`. No Redux/Zustand. |
+| **Routing** | `HashRouter` (AI Studio–friendly). Routes defined in `App.tsx`. |
+| **Layout** | `Layout.tsx` wraps all routes: sidebar (desktop), bottom nav (mobile), Pomodoro widget. |
+| **AI** | `services/geminiService.ts` – generate study material, translate; uses structured JSON schema. |
+| **Persistence** | `localStorage` for profile, age group, subjects, Pomodoro count/date. In-memory for history (notes, decks, AI results, live sessions). |
+
+---
+
+## 3. Routes and Pages (Active)
+
+Only these routes are registered in `App.tsx`:
+
+| Path | Component | Purpose |
+|------|-----------|---------|
+| `/` | `Home` | Landing; CTA to Generator. |
+| `/generator` | `Generator` | Input: text, URL, or image → calls Gemini → redirects to Results. |
+| `/results` | `Results` | Displays `currentResult` (title, summary, outline, quick links to Toolkit/Presentation). Age-based UI (e.g. child "picture notes", teen+ outline, Read Aloud for kids, Export for YA). |
+| `/toolkit` | `Toolkit` | Hub for current/history study material: Flashcards, Mind Map, Test (quiz), Activities, Resume (summary). Share, Download (PDFs). Can open with `state: { tab: 'CARDS' \| 'MINDMAP' \| 'TEST' \| 'ACTIVITIES' \| 'SUMMARY' }`. |
+| `/notebook` | `SmartNotebook` | Personal notes (text, voice, draw, camera) + Community feed (mock). PDF export. |
+| `/live` | `LiveClass` | Real-time voice with Gemini Live API; saves session to `liveHistory` if >10s. |
+| `/study-plan` | `StudyPlan` | Weekly planner: subjects (CRUD), tasks (day/hour), drag-drop (week view), Day/Week/Month/Year views. |
+| `/quiz` | `Quiz` | Standalone quiz from `currentResult.quiz`; redirects if no current result. |
+| `/presentation` | `Presentation` | Slide show from `currentResult.outline`; fullscreen. |
+| `/settings` | `Settings` | Profile (name, email), age group (5 options), learning style, offline toggle (UI only). |
+| `*` | `Navigate to "/"` | Fallback. |
+
+**Unused pages (not in router):** `Activities.tsx`, `Community.tsx`, `Creative.tsx`, `Flashcards.tsx`, `StudyTools.tsx`. Equivalent or richer functionality lives in **Toolkit** (Activities, Flashcards, Quiz) and **SmartNotebook** (Community tab).
+
+---
+
+## 4. State and Context
+
+### 4.1 App state (`types.ts` → `AppState`)
+
+- **userProfile:** name, email, avatar, age (drives age-based features).
+- **ageGroup:** `AgeGroup` enum (CHILD, PRETEEN, TEEN, YOUNG_ADULT, ADULT).
+- **learningStyle:** VISUAL | PLAYFUL | STRUCTURED (passed to Gemini).
+- **currentResult:** `LekoResponse | null` – latest AI study guide; drives Results, Quiz, Presentation, Toolkit content.
+- **isGenerating:** boolean for Generator loading.
+- **aiHistory:** `LekoResponse[]` – past generations (Generator sidebar, Toolkit sidebar).
+- **notebookHistory:** `Note[]`.
+- **flashcardsHistory:** `FlashcardDeck[]` (mock data in initial state; not heavily used in current flows).
+- **studyPlan:** `StudyTask[]` – planner tasks.
+- **subjects:** `Subject[]` – used in StudyPlan (color + name).
+- **liveHistory:** `LiveSession[]`.
+- **gamification:** xp, level, streak, challenges, **pet** (PetState – name, stage, mood).
+- **pomodoro:** timeLeft, isActive, mode (FOCUS/BREAK), completedCount.
+
+### 4.2 Context API (`App.tsx`)
+
+- **Consume:** `const { state, setResult, addNote, ... } = useContext(AppContext);`
+- **Exports:** `AppContext` and default `App`. All setters and domain actions (add/delete note, task, subject, live session, Pomodoro, etc.) are on the context value.
+- **Persistence:** `useEffect` hooks sync `userProfile`, `ageGroup`, `subjects`, Pomodoro count/date to `localStorage`. Keys: `leko_profile`, `leko_agegroup`, `leko_subjects`, `leko_pomodoro_date`, `leko_pomodoro_count`.
+
+### 4.3 Important types (`types.ts`)
+
+- **LekoResponse:** id, title, summary, outline (OutlinePoint[]), flashcards, studyPlan (day/tasks), activities, quiz?, timestamp.
+- **OutlinePoint:** point, subpoints, visualKeyword (for child image placeholders).
+- **Note:** id, title, date, content, attachments (base64 strings).
+- **StudyTask:** id, title, day, hour, subject, completed.
+- **Subject:** name, color.
+
+---
+
+## 5. AI / Gemini Integration
+
+- **File:** `services/geminiService.ts`.
+- **API key:** From `process.env.API_KEY` or `process.env.GEMINI_API_KEY` (Vite injects from `.env.local`).
+- **Model:** `gemini-2.5-flash` for generate; `gemini-2.5-flash-native-audio-preview-09-2025` for Live (in LiveClass).
+- **Main function:** `generateStudyMaterial(content, ageGroup, learningStyle, imageBase64?)`:
+  - Builds a system instruction per age group (tone, outline length, quiz, etc.).
+  - Sends text (+ optional image); returns parsed JSON matching `RESPONSE_SCHEMA` (title, summary, outline, flashcards, studyPlan, activities, quiz).
+- **Translation:** `translateStudyMaterial(currentResult, targetLanguage)` – same schema, translated values.
+- **Schema:** Strict `Type.OBJECT` with required fields; see `RESPONSE_SCHEMA` in file. Any new AI response shape should align with `LekoResponse` and this schema.
+
+---
+
+## 6. UI / Styling Conventions
+
+- **Tailwind:** Via CDN in `index.html`; custom theme (leko colors, accent, fonts, keyframes).
+- **Design tokens:**
+  - Primary dark: `#001d3d` (nav, buttons, headings).
+  - Brown/text: `#3e2723`.
+  - Backgrounds: white, `#f0f2f5` (sidebars), `#f8fafc`.
+  - Accent: yellow `#fbbf24`, green, purple in theme.
+- **Fonts:** Inter (sans), Fredoka (display), Lora (serif) – from Google Fonts.
+- **Layout:** Mobile-first; `md:` for sidebar, bottom "liquid glass" nav on mobile; main content in `max-w-6xl` or `max-w-3xl` where appropriate.
+- **Components:** Reusable only `Layout.tsx` and `Pet.tsx`. Pet is the owl mascot (SVG); sizes xs/sm/md/lg/xl; mood HAPPY/SLEEPING/TALKING (beak animation when TALKING).
+
+---
+
+## 7. Key Files Quick Reference
+
+| File | Role |
+|------|------|
+| `App.tsx` | Context provider, initial state, persistence effects, all context actions, route list. |
+| `types.ts` | All shared TypeScript types and enums. |
+| `components/Layout.tsx` | Shell: sidebar nav, mobile bottom nav, Pomodoro widget, main content area. |
+| `components/Pet.tsx` | Owl avatar SVG. |
+| `services/geminiService.ts` | Gemini generate + translate; response schema. |
+| `pages/Generator.tsx` | Form (URL, text, file/camera); calls `generateStudyMaterial`; pushes to history and navigates to Results. |
+| `pages/Results.tsx` | Renders currentResult; age-based layout; links to Toolkit tabs, Presentation; Translate, Share, Offline, Read Aloud (child), Export (YA). |
+| `pages/Toolkit.tsx` | Tabs: Flashcards, Mind Map, Test, Activities, Resume; history + offline docs; PDF downloads (summary, flashcards, quiz, mindmap, activities, full guide). |
+| `pages/SmartNotebook.tsx` | Personal notes (voice, draw, camera), Community tab (mock), PDF export. |
+| `pages/LiveClass.tsx` | Gemini Live connection, mic, playback; appends to liveHistory on disconnect if duration >10s. |
+| `pages/StudyPlan.tsx` | Subjects CRUD, tasks CRUD, calendar views, drag-drop. |
+| `vite.config.ts` | Port 3000, host 0.0.0.0, env for API key, `@` alias to project root. |
+| `index.html` | Tailwind script + config, import map for ESM, fonts. |
+
+---
+
+## 8. Data Flow Highlights
+
+1. **Create study guide:** Generator → `generateStudyMaterial()` → `setResult(result)` + push to `aiHistory` → navigate to Results.
+2. **View/use content:** Results and Toolkit read `currentResult` or `activeItem` (Toolkit can use history item or offline doc). Quiz/Presentation use `currentResult` only.
+3. **Planner:** StudyPlan uses `studyPlan` and `subjects` from context; add/edit/delete via context actions.
+4. **Notes:** SmartNotebook uses `notebookHistory`; add/delete via context; Community is local state (mock).
+5. **Live:** LiveClass uses Gemini Live; on disconnect, optionally `addLiveSession()` with duration/topic.
+
+---
+
+## 9. Environment and Config
+
+- **Env:** `.env.local` with `GEMINI_API_KEY`. Not committed (gitignore `*.local`).
+- **Vite:** `define` injects `process.env.GEMINI_API_KEY` and `process.env.API_KEY` for client bundle.
+- **metadata.json / requestFramePermissions:** Microphone, camera, geolocation (e.g. for AI Studio / embedding).
+
+---
+
+## 10. Guidelines for Future Work
+
+- **New page:** Add route in `App.tsx` and nav item in `Layout.tsx` (`navItems`). Prefer existing patterns (context, Tailwind, mobile nav).
+- **New state:** Prefer extending `AppState` and context in `App.tsx`; persist via `localStorage` in `useEffect` if needed.
+- **New AI endpoint:** Add function in `geminiService.ts`; keep schema aligned with `types.ts` and existing response shape.
+- **New type:** Add to `types.ts` and use across components/services.
+- **Age-specific UI:** Use `state.userProfile.age` or `state.ageGroup` (e.g. Results: child vs teen+ layout; Read Aloud for child; Export for YA).
+- **Unused pages:** Activities, Community, Creative, Flashcards, StudyTools are not routed; use Toolkit and SmartNotebook as the source of truth for features, or refactor/remove the unused files.
+
+This documentation should be updated when adding major features, new routes, or changing state shape or AI contract.
