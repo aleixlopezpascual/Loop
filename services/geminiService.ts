@@ -14,8 +14,16 @@ const RESPONSE_SCHEMA = {
         type: Type.OBJECT,
         properties: {
           point: { type: Type.STRING, description: "Main concept" },
-          subpoints: { type: Type.ARRAY, items: { type: Type.STRING }, description: "Details explaining the concept" },
-          visualKeyword: { type: Type.STRING, description: "A single english keyword to search for an image representing this concept (e.g. 'Volcano', 'DNA', 'Rome')" },
+          subpoints: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING },
+            description: "Details explaining the concept",
+          },
+          visualKeyword: {
+            type: Type.STRING,
+            description:
+              "A single english keyword to search for an image representing this concept (e.g. 'Volcano', 'DNA', 'Rome')",
+          },
         },
         required: ["point", "subpoints", "visualKeyword"],
       },
@@ -37,7 +45,11 @@ const RESPONSE_SCHEMA = {
         type: Type.OBJECT,
         properties: {
           day: { type: Type.STRING, description: "Timeframe (e.g., Day 1, Week 1)" },
-          tasks: { type: Type.ARRAY, items: { type: Type.STRING }, description: "Specific study actions" },
+          tasks: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING },
+            description: "Specific study actions",
+          },
         },
         required: ["day", "tasks"],
       },
@@ -59,12 +71,19 @@ const RESPONSE_SCHEMA = {
         type: Type.OBJECT,
         properties: {
           question: { type: Type.STRING, description: "A multiple choice question" },
-          options: { type: Type.ARRAY, items: { type: Type.STRING }, description: "4 possible answers" },
-          correctAnswer: { type: Type.INTEGER, description: "The index (0-3) of the correct answer" }
+          options: {
+            type: Type.ARRAY,
+            items: { type: Type.STRING },
+            description: "4 possible answers",
+          },
+          correctAnswer: {
+            type: Type.INTEGER,
+            description: "The index (0-3) of the correct answer",
+          },
         },
-        required: ["question", "options", "correctAnswer"]
-      }
-    }
+        required: ["question", "options", "correctAnswer"],
+      },
+    },
   },
   required: ["title", "summary", "outline", "flashcards", "studyPlan", "activities", "quiz"],
 };
@@ -75,9 +94,8 @@ export const generateStudyMaterial = async (
   learningStyle: LearningStyle,
   imageBase64?: string
 ): Promise<LekoResponse> => {
-  
   let systemInstruction = `You are Leko, an AI Educational Assistant. `;
-  
+
   // Custom logic for granular age groups
   switch (ageGroup) {
     case AgeGroup.CHILD: // 5-10
@@ -131,14 +149,16 @@ export const generateStudyMaterial = async (
   const prompt = `Transform the following content (which may include text, URL, or images) into a structured study guide: \n\n${content}`;
 
   try {
-    const parts: any[] = [{ text: prompt }];
-    
+    const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
+      { text: prompt },
+    ];
+
     if (imageBase64) {
       parts.unshift({
         inlineData: {
           mimeType: "image/jpeg",
-          data: imageBase64
-        }
+          data: imageBase64,
+        },
       });
     }
 
@@ -146,22 +166,21 @@ export const generateStudyMaterial = async (
       model: "gemini-2.5-flash",
       contents: {
         role: "user",
-        parts: parts
+        parts: parts,
       },
       config: {
         systemInstruction: systemInstruction,
         responseMimeType: "application/json",
         responseSchema: RESPONSE_SCHEMA,
-        temperature: 0.7, 
-        thinkingConfig: { thinkingBudget: 0 }
-      }
+        temperature: 0.7,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
     });
 
     const text = response.text;
     if (!text) throw new Error("No response generated");
-    
-    return JSON.parse(text) as LekoResponse;
 
+    return JSON.parse(text) as LekoResponse;
   } catch (error) {
     console.error("Gemini Generation Error:", error);
     throw error;
@@ -173,19 +192,19 @@ export const translateStudyMaterial = async (
   targetLanguage: string
 ): Promise<LekoResponse> => {
   const prompt = `Translate the following study guide JSON into ${targetLanguage}. Maintain the exact same JSON structure and keys. Only translate the values (text content).`;
-  
+
   try {
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
       contents: {
         role: "user",
-        parts: [{ text: prompt + "\n\n" + JSON.stringify(currentResult) }]
+        parts: [{ text: prompt + "\n\n" + JSON.stringify(currentResult) }],
       },
       config: {
         responseMimeType: "application/json",
         responseSchema: RESPONSE_SCHEMA,
-        thinkingConfig: { thinkingBudget: 0 }
-      }
+        thinkingConfig: { thinkingBudget: 0 },
+      },
     });
 
     const text = response.text;

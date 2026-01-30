@@ -1,0 +1,12 @@
+---
+description: Protocol for running tests before commit. Only apply when the user is about to commit or asks to commit.
+globs: ["**/*.ts", "**/*.tsx"]
+---
+
+# Atomic Commit Protocol
+
+**Only follow this protocol when the user is about to commit or explicitly asks you to commit.**
+
+1. Run `npm run test:run`.
+2. If tests pass: run `git add .` and `git commit -m "<short descriptive message>"`. Use a conventional-style message (e.g. `feat: add X`, `fix: Y`).
+3. If tests fail: fix the code. Do not commit until tests pass.

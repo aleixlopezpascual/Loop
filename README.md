@@ -73,9 +73,11 @@ The **Community** section (inside the Notebook) lets you **browse notes shared b
 
 2. **Set your Gemini API key:**  
    Copy [.env.example](.env.example) to `.env.local` and add your key:
+
    ```bash
    GEMINI_API_KEY=your_key_here
    ```
+
    Get a key at [Google AI Studio](https://aistudio.google.com/apikey).
 
 3. **Start the app:**  
@@ -92,4 +94,4 @@ You can also run or deploy this app from [Google AI Studio](https://ai.studio/ap
 
 ## Documentation
 
-For developers and contributors: **architecture, routes, state, AI integration**, and conventions are documented in the **[docs](./docs)** folder. Start with [docs/CODEBASE.md](./docs/CODEBASE.md).
+For developers and contributors: **architecture, routes, state, AI integration**, and conventions are documented in the **[docs](docs/)** folder. Start with **[docs/CODEBASE.md](docs/CODEBASE.md)** (open that path in your editor if the link doesn’t work).
