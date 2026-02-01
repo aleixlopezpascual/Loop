@@ -2,6 +2,8 @@
 import React, { useState, createContext, useEffect } from "react";
 import { HashRouter, Routes, Route, Navigate } from "react-router-dom";
 import Layout from "./components/Layout";
+import RequireAuth from "./components/RequireAuth";
+import RequireRole from "./components/RequireRole";
 import Home from "./pages/Home";
 import Generator from "./pages/Generator";
 import Results from "./pages/Results";
@@ -12,8 +14,14 @@ import Quiz from "./pages/Quiz";
 import Presentation from "./pages/Presentation";
 import SmartNotebook from "./pages/SmartNotebook";
 import Toolkit from "./pages/Toolkit";
+import Auth from "./pages/Auth";
+import TeacherDashboard from "./pages/TeacherDashboard";
+import ClassDetail from "./pages/ClassDetail";
+import MissionBuilder from "./pages/MissionBuilder";
+import StudentDashboard from "./pages/StudentDashboard";
+import MissionDetail from "./pages/MissionDetail";
+import { AuthProvider } from "./context/AuthContext";
 import {
-  AgeGroup,
   LearningStyle,
   AppState,
   AppContextType,
@@ -24,6 +32,7 @@ import {
   StudyTask,
   LiveSession,
   Subject,
+  Mission,
 } from "./types";
 
 // Mock Data for Initial State
@@ -104,10 +113,10 @@ const initialState: AppState = {
     avatar: null,
     age: 13,
   },
-  ageGroup: AgeGroup.PRETEEN,
   learningStyle: LearningStyle.VISUAL,
   currentResult: null,
   isGenerating: false,
+  activeMission: null,
 
   // History States
   aiHistory: [],
@@ -136,7 +145,6 @@ export const AppContext = createContext<AppContextType>({} as AppContextType);
 
 export const getInitialAppState = (): AppState => {
   const savedProfile = localStorage.getItem("leko_profile");
-  const savedAgeGroup = localStorage.getItem("leko_agegroup");
   const lastPomodoroDate = localStorage.getItem("leko_pomodoro_date");
   const today = new Date().toDateString();
   const shouldResetPomodoro = lastPomodoroDate !== today;
@@ -144,7 +152,6 @@ export const getInitialAppState = (): AppState => {
   return {
     ...initialState,
     userProfile: savedProfile ? JSON.parse(savedProfile) : initialState.userProfile,
-    ageGroup: savedAgeGroup ? (savedAgeGroup as AgeGroup) : initialState.ageGroup,
     subjects: savedSubjects ? JSON.parse(savedSubjects) : initialState.subjects,
     pomodoro: {
       ...initialState.pomodoro,
@@ -164,10 +171,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [state.userProfile]);
 
   useEffect(() => {
-    localStorage.setItem("leko_agegroup", state.ageGroup);
-  }, [state.ageGroup]);
-
-  useEffect(() => {
     localStorage.setItem("leko_subjects", JSON.stringify(state.subjects));
   }, [state.subjects]);
 
@@ -178,7 +181,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
   const setUserProfile = (profile: UserProfile) =>
     setState((prev) => ({ ...prev, userProfile: profile }));
-  const setAgeGroup = (age: AgeGroup) => setState((prev) => ({ ...prev, ageGroup: age }));
   const setLearningStyle = (style: LearningStyle) =>
     setState((prev) => ({ ...prev, learningStyle: style }));
   const setResult = (result: LekoResponse) => {
@@ -193,6 +195,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
   const setIsGenerating = (isGenerating: boolean) =>
     setState((prev) => ({ ...prev, isGenerating }));
+  const setActiveMission = (mission: Mission | null) =>
+    setState((prev) => ({ ...prev, activeMission: mission }));
 
   // Actions
   const addNote = (note: Note) =>
@@ -328,10 +332,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const contextValue: AppContextType = {
     state,
     setUserProfile,
-    setAgeGroup,
     setLearningStyle,
     setResult,
     setIsGenerating,
+    setActiveMission,
     addNote,
     deleteNote,
     deleteFlashcardDeck,
@@ -353,25 +357,141 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 };
 
 const App: React.FC = () => (
-  <AppProvider>
-    <HashRouter>
-      <Layout>
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/generator" element={<Generator />} />
-          <Route path="/results" element={<Results />} />
-          <Route path="/study-plan" element={<StudyPlan />} />
-          <Route path="/settings" element={<Settings />} />
-          <Route path="/live" element={<LiveClass />} />
-          <Route path="/quiz" element={<Quiz />} />
-          <Route path="/presentation" element={<Presentation />} />
-          <Route path="/notebook" element={<SmartNotebook />} />
-          <Route path="/toolkit" element={<Toolkit />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Layout>
-    </HashRouter>
-  </AppProvider>
+  <AuthProvider>
+    <AppProvider>
+      <HashRouter>
+        <Layout>
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route
+              path="/teacher"
+              element={
+                <RequireAuth>
+                  <RequireRole role="TEACHER">
+                    <TeacherDashboard />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/teacher/class/:classId"
+              element={
+                <RequireAuth>
+                  <RequireRole role="TEACHER">
+                    <ClassDetail />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/teacher/class/:classId/mission/new"
+              element={
+                <RequireAuth>
+                  <RequireRole role="TEACHER">
+                    <MissionBuilder />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/student"
+              element={
+                <RequireAuth>
+                  <RequireRole role="STUDENT">
+                    <StudentDashboard />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/student/mission/:missionId"
+              element={
+                <RequireAuth>
+                  <RequireRole role="STUDENT">
+                    <MissionDetail />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/generator"
+              element={
+                <RequireAuth>
+                  <Generator />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/results"
+              element={
+                <RequireAuth>
+                  <Results />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/study-plan"
+              element={
+                <RequireAuth>
+                  <StudyPlan />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/settings"
+              element={
+                <RequireAuth>
+                  <Settings />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/live"
+              element={
+                <RequireAuth>
+                  <LiveClass />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/quiz"
+              element={
+                <RequireAuth>
+                  <Quiz />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/presentation"
+              element={
+                <RequireAuth>
+                  <Presentation />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/notebook"
+              element={
+                <RequireAuth>
+                  <SmartNotebook />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/toolkit"
+              element={
+                <RequireAuth>
+                  <Toolkit />
+                </RequireAuth>
+              }
+            />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Layout>
+      </HashRouter>
+    </AppProvider>
+  </AuthProvider>
 );
 
 export default App;

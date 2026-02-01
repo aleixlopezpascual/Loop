@@ -1,10 +1,9 @@
 import React, { useContext, useEffect } from "react";
 import { describe, it, expect, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { act, render, screen, waitFor } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { AppContext, AppProvider } from "../App";
 import {
-  AgeGroup,
   LearningStyle,
   LekoResponse,
   UserProfile,
@@ -34,7 +33,6 @@ function TestConsumer({
       <span data-testid="study-plan-count">{state.studyPlan.length}</span>
       <span data-testid="subjects-count">{state.subjects.length}</span>
       <span data-testid="live-history-count">{state.liveHistory.length}</span>
-      <span data-testid="age-group">{state.ageGroup}</span>
       <span data-testid="learning-style">{state.learningStyle}</span>
       <span data-testid="profile-name">{state.userProfile.name}</span>
       <span data-testid="xp">{state.gamification.xp}</span>
@@ -78,14 +76,15 @@ describe("AppContext", () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
     expect(screen.getByTestId("notebook-count").textContent).toBe("2"); // INITIAL_NOTES length
-    expect(screen.getByTestId("age-group").textContent).toBe(AgeGroup.PRETEEN);
     expect(screen.getByTestId("pomodoro-mode").textContent).toBe("FOCUS");
   });
 
   it("setResult updates currentResult and aiHistory", async () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
-    actionRef.current.setResult(mockLekoResult);
+    act(() => {
+      actionRef.current?.setResult(mockLekoResult);
+    });
     await waitFor(() => {
       expect(screen.getByTestId("current-result-title").textContent).toBe("Test Study Guide");
     });
@@ -102,18 +101,26 @@ describe("AppContext", () => {
       content: "Content",
       attachments: [],
     };
-    actionRef.current.addNote(note);
+    act(() => {
+      actionRef.current?.addNote(note);
+    });
     await waitFor(() => expect(screen.getByTestId("notebook-count").textContent).toBe("3"));
-    actionRef.current.deleteNote("new-1");
+    act(() => {
+      actionRef.current?.deleteNote("new-1");
+    });
     await waitFor(() => expect(screen.getByTestId("notebook-count").textContent).toBe("2"));
   });
 
   it("deleteAiResult removes from aiHistory and clears currentResult when matching", async () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
-    actionRef.current.setResult(mockLekoResult);
+    act(() => {
+      actionRef.current?.setResult(mockLekoResult);
+    });
     await waitFor(() => expect(screen.getByTestId("ai-history-count").textContent).toBe("1"));
-    actionRef.current.deleteAiResult("result-1");
+    act(() => {
+      actionRef.current?.deleteAiResult("result-1");
+    });
     await waitFor(() => {
       expect(screen.getByTestId("ai-history-count").textContent).toBe("0");
       expect(screen.getByTestId("current-result-title").textContent).toBe("");
@@ -132,9 +139,13 @@ describe("AppContext", () => {
       subject,
       completed: false,
     };
-    actionRef.current.addStudyTask(task);
+    act(() => {
+      actionRef.current?.addStudyTask(task);
+    });
     await waitFor(() => expect(screen.getByTestId("study-plan-count").textContent).toBe("3"));
-    actionRef.current.deleteStudyTask("task-new");
+    act(() => {
+      actionRef.current?.deleteStudyTask("task-new");
+    });
     await waitFor(() => expect(screen.getByTestId("study-plan-count").textContent).toBe("2"));
   });
 
@@ -142,16 +153,22 @@ describe("AppContext", () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
     const initialCount = Number(screen.getByTestId("subjects-count").textContent);
-    actionRef.current.addSubject({ name: "Music", color: "#ec4899" });
+    act(() => {
+      actionRef.current?.addSubject({ name: "Music", color: "#ec4899" });
+    });
     await waitFor(() =>
       expect(screen.getByTestId("subjects-count").textContent).toBe(String(initialCount + 1))
     );
-    actionRef.current.editSubject("Music", { name: "Music", color: "#000000" });
+    act(() => {
+      actionRef.current?.editSubject("Music", { name: "Music", color: "#000000" });
+    });
     await waitFor(() => {
       const music = actionRef.current.state.subjects.find((s: Subject) => s.name === "Music");
       expect(music?.color).toBe("#000000");
     });
-    actionRef.current.deleteSubject("Music");
+    act(() => {
+      actionRef.current?.deleteSubject("Music");
+    });
     await waitFor(() =>
       expect(screen.getByTestId("subjects-count").textContent).toBe(String(initialCount))
     );
@@ -166,13 +183,17 @@ describe("AppContext", () => {
       duration: "10:00",
       topic: "Topic",
     };
-    actionRef.current.addLiveSession(session);
+    act(() => {
+      actionRef.current?.addLiveSession(session);
+    });
     await waitFor(() => expect(screen.getByTestId("live-history-count").textContent).toBe("3"));
-    actionRef.current.deleteLiveSession("live-1");
+    act(() => {
+      actionRef.current?.deleteLiveSession("live-1");
+    });
     await waitFor(() => expect(screen.getByTestId("live-history-count").textContent).toBe("2"));
   });
 
-  it("setUserProfile, setAgeGroup, setLearningStyle update state", async () => {
+  it("setUserProfile and setLearningStyle update state", async () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
     const profile: UserProfile = {
@@ -181,11 +202,13 @@ describe("AppContext", () => {
       avatar: null,
       age: 15,
     };
-    actionRef.current.setUserProfile(profile);
+    act(() => {
+      actionRef.current?.setUserProfile(profile);
+    });
     await waitFor(() => expect(screen.getByTestId("profile-name").textContent).toBe("Test User"));
-    actionRef.current.setAgeGroup(AgeGroup.TEEN);
-    await waitFor(() => expect(screen.getByTestId("age-group").textContent).toBe(AgeGroup.TEEN));
-    actionRef.current.setLearningStyle(LearningStyle.STRUCTURED);
+    act(() => {
+      actionRef.current?.setLearningStyle(LearningStyle.STRUCTURED);
+    });
     await waitFor(() =>
       expect(screen.getByTestId("learning-style").textContent).toBe(LearningStyle.STRUCTURED)
     );
@@ -195,7 +218,9 @@ describe("AppContext", () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
     const before = Number(screen.getByTestId("xp").textContent);
-    actionRef.current.updateXP(100);
+    act(() => {
+      actionRef.current?.updateXP(100);
+    });
     await waitFor(() => expect(screen.getByTestId("xp").textContent).toBe(String(before + 100)));
   });
 
@@ -203,18 +228,26 @@ describe("AppContext", () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
     expect(screen.getByTestId("pomodoro-active").textContent).toBe("false");
-    actionRef.current.togglePomodoro();
+    act(() => {
+      actionRef.current?.togglePomodoro();
+    });
     await waitFor(() => expect(screen.getByTestId("pomodoro-active").textContent).toBe("true"));
-    actionRef.current.togglePomodoro();
+    act(() => {
+      actionRef.current?.togglePomodoro();
+    });
     await waitFor(() => expect(screen.getByTestId("pomodoro-active").textContent).toBe("false"));
   });
 
   it("resetPomodoro sets isActive false and resets timeLeft", async () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
-    actionRef.current.togglePomodoro();
+    act(() => {
+      actionRef.current?.togglePomodoro();
+    });
     await waitFor(() => expect(screen.getByTestId("pomodoro-active").textContent).toBe("true"));
-    actionRef.current.resetPomodoro();
+    act(() => {
+      actionRef.current?.resetPomodoro();
+    });
     await waitFor(() => {
       expect(screen.getByTestId("pomodoro-active").textContent).toBe("false");
       expect(actionRef.current.state.pomodoro.timeLeft).toBe(25 * 60);
@@ -225,9 +258,13 @@ describe("AppContext", () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
     expect(screen.getByTestId("pomodoro-mode").textContent).toBe("FOCUS");
-    actionRef.current.switchPomodoroMode();
+    act(() => {
+      actionRef.current?.switchPomodoroMode();
+    });
     await waitFor(() => expect(screen.getByTestId("pomodoro-mode").textContent).toBe("BREAK"));
-    actionRef.current.switchPomodoroMode();
+    act(() => {
+      actionRef.current?.switchPomodoroMode();
+    });
     await waitFor(() => expect(screen.getByTestId("pomodoro-mode").textContent).toBe("FOCUS"));
   });
 });

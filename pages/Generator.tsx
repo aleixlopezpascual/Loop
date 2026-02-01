@@ -65,7 +65,7 @@ const Generator: React.FC = () => {
 
       const result = await generateStudyMaterial(
         content,
-        state.ageGroup,
+        undefined,
         state.learningStyle,
         imageBase64
       );

@@ -5,7 +5,7 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 import Generator from "../../pages/Generator";
 import { AppContext } from "../../App";
 import type { AppContextType } from "../../types";
-import { AgeGroup, LearningStyle, LekoResponse } from "../../types";
+import { LearningStyle, LekoResponse } from "../../types";
 
 const mockGenerateStudyMaterial = vi.fn();
 vi.mock("../../services/geminiService", () => ({
@@ -17,10 +17,10 @@ const mockSetIsGenerating = vi.fn();
 
 const defaultState = {
   userProfile: { name: "", email: "", avatar: null, age: 13 },
-  ageGroup: AgeGroup.PRETEEN,
   learningStyle: LearningStyle.VISUAL,
   currentResult: null,
   isGenerating: false,
+  activeMission: null,
   aiHistory: [],
   notebookHistory: [],
   flashcardsHistory: [],
@@ -41,9 +41,9 @@ const mockContextValue = {
   state: defaultState,
   setResult: mockSetResult,
   setIsGenerating: mockSetIsGenerating,
+  setActiveMission: vi.fn(),
   deleteAiResult: vi.fn(),
   setUserProfile: vi.fn(),
-  setAgeGroup: vi.fn(),
   setLearningStyle: vi.fn(),
   addNote: vi.fn(),
   deleteNote: vi.fn(),
@@ -117,7 +117,7 @@ describe("Generator", () => {
       expect(mockGenerateStudyMaterial).toHaveBeenCalledTimes(1);
       expect(mockGenerateStudyMaterial).toHaveBeenCalledWith(
         "User Notes:\nMy notes",
-        AgeGroup.PRETEEN,
+        undefined,
         LearningStyle.VISUAL,
         undefined
       );

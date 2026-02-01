@@ -1,15 +1,68 @@
-import React, { useEffect, useRef, useState, useContext } from "react";
+import React, { useCallback, useEffect, useRef, useState, useContext } from "react";
+import { useLocation } from "react-router-dom";
 import { GoogleGenAI, LiveServerMessage, Modality } from "@google/genai";
 import { AppContext } from "../App";
 import { Mic, MicOff, Clock, Trash2, Calendar } from "lucide-react";
 import Pet from "../components/Pet";
 import { LiveSession } from "../types";
+import { useAuth } from "../hooks/useAuth";
+import {
+  createLiveSession,
+  deleteLiveSessionById,
+  getLiveSessionsByUser,
+} from "../services/classroomService";
+import { summarizeLiveSession } from "../services/geminiService";
+
+type SpeechRecognitionResultLike = {
+  isFinal: boolean;
+  0?: { transcript?: string };
+};
+
+type SpeechRecognitionEventLike = {
+  resultIndex: number;
+  results: SpeechRecognitionResultLike[];
+};
+
+type SpeechRecognitionInstance = {
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+  continuous: boolean;
+  interimResults: boolean;
+  lang: string;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onend: (() => void) | null;
+  onerror: (() => void) | null;
+};
 
 const LiveClass: React.FC = () => {
-  const { state, addLiveSession, deleteLiveSession } = useContext(AppContext);
+  const { state } = useContext(AppContext);
+  const { activeMission } = state;
+  const location = useLocation();
+  const { user } = useAuth();
   const [isConnected, setIsConnected] = useState(false);
-  const [isError, setIsError] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(false);
   const [isTalking, setIsTalking] = useState(false);
+  const [liveSessions, setLiveSessions] = useState<LiveSession[]>([]);
+  const [isHistoryLoading, setIsHistoryLoading] = useState(false);
+  const [historyError, setHistoryError] = useState("");
+  const [transcriptEntries, setTranscriptEntries] = useState<
+    Array<{ role: "student" | "leko"; text: string }>
+  >([]);
+
+  const missionState = (location.state || {}) as {
+    missionId?: string;
+    classId?: string;
+    missionTitle?: string;
+    missionSummary?: string;
+  };
+  const missionId = activeMission?.id ?? missionState.missionId ?? null;
+  const classId = activeMission?.classId ?? missionState.classId ?? null;
+  const missionTitle = activeMission?.title ?? missionState.missionTitle ?? "General Class";
+  const missionSummary = activeMission?.content?.summary ?? missionState.missionSummary ?? "";
+  const apiKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
+  const liveApiVersion = "v1alpha";
+  const isApiKeyMissing = !apiKey || apiKey === "undefined";
 
   // Refs for audio handling
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -21,6 +74,13 @@ const LiveClass: React.FC = () => {
   const sessionRef = useRef<{ close: () => void } | null>(null);
   const talkingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startTimeRef = useRef<number>(0);
+  const recognitionRef = useRef<SpeechRecognitionInstance | null>(null);
+  const isRecognitionActiveRef = useRef(false);
+  const connectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isConnectingRef = useRef(false);
+  const isConnectedRef = useRef(false);
+  const isClosingRef = useRef(false);
+  const connectAttemptIdRef = useRef(0);
 
   // Audio Processing Utils
   const createBlob = (data: Float32Array) => {
@@ -60,11 +120,130 @@ const LiveClass: React.FC = () => {
     return buffer;
   };
 
-  const connectToLive = async () => {
-    setIsError(false);
-    startTimeRef.current = Date.now();
+  const getLiveModelCandidates = () => {
+    const candidates = [
+      process.env.GEMINI_LIVE_MODEL_ID,
+      "gemini-2.5-flash-native-audio-preview-12-2025",
+      "gemini-2.5-flash-native-audio-preview-09-2025",
+      "gemini-live-2.5-flash-native-audio",
+    ].filter(Boolean) as string[];
+    return Array.from(new Set(candidates));
+  };
+
+  const appendTranscript = (role: "student" | "leko", text: string) => {
+    const trimmed = text.trim();
+    if (!trimmed) return;
+    setTranscriptEntries((prev) => [...prev, { role, text: trimmed }]);
+  };
+
+  const startSpeechRecognition = () => {
+    if (typeof window === "undefined") return;
+    const SpeechRecognitionCtor =
+      (
+        window as Window & {
+          SpeechRecognition?: new () => SpeechRecognitionInstance;
+          webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
+        }
+      ).SpeechRecognition ||
+      (
+        window as Window & {
+          SpeechRecognition?: new () => SpeechRecognitionInstance;
+          webkitSpeechRecognition?: new () => SpeechRecognitionInstance;
+        }
+      ).webkitSpeechRecognition;
+    if (!SpeechRecognitionCtor) return;
+    if (!recognitionRef.current) {
+      recognitionRef.current = new SpeechRecognitionCtor();
+    }
+    const recognition = recognitionRef.current;
+    recognition.continuous = true;
+    recognition.interimResults = false;
+    recognition.lang = "en-US";
+    recognition.onresult = (event) => {
+      for (let i = event.resultIndex; i < event.results.length; i += 1) {
+        const result = event.results[i];
+        if (result.isFinal) {
+          const transcriptText = result[0]?.transcript || "";
+          appendTranscript("student", transcriptText);
+        }
+      }
+    };
+    recognition.onerror = () => {
+      if (!isRecognitionActiveRef.current) return;
+      recognition.stop();
+    };
+    recognition.onend = () => {
+      if (isRecognitionActiveRef.current && isConnected) {
+        recognition.start();
+      }
+    };
     try {
-      const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+      isRecognitionActiveRef.current = true;
+      recognition.start();
+    } catch (error) {
+      console.error("Speech recognition failed", error);
+    }
+  };
+
+  const stopSpeechRecognition = () => {
+    isRecognitionActiveRef.current = false;
+    if (recognitionRef.current) {
+      recognitionRef.current.onresult = null;
+      recognitionRef.current.onend = null;
+      recognitionRef.current.onerror = null;
+      recognitionRef.current.stop();
+    }
+  };
+
+  const loadLiveSessions = useCallback(async () => {
+    if (!user) return;
+    setIsHistoryLoading(true);
+    setHistoryError("");
+    try {
+      const sessions = await getLiveSessionsByUser({
+        userId: user.id,
+        missionId,
+      });
+      setLiveSessions(sessions);
+    } catch (error) {
+      console.error("Failed to load live sessions", error);
+      setHistoryError("We couldn't load previous live classes.");
+      setLiveSessions([]);
+    } finally {
+      setIsHistoryLoading(false);
+    }
+  }, [missionId, user]);
+
+  const handleDeleteSession = async (sessionId: string) => {
+    try {
+      await deleteLiveSessionById(sessionId);
+      setLiveSessions((prev) => prev.filter((session) => session.id !== sessionId));
+    } catch (error) {
+      console.error("Failed to delete live session", error);
+    }
+  };
+
+  const handleConnectionFailure = (message: string) => {
+    setIsConnecting(false);
+    isConnectingRef.current = false;
+    startTimeRef.current = 0;
+    isClosingRef.current = true;
+    handleDisconnect();
+  };
+
+  const connectToLive = async () => {
+    if (isConnecting || isConnected) return;
+    setIsConnecting(true);
+    isClosingRef.current = false;
+    isConnectingRef.current = true;
+    startTimeRef.current = Date.now();
+    setTranscriptEntries([]);
+    try {
+      if (isApiKeyMissing) {
+        handleConnectionFailure("Missing Gemini API key. Set GEMINI_API_KEY and restart.");
+        return;
+      }
+      const ai = new GoogleGenAI({ apiKey: apiKey as string, apiVersion: liveApiVersion });
       const AudioContextCtor =
         window.AudioContext ||
         (
@@ -78,103 +257,267 @@ const LiveClass: React.FC = () => {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
 
-      const config = {
-        model: "gemini-2.5-flash-native-audio-preview-09-2025",
+      const outlinePoints =
+        activeMission?.content?.outline
+          ?.map((point) => point.point)
+          .slice(0, 5)
+          .join(", ") || "";
+      const missionInstruction = `This live class is focused on the mission "${missionTitle}". Stay within the mission context and avoid unrelated topics.`;
+      const missionDetails = missionSummary
+        ? `Mission summary: ${missionSummary}`
+        : "Mission summary not provided.";
+      const outlineInstruction = outlinePoints ? `Key outline points: ${outlinePoints}.` : "";
+
+      const modelCandidates = getLiveModelCandidates();
+      if (modelCandidates.length === 0) {
+        handleConnectionFailure("Missing Live model configuration.");
+        return;
+      }
+
+      const baseConfig = {
         config: {
           responseModalities: [Modality.AUDIO],
           speechConfig: {
             voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } },
           },
-          systemInstruction: `You are Leko, a friendly AI teacher owl. The user is in the age group: ${state.ageGroup}. Be encouraging, simple, and fun.`,
+          systemInstruction: `You are Leko, a friendly AI teacher owl. Be encouraging, clear, and fun. ${missionInstruction} ${missionDetails} ${outlineInstruction}`,
         },
       };
 
-      const sessionPromise = ai.live.connect({
-        ...config,
-        callbacks: {
-          onopen: () => {
-            console.log("Connected to Gemini Live");
-            setIsConnected(true);
-            if (inputAudioContextRef.current) {
-              const source = inputAudioContextRef.current.createMediaStreamSource(stream);
-              sourceRef.current = source;
-              const processor = inputAudioContextRef.current.createScriptProcessor(4096, 1, 1);
-              processorRef.current = processor;
-              processor.onaudioprocess = (e) => {
-                const inputData = e.inputBuffer.getChannelData(0);
-                const pcmData = createBlob(inputData);
-                sessionPromise.then((session) => {
-                  session.sendRealtimeInput({ media: pcmData });
-                });
-              };
-              source.connect(processor);
-              processor.connect(inputAudioContextRef.current.destination);
-            }
-          },
-          onmessage: async (message: LiveServerMessage) => {
-            const base64Audio = message.serverContent?.modelTurn?.parts?.[0]?.inlineData?.data;
-            if (base64Audio && audioContextRef.current) {
+      const connectWithModel = (modelId: string, index: number) => {
+        const attemptId = ++connectAttemptIdRef.current;
+        let didRetry = false;
+
+        if (connectTimeoutRef.current) {
+          clearTimeout(connectTimeoutRef.current);
+          connectTimeoutRef.current = null;
+        }
+
+        const retryIfPossible = (message: string) => {
+          if (didRetry || attemptId !== connectAttemptIdRef.current) return;
+          didRetry = true;
+          if (index + 1 < modelCandidates.length) {
+            if (sessionRef.current) {
               try {
-                setIsTalking(true);
-                if (talkingTimeoutRef.current) clearTimeout(talkingTimeoutRef.current);
-
-                const audioCtx = audioContextRef.current;
-                // Ensure we schedule after previous chunk or now, whichever is later
-                nextStartTimeRef.current = Math.max(nextStartTimeRef.current, audioCtx.currentTime);
-
-                const buffer = await decodeAudioData(base64Audio, audioCtx);
-                const source = audioCtx.createBufferSource();
-                source.buffer = buffer;
-                source.connect(audioCtx.destination);
-                source.start(nextStartTimeRef.current);
-
-                // Update cursor to end of this buffer
-                nextStartTimeRef.current += buffer.duration;
-
-                // Calculate real remaining time until silence
-                // We must use the time difference between the *scheduled end* and *now*
-                const timeUntilEnd = (nextStartTimeRef.current - audioCtx.currentTime) * 1000;
-
-                talkingTimeoutRef.current = setTimeout(() => {
-                  setIsTalking(false);
-                }, timeUntilEnd);
-              } catch (e) {
-                console.error("Audio decode error", e);
+                sessionRef.current.close();
+              } catch (error) {
+                console.error("Failed to close live session", error);
               }
+              sessionRef.current = null;
             }
+            connectWithModel(modelCandidates[index + 1], index + 1);
+          } else {
+            handleConnectionFailure(message);
+          }
+        };
+
+        const sessionPromise = ai.live.connect({
+          model: modelId,
+          ...baseConfig,
+          callbacks: {
+            onopen: () => {
+              if (attemptId !== connectAttemptIdRef.current) return;
+              console.log("Connected to Gemini Live");
+              setIsConnected(true);
+              setIsConnecting(false);
+              isConnectedRef.current = true;
+              isConnectingRef.current = false;
+              if (connectTimeoutRef.current) {
+                clearTimeout(connectTimeoutRef.current);
+                connectTimeoutRef.current = null;
+              }
+              startSpeechRecognition();
+              sessionPromise.then((session) => {
+                try {
+                  session.sendRealtimeInput({
+                    text: `Start the live class for the mission "${missionTitle}". Greet the student and stay on mission.`,
+                  });
+                } catch (error) {
+                  console.error("Failed to send greeting prompt", error);
+                }
+              });
+              if (inputAudioContextRef.current) {
+                const source = inputAudioContextRef.current.createMediaStreamSource(stream);
+                sourceRef.current = source;
+                const processor = inputAudioContextRef.current.createScriptProcessor(4096, 1, 1);
+                processorRef.current = processor;
+                processor.onaudioprocess = (e) => {
+                  const inputData = e.inputBuffer.getChannelData(0);
+                  const pcmData = createBlob(inputData);
+                  if (sessionRef.current) {
+                    sessionRef.current.sendRealtimeInput({ audio: pcmData });
+                  }
+                };
+                source.connect(processor);
+                processor.connect(inputAudioContextRef.current.destination);
+              }
+            },
+            onmessage: async (message: LiveServerMessage) => {
+              const parts = message.serverContent?.modelTurn?.parts as
+                | Array<{ text?: string; inlineData?: { data?: string } }>
+                | undefined;
+              const base64Audio = parts?.find((part) => part.inlineData?.data)?.inlineData?.data;
+              const textParts = parts
+                ? parts
+                    .map((part) => part.text)
+                    .filter((text): text is string => Boolean(text))
+                    .join(" ")
+                : "";
+              if (textParts) {
+                appendTranscript("leko", textParts);
+              }
+              if (base64Audio && audioContextRef.current) {
+                try {
+                  setIsTalking(true);
+                  if (talkingTimeoutRef.current) clearTimeout(talkingTimeoutRef.current);
+
+                  const audioCtx = audioContextRef.current;
+                  // Ensure we schedule after previous chunk or now, whichever is later
+                  nextStartTimeRef.current = Math.max(
+                    nextStartTimeRef.current,
+                    audioCtx.currentTime
+                  );
+
+                  const buffer = await decodeAudioData(base64Audio, audioCtx);
+                  const source = audioCtx.createBufferSource();
+                  source.buffer = buffer;
+                  source.connect(audioCtx.destination);
+                  source.start(nextStartTimeRef.current);
+
+                  // Update cursor to end of this buffer
+                  nextStartTimeRef.current += buffer.duration;
+
+                  // Calculate real remaining time until silence
+                  // We must use the time difference between the *scheduled end* and *now*
+                  const timeUntilEnd = (nextStartTimeRef.current - audioCtx.currentTime) * 1000;
+
+                  talkingTimeoutRef.current = setTimeout(() => {
+                    setIsTalking(false);
+                  }, timeUntilEnd);
+                } catch (e) {
+                  console.error("Audio decode error", e);
+                }
+              }
+            },
+            onclose: () => {
+              if (attemptId !== connectAttemptIdRef.current) return;
+              if (isClosingRef.current) {
+                isClosingRef.current = false;
+                return;
+              }
+              if (!isConnectedRef.current || isConnectingRef.current) {
+                retryIfPossible(
+                  "Unable to connect to live class. Please check your API key and network."
+                );
+                return;
+              }
+              handleDisconnect();
+            },
+            onerror: (_err) => {
+              if (attemptId !== connectAttemptIdRef.current) return;
+              if (!isConnectedRef.current) {
+                retryIfPossible("Connection failed. Please check your API key and permissions.");
+                return;
+              }
+              handleConnectionFailure("Connection failed. Please check permissions.");
+            },
           },
-          onclose: () => {
-            handleDisconnect();
-          },
-          onerror: (_err) => {
-            setIsError(true);
-            handleDisconnect();
-          },
-        },
-      });
-      sessionRef.current = sessionPromise;
+        });
+
+        sessionPromise
+          .then((session) => {
+            if (attemptId !== connectAttemptIdRef.current) {
+              try {
+                session.close();
+              } catch (error) {
+                console.error("Failed to close stale live session", error);
+              }
+              return;
+            }
+            sessionRef.current = session;
+          })
+          .catch((error) => {
+            console.error("Live connect failed", error);
+            if (!isConnectedRef.current) {
+              retryIfPossible("Unable to connect to live class.");
+              return;
+            }
+            handleConnectionFailure("Unable to connect to live class.");
+          });
+
+        connectTimeoutRef.current = setTimeout(() => {
+          if (attemptId !== connectAttemptIdRef.current) return;
+          if (!isConnectedRef.current && isConnectingRef.current) {
+            retryIfPossible("Connection timed out. Please try again.");
+          }
+        }, 12000);
+      };
+
+      connectWithModel(modelCandidates[0], 0);
     } catch (err) {
       console.error("Connection failed", err);
-      setIsError(true);
+      const message =
+        err instanceof Error && err.message.toLowerCase().includes("permission")
+          ? "Microphone permission denied."
+          : "Connection failed. Please try again.";
+      handleConnectionFailure(message);
     }
   };
 
-  const handleDisconnect = () => {
+  const handleDisconnect = (isManual = false) => {
     setIsConnected(false);
     setIsTalking(false);
+    setIsConnecting(false);
+    isConnectedRef.current = false;
+    isConnectingRef.current = false;
+    isClosingRef.current = true;
+    connectAttemptIdRef.current += 1;
+    stopSpeechRecognition();
+    if (connectTimeoutRef.current) {
+      clearTimeout(connectTimeoutRef.current);
+      connectTimeoutRef.current = null;
+    }
 
     // Save session to history if it lasted more than 10 seconds
     const durationMs = Date.now() - startTimeRef.current;
-    if (durationMs > 10000 && startTimeRef.current > 0) {
-      const minutes = Math.floor(durationMs / 60000);
-      const seconds = Math.floor((durationMs % 60000) / 1000);
-      const newSession: LiveSession = {
-        id: Date.now().toString(),
-        date: new Date().toLocaleDateString(),
-        duration: `${minutes}m ${seconds}s`,
-        topic: "General Class", // In a real app we'd ask user or AI for topic
+    if (!isManual && durationMs > 10000 && startTimeRef.current > 0 && user) {
+      const startedAt = startTimeRef.current;
+      const endedAt = Date.now();
+      const transcriptText = transcriptEntries.length
+        ? transcriptEntries
+            .map((entry) => `${entry.role === "student" ? "Student" : "Leko"}: ${entry.text}`)
+            .join("\n")
+        : "Transcript unavailable.";
+
+      const saveSession = async () => {
+        let summary: string | null = null;
+        try {
+          summary = await summarizeLiveSession({
+            transcript: transcriptText,
+            missionTitle: missionId ? missionTitle : undefined,
+            missionSummary: missionId ? missionSummary : undefined,
+          });
+        } catch (_error) {
+          summary = null;
+        }
+        try {
+          const session = await createLiveSession({
+            userId: user.id,
+            classId,
+            missionId,
+            topic: missionTitle || "General Class",
+            durationMs,
+            startedAt,
+            endedAt,
+            transcript: transcriptText,
+            summary,
+          });
+          setLiveSessions((prev) => [session, ...prev]);
+        } catch (error) {
+          console.error("Failed to save live session", error);
+        }
       };
-      addLiveSession(newSession);
+      void saveSession();
     }
     startTimeRef.current = 0;
 
@@ -198,9 +541,28 @@ const LiveClass: React.FC = () => {
       audioContextRef.current.close();
       audioContextRef.current = null;
     }
-    sessionRef.current = null;
+    if (sessionRef.current) {
+      try {
+        sessionRef.current.close();
+      } catch (error) {
+        console.error("Failed to close live session", error);
+      }
+      sessionRef.current = null;
+    }
     nextStartTimeRef.current = 0;
   };
+
+  useEffect(() => {
+    void loadLiveSessions();
+  }, [loadLiveSessions]);
+
+  useEffect(() => {
+    isConnectingRef.current = isConnecting;
+  }, [isConnecting]);
+
+  useEffect(() => {
+    isConnectedRef.current = isConnected;
+  }, [isConnected]);
 
   useEffect(() => {
     return () => {
@@ -219,10 +581,16 @@ const LiveClass: React.FC = () => {
           </h3>
         </div>
         <div className="flex-1 overflow-y-auto p-2 space-y-2">
-          {state.liveHistory.length === 0 && (
+          {isHistoryLoading && (
+            <p className="text-xs text-center text-gray-400 mt-4">Loading sessions...</p>
+          )}
+          {!isHistoryLoading && historyError && (
+            <p className="text-xs text-center text-red-500 mt-4">{historyError}</p>
+          )}
+          {!isHistoryLoading && !historyError && liveSessions.length === 0 && (
             <p className="text-xs text-center text-gray-400 mt-4">No previous classes.</p>
           )}
-          {state.liveHistory.map((session) => (
+          {liveSessions.map((session) => (
             <div
               key={session.id}
               className="p-3 bg-white border border-[#3e2723]/5 rounded-lg hover:border-[#001d3d]/20 transition-all group flex justify-between items-center"
@@ -237,9 +605,14 @@ const LiveClass: React.FC = () => {
                     <Clock size={10} /> {session.duration}
                   </span>
                 </div>
+                {session.summary && (
+                  <p className="text-[10px] text-[#3e2723]/50 mt-1 line-clamp-2">
+                    {session.summary}
+                  </p>
+                )}
               </div>
               <button
-                onClick={() => deleteLiveSession(session.id)}
+                onClick={() => handleDeleteSession(session.id)}
                 className="p-1.5 text-red-300 hover:text-red-500 hover:bg-red-50 rounded opacity-0 group-hover:opacity-100 transition-opacity"
               >
                 <Trash2 size={14} />
@@ -250,70 +623,83 @@ const LiveClass: React.FC = () => {
       </div>
 
       {/* Main Live Class Area */}
-      <div className="flex-1 flex flex-col items-center justify-center space-y-8 bg-white rounded-2xl border border-[#3e2723]/10 relative">
-        <div className="text-center space-y-2 z-10">
-          <h2 className="text-3xl md:text-4xl font-extrabold text-[#3e2723] font-display">
+      <div className="flex-1 bg-white rounded-2xl border border-[#3e2723]/10 relative px-6 py-8">
+        <div className="w-full max-w-3xl mx-auto flex flex-col items-center gap-6 text-center">
+          <h2 className="text-2xl md:text-3xl font-extrabold text-[#3e2723] font-display">
             <span className="text-[#001d3d]">Live</span> Class with Leko
           </h2>
-          <p className="text-[#3e2723]/70 font-display">
+          <div className="rounded-2xl bg-[#f8fafc] border border-[#3e2723]/10 p-4 w-full">
+            <p className="text-[11px] uppercase tracking-wide text-[#3e2723]/60 font-bold">
+              Mission
+            </p>
+            <p className="text-base font-semibold text-[#3e2723] mt-1">{missionTitle}</p>
+            {missionSummary && (
+              <p className="text-[#3e2723]/60 font-display text-sm mt-2 line-clamp-3">
+                {missionSummary}
+              </p>
+            )}
+          </div>
+          <p className="text-[#3e2723]/70 font-display text-sm">
             {isConnected
               ? "Conversation active. Listening..."
               : "Start a real-time voice conversation."}
           </p>
-        </div>
+          {isApiKeyMissing && (
+            <p className="text-sm text-red-600 font-semibold">
+              Missing Gemini API key. Set <span className="font-bold">GEMINI_API_KEY</span> and
+              restart the app.
+            </p>
+          )}
+          <div className="relative group">
+            <div
+              className={`w-48 h-48 md:w-56 md:h-56 rounded-full flex items-center justify-center transition-all duration-300 bg-white shadow-xl overflow-hidden relative border-8 ${
+                isTalking
+                  ? "border-[#3e2723] shadow-[#3e2723]/20"
+                  : isConnected
+                    ? "border-slate-200"
+                    : "border-slate-100"
+              }`}
+            >
+              <Pet
+                size="xl"
+                mood={"HAPPY"}
+                className={`transition-all duration-500 ${isConnected ? "scale-100" : "scale-95"}`}
+              />
+            </div>
 
-        {/* Avatar Frame - Button removed from here */}
-        <div className="relative group">
-          <div
-            className={`w-80 h-80 rounded-full flex items-center justify-center transition-all duration-300 bg-white shadow-xl overflow-hidden relative border-8 ${
-              isTalking
-                ? "border-[#3e2723] shadow-[#3e2723]/20"
-                : isConnected
-                  ? "border-slate-200"
-                  : "border-slate-100"
-            }`}
-          >
-            <Pet
-              size="xl"
-              mood={"HAPPY"}
-              className={`transition-all duration-500 ${isConnected ? "scale-100" : "scale-95"}`}
-            />
+            {isTalking && (
+              <div className="absolute inset-0 rounded-full border-4 border-[#3e2723]/10 -z-10 scale-125 animate-ping opacity-20 pointer-events-none"></div>
+            )}
           </div>
 
-          {/* Visual Ripple Ring when connected AND talking */}
-          {isTalking && (
-            <div className="absolute inset-0 rounded-full border-4 border-[#3e2723]/10 -z-10 scale-125 animate-ping opacity-20 pointer-events-none"></div>
-          )}
-        </div>
+          <div className="flex flex-col items-center gap-4 min-h-[100px]">
+            {isConnected ? (
+              <button
+                onClick={() => handleDisconnect(true)}
+                className="bg-red-500 text-white px-7 py-3 rounded-full text-lg font-bold font-display shadow-lg hover:bg-red-600 hover:scale-105 transition-all flex items-center gap-3"
+              >
+                <MicOff size={22} /> End Class
+              </button>
+            ) : (
+              <button
+                onClick={connectToLive}
+                disabled={isConnecting || isApiKeyMissing}
+                className={`px-7 py-3 rounded-full text-lg font-bold font-display shadow-lg transition-all flex items-center gap-3 ${
+                  isConnecting || isApiKeyMissing
+                    ? "bg-[#3e2723]/20 text-[#3e2723]/60 cursor-not-allowed"
+                    : "bg-[#001d3d] text-white hover:bg-[#002855] hover:scale-105"
+                }`}
+              >
+                <Mic size={22} /> {isConnecting ? "Connecting..." : "Start Class"}
+              </button>
+            )}
 
-        <div className="flex flex-col items-center gap-4 min-h-[100px]">
-          {isConnected ? (
-            <button
-              onClick={handleDisconnect}
-              className="bg-red-500 text-white px-8 py-4 rounded-full text-xl font-bold font-display shadow-lg hover:bg-red-600 hover:scale-105 transition-all flex items-center gap-3"
-            >
-              <MicOff size={24} /> End Class
-            </button>
-          ) : (
-            <button
-              onClick={connectToLive}
-              className="bg-[#001d3d] text-white px-8 py-4 rounded-full text-xl font-bold font-display shadow-lg hover:bg-[#002855] hover:scale-105 transition-all flex items-center gap-3"
-            >
-              <Mic size={24} /> Start Class
-            </button>
-          )}
-
-          {isError && (
-            <p className="text-red-600 font-bold bg-red-100 px-4 py-2 rounded-lg text-sm">
-              Connection failed. Please check permissions.
-            </p>
-          )}
-
-          {isConnected && isTalking && (
-            <p className="text-[#3e2723] font-bold bg-white/80 px-4 py-1 rounded-full">
-              Leko's talking
-            </p>
-          )}
+            {isConnected && isTalking && (
+              <p className="text-[#3e2723] font-bold bg-white/80 px-4 py-1 rounded-full text-sm">
+                Leko's talking
+              </p>
+            )}
+          </div>
         </div>
       </div>
     </div>

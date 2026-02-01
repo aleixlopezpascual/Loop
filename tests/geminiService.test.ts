@@ -11,8 +11,12 @@ vi.mock("@google/genai", () => ({
   Type: {},
 }));
 
-import { generateStudyMaterial, translateStudyMaterial } from "../services/geminiService";
-import { AgeGroup, LearningStyle, type LekoResponse } from "../types";
+import {
+  generateStudyMaterial,
+  reviseStudyMaterial,
+  translateStudyMaterial,
+} from "../services/geminiService";
+import { LearningStyle, type LekoResponse } from "../types";
 
 const validLekoJson = {
   title: "Test Title",
@@ -20,19 +24,33 @@ const validLekoJson = {
   outline: [{ point: "Main point", subpoints: ["Sub 1"], visualKeyword: "Keyword" }],
   flashcards: [{ front: "Question", back: "Answer" }],
   studyPlan: [{ day: "Day 1", tasks: ["Read chapter"] }],
-  activities: [{ title: "Activity 1", description: "Do this." }],
+  activities: [
+    {
+      title: "Activity 1",
+      description: "Do this.",
+      expectedOutput: "Submit a short written response summarizing the concept.",
+    },
+  ],
   quiz: [
     {
       question: "What is it?",
       options: ["A", "B", "C", "D"],
       correctAnswer: 0,
+      conceptTag: "Test Concept",
     },
   ],
 };
 
 describe("geminiService", () => {
+  let consoleErrorSpy: ReturnType<typeof vi.spyOn>;
+
   beforeEach(() => {
     mockGenerateContent.mockReset();
+    consoleErrorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    consoleErrorSpy.mockRestore();
   });
 
   describe("generateStudyMaterial", () => {
@@ -41,11 +59,7 @@ describe("geminiService", () => {
         text: JSON.stringify(validLekoJson),
       });
 
-      const result = await generateStudyMaterial(
-        "Some content",
-        AgeGroup.PRETEEN,
-        LearningStyle.VISUAL
-      );
+      const result = await generateStudyMaterial("Some content", "Grade 8", LearningStyle.VISUAL);
 
       expect(result).toEqual(validLekoJson);
       expect(result.title).toBe("Test Title");
@@ -62,13 +76,13 @@ describe("geminiService", () => {
         text: JSON.stringify(validLekoJson),
       });
 
-      await generateStudyMaterial("User notes here", AgeGroup.TEEN, LearningStyle.STRUCTURED);
+      await generateStudyMaterial("User notes here", "Grade 10", LearningStyle.STRUCTURED);
 
       expect(mockGenerateContent).toHaveBeenCalledTimes(1);
       const call = mockGenerateContent.mock.calls[0][0];
       expect(call.model).toBe("gemini-2.5-flash");
       expect(call.config.responseMimeType).toBe("application/json");
-      expect(call.config.systemInstruction).toContain("TEENAGER");
+      expect(call.config.systemInstruction).toContain("Grade 10");
       expect(call.config.systemInstruction.toLowerCase()).toContain("structured");
       expect(call.contents.parts).toEqual([
         {
@@ -84,7 +98,7 @@ describe("geminiService", () => {
 
       await generateStudyMaterial(
         "Describe this image",
-        AgeGroup.CHILD,
+        "Grade 4",
         LearningStyle.PLAYFUL,
         "base64data"
       );
@@ -101,7 +115,7 @@ describe("geminiService", () => {
       mockGenerateContent.mockResolvedValueOnce({ text: undefined });
 
       await expect(
-        generateStudyMaterial("content", AgeGroup.ADULT, LearningStyle.VISUAL)
+        generateStudyMaterial("content", "Grade 12", LearningStyle.VISUAL)
       ).rejects.toThrow("No response generated");
     });
 
@@ -109,7 +123,7 @@ describe("geminiService", () => {
       mockGenerateContent.mockResolvedValueOnce({ text: null });
 
       await expect(
-        generateStudyMaterial("content", AgeGroup.ADULT, LearningStyle.VISUAL)
+        generateStudyMaterial("content", "Grade 12", LearningStyle.VISUAL)
       ).rejects.toThrow("No response generated");
     });
 
@@ -118,7 +132,7 @@ describe("geminiService", () => {
       mockGenerateContent.mockRejectedValueOnce(err);
 
       await expect(
-        generateStudyMaterial("content", AgeGroup.YOUNG_ADULT, LearningStyle.VISUAL)
+        generateStudyMaterial("content", "College", LearningStyle.VISUAL)
       ).rejects.toThrow("Network error");
     });
   });
@@ -166,6 +180,46 @@ describe("geminiService", () => {
       mockGenerateContent.mockRejectedValueOnce(new Error("Rate limit"));
 
       await expect(translateStudyMaterial(currentResult, "Italian")).rejects.toThrow("Rate limit");
+    });
+  });
+
+  describe("reviseStudyMaterial", () => {
+    const currentResult: LekoResponse = {
+      ...validLekoJson,
+      id: "revision-1",
+      timestamp: 123,
+    };
+
+    it("returns parsed LekoResponse when API returns valid JSON", async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify(validLekoJson),
+      });
+
+      const result = await reviseStudyMaterial(
+        currentResult,
+        "Add two more flashcards about key vocabulary.",
+        "Grade 6",
+        LearningStyle.VISUAL
+      );
+
+      expect(result).toEqual(validLekoJson);
+    });
+
+    it("includes revision request and current JSON in prompt", async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify(validLekoJson),
+      });
+
+      await reviseStudyMaterial(
+        currentResult,
+        "Simplify the summary and add an extra quiz question.",
+        "Grade 9",
+        LearningStyle.STRUCTURED
+      );
+
+      const call = mockGenerateContent.mock.calls[0][0];
+      expect(call.contents.parts[0].text).toContain("Simplify the summary");
+      expect(call.contents.parts[0].text).toContain("Test Title");
     });
   });
 });

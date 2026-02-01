@@ -1,5 +1,5 @@
 import { GoogleGenAI, Type } from "@google/genai";
-import { AgeGroup, LearningStyle, LekoResponse } from "../types";
+import { LearningStyle, LekoResponse } from "../types";
 
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
@@ -61,8 +61,13 @@ const RESPONSE_SCHEMA = {
         properties: {
           title: { type: Type.STRING, description: "Name of activity" },
           description: { type: Type.STRING, description: "Instructions for the activity" },
+          expectedOutput: {
+            type: Type.STRING,
+            description:
+              "Specific student deliverable for evaluation (e.g., 'Submit a 5-sentence summary with 3 key terms highlighted')",
+          },
         },
-        required: ["title", "description"],
+        required: ["title", "description", "expectedOutput"],
       },
     },
     quiz: {
@@ -80,87 +85,131 @@ const RESPONSE_SCHEMA = {
             type: Type.INTEGER,
             description: "The index (0-3) of the correct answer",
           },
+          conceptTag: {
+            type: Type.STRING,
+            description: "A short concept label for analytics (e.g., 'Orbit', 'Photosynthesis')",
+          },
         },
-        required: ["question", "options", "correctAnswer"],
+        required: ["question", "options", "correctAnswer", "conceptTag"],
       },
     },
   },
   required: ["title", "summary", "outline", "flashcards", "studyPlan", "activities", "quiz"],
 };
 
-export const generateStudyMaterial = async (
-  content: string,
-  ageGroup: AgeGroup,
+const ACTIVITY_GRADE_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    score: {
+      type: Type.INTEGER,
+      description: "Score from 0 to 100 based on the evaluation criteria.",
+    },
+    feedback: {
+      type: Type.STRING,
+      description: "Short, actionable feedback for the student.",
+    },
+  },
+  required: ["score", "feedback"],
+};
+
+type GenerationOptions = {
+  concept?: string;
+  evaluationCriteria?: string;
+  evaluationAttachmentName?: string;
+  attachments?: Array<{ mimeType: string; data: string }>;
+  imageMimeType?: string;
+};
+
+const buildSystemInstruction = (
+  grade: string | undefined,
   learningStyle: LearningStyle,
-  imageBase64?: string
-): Promise<LekoResponse> => {
-  let systemInstruction = `You are Leko, an AI Educational Assistant. `;
+  evaluationCriteria?: string
+) => {
+  let systemInstruction = `You are Leko, an AI Educational Assistant.`;
 
-  // Custom logic for granular age groups
-  switch (ageGroup) {
-    case AgeGroup.CHILD: // 5-10
-      systemInstruction += `The learner is a CHILD (ages 5-10). 
-      CRITICAL RULES:
-      1. OUTLINE: VERY short sentences. Max 5 words per point. Explain like a storybook.
-      2. VISUALS: Provide specific 'visualKeyword' for every point (e.g., 'Dinosaur', 'Candy').
-      3. TONE: Super fun, playful, use emojis.
-      4. EXTRAS: Include "Stickers" ideas in activities.
-      5. QUIZ: Include a simple, fun 5-question quiz.`;
-      break;
-
-    case AgeGroup.PRETEEN: // 11-14
-      systemInstruction += `The learner is a PRETEEN (ages 11-14). 
-      CRITICAL RULES:
-      1. FOCUS: Flashcards and clear Summaries.
-      2. TONE: Encouraging but not babyish. 
-      3. OUTLINE: Simple hierarchy, "Mini mind map" style structure.
-      4. QUIZ: Include a 5-question quiz to check understanding.`;
-      break;
-
-    case AgeGroup.TEEN: // 15-18
-      systemInstruction += `The learner is a TEENAGER (ages 15-18). 
-      CRITICAL RULES:
-      1. FOCUS: Exam preparation and Subject Notebook style.
-      2. QUIZ: You MUST generate a challenging 5-question quiz in the 'quiz' field.
-      3. TONE: Relatable, include memory tips and mnemonics.
-      4. OUTLINE: structured for presentation slides.`;
-      break;
-
-    case AgeGroup.YOUNG_ADULT: // 18-25
-      systemInstruction += `The learner is a YOUNG ADULT (ages 18-25). 
-      CRITICAL RULES:
-      1. FOCUS: University/Professional level. Project management style study plans.
-      2. TONE: Professional, concise, productivity-oriented.
-      3. OUTLINE: Detailed, suitable for exporting to PDF.
-      4. QUIZ: Include a 5-question professional knowledge check.`;
-      break;
-
-    case AgeGroup.ADULT: // 26+
-      systemInstruction += `The learner is an ADULT (ages 26+). 
-      CRITICAL RULES:
-      1. FOCUS: Professional development and deep understanding.
-      2. TONE: Sophisticated and direct.
-      3. QUIZ: Include a 5-question assessment of key concepts.`;
-      break;
+  if (grade) {
+    systemInstruction += ` The class grade is ${grade}. Adapt vocabulary, depth, and examples to match this grade level.`;
+  } else {
+    systemInstruction += ` Adapt vocabulary and depth to a general middle-school audience if no grade is provided.`;
   }
 
-  systemInstruction += ` The learning style is ${learningStyle}. `;
+  systemInstruction += ` The learning style is ${learningStyle}.`;
+  systemInstruction += ` For every quiz question, include a concise 'conceptTag' representing the key concept being tested. `;
+  systemInstruction += ` For every activity, include an 'expectedOutput' that states exactly what the student must submit so it can be evaluated. `;
+  systemInstruction += ` Activities must require a text response only (no drawings, uploads, or physical materials). `;
+  systemInstruction += ` Always generate at least 2 activities and at least 5 quiz questions. `;
 
-  const prompt = `Transform the following content (which may include text, URL, or images) into a structured study guide: \n\n${content}`;
+  if (evaluationCriteria?.trim()) {
+    systemInstruction += ` Keep the evaluation criteria in mind: ${evaluationCriteria.trim()}.`;
+  }
+
+  return systemInstruction;
+};
+
+const parseLekoResponse = (text: string | null | undefined, errorMessage: string): LekoResponse => {
+  if (!text) throw new Error(errorMessage);
+  return JSON.parse(text) as LekoResponse;
+};
+
+export const generateStudyMaterial = async (
+  content: string,
+  grade: string | undefined,
+  learningStyle: LearningStyle,
+  imageBase64?: string,
+  options?: GenerationOptions
+): Promise<LekoResponse> => {
+  const systemInstruction = buildSystemInstruction(
+    grade,
+    learningStyle,
+    options?.evaluationCriteria
+  );
+
+  const promptSections = [
+    `Transform the following content (which may include text, URL, or images) into a structured study guide: \n\n${content}`,
+  ];
+
+  if (options?.concept?.trim()) {
+    promptSections.push(
+      `Key concept to emphasize: ${options.concept.trim()}. Use your background knowledge as if you had researched this concept.`
+    );
+  }
+
+  if (options?.evaluationCriteria?.trim()) {
+    promptSections.push(
+      `Evaluation criteria: ${options.evaluationCriteria.trim()}. Shape the study materials so performance can be evaluated against this criteria.`
+    );
+  }
+
+  if (options?.evaluationAttachmentName?.trim()) {
+    promptSections.push(
+      `An evaluation criteria document is attached (${options.evaluationAttachmentName.trim()}). Use it to understand how to evaluate the mission.`
+    );
+  }
+
+  const prompt = promptSections.join("\n\n");
 
   try {
-    const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
-      { text: prompt },
-    ];
+    const attachmentParts =
+      options?.attachments?.map((attachment) => ({
+        inlineData: {
+          mimeType: attachment.mimeType,
+          data: attachment.data,
+        },
+      })) ?? [];
 
     if (imageBase64) {
-      parts.unshift({
+      attachmentParts.unshift({
         inlineData: {
-          mimeType: "image/jpeg",
+          mimeType: options?.imageMimeType ?? "image/jpeg",
           data: imageBase64,
         },
       });
     }
+
+    const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
+      ...attachmentParts,
+      { text: prompt },
+    ];
 
     const response = await ai.models.generateContent({
       model: "gemini-2.5-flash",
@@ -177,12 +226,147 @@ export const generateStudyMaterial = async (
       },
     });
 
-    const text = response.text;
-    if (!text) throw new Error("No response generated");
-
-    return JSON.parse(text) as LekoResponse;
+    return parseLekoResponse(response.text, "No response generated");
   } catch (error) {
     console.error("Gemini Generation Error:", error);
+    throw error;
+  }
+};
+
+export const reviseStudyMaterial = async (
+  currentResult: LekoResponse,
+  revisionRequest: string,
+  grade: string | undefined,
+  learningStyle: LearningStyle,
+  evaluationCriteria?: string
+): Promise<LekoResponse> => {
+  const systemInstruction = buildSystemInstruction(grade, learningStyle, evaluationCriteria);
+  const prompt = `You are revising an existing study guide JSON. Apply the requested changes while preserving the exact JSON structure and keys. Only update content that is necessary to satisfy the request.\n\nRequested changes:\n${revisionRequest}\n\nCurrent JSON:\n${JSON.stringify(
+    currentResult
+  )}`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: {
+        role: "user",
+        parts: [{ text: prompt }],
+      },
+      config: {
+        systemInstruction: systemInstruction,
+        responseMimeType: "application/json",
+        responseSchema: RESPONSE_SCHEMA,
+        temperature: 0.6,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    });
+
+    return parseLekoResponse(response.text, "No response generated");
+  } catch (error) {
+    console.error("Gemini Revision Error:", error);
+    throw error;
+  }
+};
+
+export const gradeActivityResponse = async (params: {
+  activityTitle: string;
+  activityDescription: string;
+  expectedOutput?: string;
+  studentResponse: string;
+  evaluationCriteria?: string;
+  evaluationAttachments?: Array<{ mimeType: string; data: string; name?: string }>;
+  grade?: string;
+}): Promise<{ score: number; feedback: string }> => {
+  let systemInstruction = `You are Leko, an AI Educational Assistant. Evaluate student activity responses.`;
+  if (params.grade) {
+    systemInstruction += ` The class grade is ${params.grade}. Use grade-appropriate expectations.`;
+  }
+  if (params.evaluationCriteria?.trim()) {
+    systemInstruction += ` Use the evaluation criteria: ${params.evaluationCriteria.trim()}.`;
+  }
+  systemInstruction += ` Return a score from 0 to 100 and brief feedback.`;
+
+  const promptSections = [
+    `Activity title: ${params.activityTitle}
+Activity instructions: ${params.activityDescription}
+Expected output: ${params.expectedOutput || "Not provided"}
+Student response: ${params.studentResponse}`,
+  ];
+  if (params.evaluationAttachments?.length) {
+    const attachmentNames = params.evaluationAttachments
+      .map((attachment) => attachment.name)
+      .filter(Boolean)
+      .join(", ");
+    promptSections.push(
+      `Evaluation documents attached${attachmentNames ? ` (${attachmentNames})` : ""}. Use them for grading.`
+    );
+  }
+  const prompt = promptSections.join("\n\n");
+
+  try {
+    const parts: Array<{ text: string } | { inlineData: { mimeType: string; data: string } }> = [
+      ...(params.evaluationAttachments?.map((attachment) => ({
+        inlineData: {
+          mimeType: attachment.mimeType,
+          data: attachment.data,
+        },
+      })) ?? []),
+      { text: prompt },
+    ];
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: {
+        role: "user",
+        parts: parts,
+      },
+      config: {
+        systemInstruction: systemInstruction,
+        responseMimeType: "application/json",
+        responseSchema: ACTIVITY_GRADE_SCHEMA,
+        temperature: 0.3,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    });
+
+    const parsed = JSON.parse(response.text || "{}") as { score: number; feedback: string };
+    if (typeof parsed.score !== "number" || typeof parsed.feedback !== "string") {
+      throw new Error("Invalid grading response");
+    }
+    return parsed;
+  } catch (error) {
+    console.error("Gemini Activity Grading Error:", error);
+    throw error;
+  }
+};
+
+export const summarizeLiveSession = async (params: {
+  transcript: string;
+  missionTitle?: string;
+  missionSummary?: string;
+}): Promise<string> => {
+  const missionContext = params.missionTitle
+    ? `Mission: ${params.missionTitle}\nMission summary: ${params.missionSummary || "Not provided"}`
+    : "No mission context provided.";
+  const prompt = `Summarize the following live class transcript in 3-5 concise bullet points. Focus on learning highlights and next steps.\n\n${missionContext}\n\nTranscript:\n${params.transcript}`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: {
+        role: "user",
+        parts: [{ text: prompt }],
+      },
+      config: {
+        responseMimeType: "text/plain",
+        temperature: 0.3,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    });
+    const text = response.text;
+    if (!text) throw new Error("Summary generation failed");
+    return text.trim();
+  } catch (error) {
+    console.error("Gemini Summary Error:", error);
     throw error;
   }
 };

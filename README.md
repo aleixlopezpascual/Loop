@@ -1,10 +1,8 @@
-<div align="center">
-<img src="assets/leko-hero.png" alt="Leko – Study smarter across tablet, phone, and desktop" width="800" />
-</div>
+![Leko – Study smarter across tablet, phone, and desktop](assets/leko-hero.png)
 
 # Leko
 
-**Leko** is an AI-powered study application that **turns messy notes, photos, and textbooks into organized study plans** and clear, simple explanations. The app is built to be **personalized**: content and explanations are **adapted to the user’s age group**, which you set during initial setup (Child 5–10, Preteen 11–14, Teen 15–18, Young Adult 18–25, or Adult).
+**Leko** is an AI-powered study application that **turns messy notes, photos, and textbooks into organized study plans** and clear, simple explanations. The app is built to be **personalized**: classroom content and explanations are **adapted to the class grade**, which the teacher sets when creating the class.
 
 ## What Leko can do
 
@@ -19,7 +17,7 @@ You feed content into Leko in three ways: **paste a URL**, **paste text or notes
 - **Activities** (hands-on tasks)
 - Option to view the outline as a **presentation** (slide-by-slide)
 
-All of this is tailored to the age group and learning style you chose in Settings.
+All of this is tailored to the class grade (for classroom missions) and the chosen learning style.
 
 ### Study & customization tools
 
@@ -49,7 +47,7 @@ Notes can be saved, exported as PDF, or (in the Community tab) shared with other
 
 ### Community
 
-The **Community** section (inside the Notebook) lets you **browse notes shared by others**, filtered by your age group. You can share your own notes with a title and description (stored locally in this prototype).
+The **Community** section (inside the Notebook) lets you **browse notes shared by others**. You can share your own notes with a title and description (stored locally in this prototype).
 
 ### Live Class
 
@@ -57,7 +55,7 @@ The **Community** section (inside the Notebook) lets you **browse notes shared b
 
 ## How it works
 
-1. **Set your profile** in **Settings**: name, email, and **age group**. The age group drives how Leko writes (e.g. simpler language and more visuals for children, exam-style for teens).
+1. **Set your profile** in **Settings**: name and email. Teachers set the **class grade** when creating a class, which drives how Leko adapts learning materials.
 2. **Create study material** in **AI Studio** (Generator): paste a URL or text, or upload/scan an image. Leko uses **Google Gemini** to produce the outline, flashcards, quiz, and activities.
 3. **Use the Toolkit** to study: flashcards, mind map, quiz, activities, and summary. Download PDFs or open the **Presentation** view (teens and older).
 4. **Plan your week** in the **Planner** and use the **Pomodoro** timer in the sidebar to stay focused.
@@ -71,16 +69,30 @@ The **Community** section (inside the Notebook) lets you **browse notes shared b
 1. **Install dependencies:**  
    `npm install`
 
-2. **Set your Gemini API key:**  
+2. **Set up Supabase (required for auth + database + storage):**
+   - Create a Supabase project
+   - Enable Email/Password auth and disable email confirmation
+   - Create a public Storage bucket named `missions`
+   - Run the schema in `docs/supabase-schema.sql` from the SQL editor
+   - Add Supabase env vars (see `.env.example`)
+
+3. **Set your Gemini API key:**  
    Copy [.env.example](.env.example) to `.env.local` and add your key:
 
    ```bash
    GEMINI_API_KEY=your_key_here
+   # Optional (if you prefer Vite-exposed env vars)
+   VITE_GEMINI_API_KEY=
+   # Optional override for the Live model
+   GEMINI_LIVE_MODEL_ID=
+   VITE_SUPABASE_URL=your_supabase_url
+   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+   VITE_SUPABASE_STORAGE_BUCKET=missions
    ```
 
-   Get a key at [Google AI Studio](https://aistudio.google.com/apikey).
+   Get a Gemini key at [Google AI Studio](https://aistudio.google.com/apikey).
 
-3. **Start the app:**  
+4. **Start the app:**  
    `npm run dev`  
    Open [http://localhost:3000](http://localhost:3000).
 
@@ -88,9 +100,7 @@ The **Community** section (inside the Notebook) lets you **browse notes shared b
 
 You can also run or deploy this app from [Google AI Studio](https://ai.studio/apps/drive/1WlA--ka7b3nfB386T4kTMmMqwC0dYitK).
 
-<div align="center">
-<img width="800" height="317" alt="Leko banner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
-</div>
+![Leko banner](https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6)
 
 ## Documentation
 

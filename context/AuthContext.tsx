@@ -1,0 +1,196 @@
+import React, { createContext, useEffect, useMemo, useState } from "react";
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "../services/supabase";
+import { UserAccount, UserRole } from "../types";
+
+type AuthContextValue = {
+  user: User | null;
+  profile: UserAccount | null;
+  role: UserRole | null;
+  loading: boolean;
+  signUp: (params: {
+    name: string;
+    email: string;
+    password: string;
+    role: UserRole;
+  }) => Promise<void>;
+  signIn: (params: { email: string; password: string }) => Promise<void>;
+  signOutUser: () => Promise<void>;
+};
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const AuthContext = createContext<AuthContextValue>({} as AuthContextValue);
+
+type UserRow = {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  avatar?: string | null;
+  created_at: number;
+};
+
+export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [user, setUser] = useState<User | null>(null);
+  const [profile, setProfile] = useState<UserAccount | null>(null);
+  const [role, setRole] = useState<UserRole | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  const loadProfile = async (currentUser: User) => {
+    if (!supabase) {
+      setProfile(null);
+      setRole(null);
+      return;
+    }
+    const { data, error } = await supabase
+      .from("users")
+      .select("*")
+      .eq("id", currentUser.id)
+      .single();
+    if (!error && data) {
+      const mapped: UserAccount = {
+        id: data.id,
+        name: data.name,
+        email: data.email,
+        role: data.role,
+        avatar: data.avatar ?? null,
+        createdAt: data.created_at,
+      };
+      setProfile(mapped);
+      setRole(mapped.role);
+      return;
+    }
+
+    const metadata = currentUser.user_metadata as { role?: UserRole; name?: string } | undefined;
+    const fallbackRole = metadata?.role;
+    if (!fallbackRole) {
+      setProfile(null);
+      setRole(null);
+      return;
+    }
+
+    const fallbackProfile: UserAccount = {
+      id: currentUser.id,
+      name: metadata?.name || currentUser.email || "New User",
+      email: currentUser.email || "",
+      role: fallbackRole,
+      avatar: null,
+      createdAt: Date.now(),
+    };
+    const { error: insertError } = await supabase.from("users").insert({
+      id: fallbackProfile.id,
+      name: fallbackProfile.name,
+      email: fallbackProfile.email,
+      role: fallbackProfile.role,
+      avatar: fallbackProfile.avatar,
+      created_at: fallbackProfile.createdAt,
+    });
+    if (insertError) {
+      setProfile(null);
+      setRole(null);
+      return;
+    }
+    setProfile(fallbackProfile);
+    setRole(fallbackProfile.role);
+  };
+
+  useEffect(() => {
+    if (!supabase) {
+      setLoading(false);
+      return;
+    }
+    const { data } = supabase.auth.onAuthStateChange(async (_event, session) => {
+      const nextUser = session?.user ?? null;
+      setUser(nextUser);
+      if (!nextUser) {
+        setProfile(null);
+        setRole(null);
+        setLoading(false);
+        return;
+      }
+      await loadProfile(nextUser);
+      setLoading(false);
+    });
+
+    return () => {
+      data.subscription.unsubscribe();
+    };
+  }, []);
+
+  const signUp: AuthContextValue["signUp"] = async ({ name, email, password, role }) => {
+    if (!supabase) return;
+    const { data, error } = await supabase.auth.signUp({
+      email,
+      password,
+      options: {
+        data: {
+          role,
+          name,
+        },
+      },
+    });
+    if (error || !data.user) {
+      throw error ?? new Error("Supabase sign up failed");
+    }
+    const newProfile: UserAccount = {
+      id: data.user.id,
+      name,
+      email,
+      role,
+      avatar: null,
+      createdAt: Date.now(),
+    };
+    const { error: insertError } = await supabase.from("users").insert({
+      id: newProfile.id,
+      name: newProfile.name,
+      email: newProfile.email,
+      role: newProfile.role,
+      avatar: newProfile.avatar,
+      created_at: newProfile.createdAt,
+    });
+    if (insertError) {
+      throw insertError;
+    }
+    setUser(data.user);
+    setProfile(newProfile);
+    setRole(role);
+  };
+
+  const signIn: AuthContextValue["signIn"] = async ({ email, password }) => {
+    if (!supabase) return;
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    if (error || !data.user) {
+      throw error ?? new Error("Supabase sign in failed");
+    }
+    setUser(data.user);
+    await loadProfile(data.user);
+  };
+
+  const signOutUser = async () => {
+    if (!supabase) {
+      throw new Error("Supabase client not configured");
+    }
+    const { error } = await supabase.auth.signOut();
+    if (error) {
+      throw error;
+    }
+    setUser(null);
+    setProfile(null);
+    setRole(null);
+  };
+
+  const value = useMemo(
+    () => ({
+      user,
+      profile,
+      role,
+      loading,
+      signUp,
+      signIn,
+      signOutUser,
+    }),
+    [user, profile, role, loading, signUp, signIn, signOutUser]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+};

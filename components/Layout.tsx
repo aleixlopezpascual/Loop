@@ -1,8 +1,23 @@
-import React, { useContext, useEffect, useRef } from 'react';
-import { NavLink, useLocation, useNavigate } from 'react-router-dom';
-import { Home, List, Calendar, Settings, Mic, PenTool, Play, Pause, CheckCircle, Clock, Briefcase } from 'lucide-react';
-import { AppContext } from '../App';
-import Pet from './Pet';
+import React, { useContext, useEffect, useRef, useState } from "react";
+import { NavLink, useLocation, useNavigate } from "react-router-dom";
+import {
+  Home,
+  Calendar,
+  Settings,
+  Mic,
+  PenTool,
+  Play,
+  Pause,
+  CheckCircle,
+  Clock,
+  Briefcase,
+  Users,
+  LogOut,
+  Compass,
+} from "lucide-react";
+import { AppContext } from "../App";
+import Pet from "./Pet";
+import { useAuth } from "../hooks/useAuth";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -13,38 +28,66 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const navigate = useNavigate();
   const { state, togglePomodoro, resetPomodoro } = useContext(AppContext);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { user, role, signOutUser } = useAuth();
+  const [signOutError, setSignOutError] = useState("");
 
   // Define Nav Items
-  const navItems = [
-    { to: "/", icon: Home, label: "Home" },
-    { 
-      to: state.currentResult ? "/results" : "/generator", 
-      icon: List, 
-      label: "AI Studio", 
-      exactMatch: false 
-    },
-    { to: "/toolkit", icon: Briefcase, label: "Toolkit" },
-    { to: "/notebook", icon: PenTool, label: "Notebook" },
-    { to: "/live", icon: Mic, label: "Live" },
-    { to: "/study-plan", icon: Calendar, label: "Planner" },
-    { to: "/settings", icon: Settings, label: "Settings" },
-  ];
+  const navItems = (() => {
+    if (!user) {
+      return [
+        { to: "/", icon: Home, label: "Home" },
+        { to: "/auth", icon: Compass, label: "Sign in" },
+      ];
+    }
+    if (role === "TEACHER") {
+      return [
+        { to: "/", icon: Home, label: "Home" },
+        { to: "/teacher", icon: Users, label: "Command Center" },
+        { to: "/settings", icon: Settings, label: "Settings" },
+      ];
+    }
+    return [
+      { to: "/", icon: Home, label: "Home" },
+      { to: "/student", icon: Users, label: "Mission Control" },
+      { to: "/toolkit", icon: Briefcase, label: "Toolkit" },
+      { to: "/live", icon: Mic, label: "Live" },
+      { to: "/settings", icon: Settings, label: "Settings" },
+      { to: "/notebook", icon: PenTool, label: "Notebook" },
+      { to: "/study-plan", icon: Calendar, label: "Planner" },
+    ];
+  })();
 
   const formatTime = (seconds: number) => {
     const m = Math.floor(seconds / 60);
     const s = seconds % 60;
-    return `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+    return `${m.toString().padStart(2, "0")}:${s.toString().padStart(2, "0")}`;
+  };
+
+  const handleSignOut = async () => {
+    setSignOutError("");
+    try {
+      await signOutUser();
+      navigate("/auth");
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : typeof error === "object" && error && "message" in error
+            ? String((error as { message?: string }).message)
+            : "Sign out failed.";
+      setSignOutError(message);
+    }
   };
 
   // Auto-scroll active item to center in mobile dock
   useEffect(() => {
     if (scrollRef.current) {
-      const activeItem = scrollRef.current.querySelector('.active-nav-item');
+      const activeItem = scrollRef.current.querySelector(".active-nav-item");
       if (activeItem) {
         activeItem.scrollIntoView({
-          behavior: 'smooth',
-          block: 'nearest',
-          inline: 'center'
+          behavior: "smooth",
+          block: "nearest",
+          inline: "center",
         });
       }
     }
@@ -52,45 +95,53 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   return (
     <div className="flex h-screen bg-white overflow-hidden flex-col md:flex-row">
-      
       {/* MOBILE HEADER: Logo & Pomodoro Widget (Hidden on MD+) */}
       <div className="md:hidden h-16 bg-white border-b border-[#3e2723]/10 flex items-center justify-between px-4 flex-shrink-0 z-30 relative shadow-sm">
+        <div className="flex items-center gap-2">
+          <div className="w-8 h-8">
+            <Pet size="xs" />
+          </div>
+          <span className="font-bold text-[#3e2723] font-display text-lg">Leko</span>
+        </div>
+
+        {/* Mobile Pomodoro Display */}
+        <div className="flex items-center gap-2 sm:gap-3 bg-[#f0f2f5] px-3 py-1.5 rounded-full border border-[#3e2723]/5 max-w-[200px] sm:max-w-none">
+          <div
+            className="flex items-center gap-1 text-green-600 font-bold text-xs"
+            title="Completed Pomodoros Today"
+          >
+            <CheckCircle size={14} /> {state.pomodoro.completedCount}
+          </div>
+
+          <div className="w-px h-4 bg-[#3e2723]/10"></div>
+
+          {/* Mode Indicator - Non Clickable */}
+          <div className="text-[10px] font-bold text-[#3e2723]/40 uppercase tracking-wide cursor-default hidden sm:block">
+            {state.pomodoro.mode}
+          </div>
+          <div className="w-px h-4 bg-[#3e2723]/10 hidden sm:block"></div>
+
           <div className="flex items-center gap-2">
-             <div className="w-8 h-8"><Pet size="xs" /></div>
-             <span className="font-bold text-[#3e2723] font-display text-lg">Leko</span>
+            <button
+              onClick={resetPomodoro}
+              title="Click to Restart Timer"
+              className={`font-mono font-bold text-sm w-10 text-center hover:bg-[#3e2723]/5 rounded cursor-pointer ${state.pomodoro.isActive ? "text-[#001d3d]" : "text-[#3e2723]/60"}`}
+            >
+              {formatTime(state.pomodoro.timeLeft)}
+            </button>
+            <button
+              onClick={togglePomodoro}
+              title={state.pomodoro.isActive ? "Pause Timer" : "Start Timer"}
+              className={`p-1.5 rounded-full transition-colors ${state.pomodoro.isActive ? "bg-[#001d3d] text-white" : "bg-[#3e2723]/10 text-[#3e2723]"}`}
+            >
+              {state.pomodoro.isActive ? (
+                <Pause size={10} fill="currentColor" />
+              ) : (
+                <Play size={10} fill="currentColor" />
+              )}
+            </button>
           </div>
-
-          {/* Mobile Pomodoro Display */}
-          <div className="flex items-center gap-2 sm:gap-3 bg-[#f0f2f5] px-3 py-1.5 rounded-full border border-[#3e2723]/5 max-w-[200px] sm:max-w-none">
-             <div className="flex items-center gap-1 text-green-600 font-bold text-xs" title="Completed Pomodoros Today">
-                <CheckCircle size={14} /> {state.pomodoro.completedCount}
-             </div>
-             
-             <div className="w-px h-4 bg-[#3e2723]/10"></div>
-             
-             {/* Mode Indicator - Non Clickable */}
-             <div className="text-[10px] font-bold text-[#3e2723]/40 uppercase tracking-wide cursor-default hidden sm:block">
-                {state.pomodoro.mode}
-             </div>
-             <div className="w-px h-4 bg-[#3e2723]/10 hidden sm:block"></div>
-
-             <div className="flex items-center gap-2">
-                 <button 
-                    onClick={resetPomodoro}
-                    title="Click to Restart Timer"
-                    className={`font-mono font-bold text-sm w-10 text-center hover:bg-[#3e2723]/5 rounded cursor-pointer ${state.pomodoro.isActive ? 'text-[#001d3d]' : 'text-[#3e2723]/60'}`}
-                 >
-                    {formatTime(state.pomodoro.timeLeft)}
-                 </button>
-                 <button 
-                    onClick={togglePomodoro} 
-                    title={state.pomodoro.isActive ? "Pause Timer" : "Start Timer"}
-                    className={`p-1.5 rounded-full transition-colors ${state.pomodoro.isActive ? 'bg-[#001d3d] text-white' : 'bg-[#3e2723]/10 text-[#3e2723]'}`}
-                 >
-                    {state.pomodoro.isActive ? <Pause size={10} fill="currentColor"/> : <Play size={10} fill="currentColor"/>}
-                 </button>
-             </div>
-          </div>
+        </div>
       </div>
 
       {/* Sidebar (Visible on Tablet/Desktop MD+) */}
@@ -98,17 +149,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         <div className="p-6 flex items-center gap-3">
           {/* Increased Size Here */}
           <div className="w-20 h-20 hover:scale-105 transition-transform">
-             <Pet size="sm" />
+            <Pet size="sm" />
           </div>
-          <span className="text-3xl font-bold text-[#3e2723] tracking-tight font-display">Leko</span>
+          <span className="text-3xl font-bold text-[#3e2723] tracking-tight font-display">
+            Leko
+          </span>
         </div>
 
         <nav className="flex-1 px-4 py-4 space-y-1">
           {navItems.map((item) => {
-            let isActive = location.pathname === item.to;
-            if (item.label === "AI Studio") {
-               isActive = location.pathname === "/generator" || location.pathname === "/results";
-            }
+            const isActive = location.pathname === item.to;
 
             return (
               <NavLink
@@ -120,13 +170,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                     : "hover:bg-white/50 text-[#3e2723]/80"
                 }`}
               >
-                <item.icon 
-                  size={20} 
-                  className={isActive ? "text-[#001d3d]" : "text-[#001d3d]"} 
-                />
-                <span className={isActive ? "text-[#001d3d]" : "text-[#3e2723]"}>
-                  {item.label}
-                </span>
+                <item.icon size={20} className="text-[#001d3d]" />
+                <span className={isActive ? "text-[#001d3d]" : "text-[#3e2723]"}>{item.label}</span>
               </NavLink>
             );
           })}
@@ -135,89 +180,115 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         {/* Pomodoro Widget */}
         <div className="p-4 border-t border-[#3e2723]/10">
           <div className="bg-[#001d3d] rounded-xl p-4 text-white shadow-lg shadow-blue-900/20 relative overflow-hidden">
-             <div className="absolute top-0 right-0 w-16 h-16 bg-white/10 rounded-full -mr-6 -mt-6 blur-lg"></div>
-             
-             <div className="flex items-center justify-between mb-2">
-                {/* Mode Label - Not Clickable */}
-                <div 
-                  className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-80 z-10 cursor-default"
-                >
-                   <Clock size={12} /> {state.pomodoro.mode}
-                </div>
-                <div className="flex items-center gap-1 text-xs font-bold text-green-400" title="Completed Today">
-                    <CheckCircle size={12} /> {state.pomodoro.completedCount}
-                </div>
-             </div>
-             
-             <div className="flex items-end justify-between">
-                <div 
-                  onClick={resetPomodoro}
-                  title="Click to Restart Timer"
-                  className="text-3xl font-black font-mono tracking-wider cursor-pointer hover:opacity-80 transition-opacity"
-                >
-                   {formatTime(state.pomodoro.timeLeft)}
-                </div>
-                <button 
-                  onClick={togglePomodoro}
-                  title={state.pomodoro.isActive ? "Pause Timer" : "Start Timer"}
-                  className="bg-white/20 p-2 rounded-full hover:bg-white/30 transition-colors z-10"
-                >
-                   {state.pomodoro.isActive ? <Pause size={16} fill="currentColor"/> : <Play size={16} fill="currentColor" />}
-                </button>
-             </div>
+            <div className="absolute top-0 right-0 w-16 h-16 bg-white/10 rounded-full -mr-6 -mt-6 blur-lg"></div>
+
+            <div className="flex items-center justify-between mb-2">
+              {/* Mode Label - Not Clickable */}
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-80 z-10 cursor-default">
+                <Clock size={12} /> {state.pomodoro.mode}
+              </div>
+              <div
+                className="flex items-center gap-1 text-xs font-bold text-green-400"
+                title="Completed Today"
+              >
+                <CheckCircle size={12} /> {state.pomodoro.completedCount}
+              </div>
+            </div>
+
+            <div className="flex items-end justify-between">
+              <div
+                onClick={resetPomodoro}
+                title="Click to Restart Timer"
+                className="text-3xl font-black font-mono tracking-wider cursor-pointer hover:opacity-80 transition-opacity"
+              >
+                {formatTime(state.pomodoro.timeLeft)}
+              </div>
+              <button
+                onClick={togglePomodoro}
+                title={state.pomodoro.isActive ? "Pause Timer" : "Start Timer"}
+                className="bg-white/20 p-2 rounded-full hover:bg-white/30 transition-colors z-10"
+              >
+                {state.pomodoro.isActive ? (
+                  <Pause size={16} fill="currentColor" />
+                ) : (
+                  <Play size={16} fill="currentColor" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
+
+        {user && (
+          <div className="px-4 pb-6">
+            <button
+              onClick={handleSignOut}
+              className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#3e2723]/10 bg-white px-4 py-2 text-sm font-bold text-[#3e2723] hover:bg-[#fef2f2] hover:text-red-600 transition-colors"
+            >
+              <LogOut size={16} /> Sign out
+            </button>
+            {signOutError && (
+              <div className="mt-3 rounded-xl bg-red-50 border border-red-100 text-red-700 text-xs font-semibold px-3 py-2">
+                {signOutError}
+              </div>
+            )}
+          </div>
+        )}
       </aside>
 
       {/* Mobile LIQUID GLASS DOCK (Hidden on MD+) */}
       <nav className="md:hidden fixed bottom-6 left-4 right-4 z-50 animate-fade-in-up">
-         <div className="bg-[#001d3d]/90 backdrop-blur-xl border border-white/10 text-white rounded-[2rem] shadow-2xl overflow-hidden h-20">
-             <div ref={scrollRef} className="flex items-center overflow-x-auto snap-x snap-mandatory px-4 gap-2 no-scrollbar scroll-smooth h-full">
-                 {navItems.map((item) => {
-                    let isActive = location.pathname === item.to;
-                    if (item.label === "AI Studio") {
-                      isActive = location.pathname === "/generator" || location.pathname === "/results";
-                    }
+        <div className="bg-[#001d3d]/90 backdrop-blur-xl border border-white/10 text-white rounded-[2rem] shadow-2xl overflow-hidden h-20">
+          <div
+            ref={scrollRef}
+            className="flex items-center overflow-x-auto snap-x snap-mandatory px-4 gap-2 no-scrollbar scroll-smooth h-full"
+          >
+            {navItems.map((item) => {
+              const isActive = location.pathname === item.to;
 
+              return (
+                <NavLink
+                  key={item.label}
+                  to={item.to}
+                  className={({ isActive: linkActive }) => {
+                    const active = isActive || linkActive;
+                    // Clean look without heavy scaling/vibration effects
+                    return `flex-shrink-0 flex items-center justify-center transition-all duration-300 snap-center ${
+                      active
+                        ? "w-14 h-14 text-white transform -translate-y-1 active-nav-item"
+                        : "w-12 h-12 text-white/50 hover:text-white rounded-full"
+                    }`;
+                  }}
+                >
+                  {({ isActive: linkActive }) => {
+                    const active = isActive || linkActive;
                     return (
-                      <NavLink
-                        key={item.label}
-                        to={item.to}
-                        className={({ isActive: linkActive }) => {
-                            const active = isActive || linkActive;
-                            // Clean look without heavy scaling/vibration effects
-                            return `flex-shrink-0 flex items-center justify-center transition-all duration-300 snap-center ${
-                                active 
-                                    ? "w-14 h-14 text-white transform -translate-y-1 active-nav-item" 
-                                    : "w-12 h-12 text-white/50 hover:text-white rounded-full"
-                            }`;
-                        }}
-                      >
-                        {({ isActive: linkActive }) => {
-                             const active = isActive || linkActive;
-                             return (
-                                <div className="flex flex-col items-center justify-center">
-                                    <div className={`transition-transform duration-300 ${active ? "mb-1" : ""}`}>
-                                        <item.icon size={active ? 24 : 20} className={active ? "fill-white/10" : ""} />
-                                    </div>
-                                    <span className={`text-[8px] font-bold mt-0.5 uppercase ${active ? "text-white opacity-100" : "text-white/50 opacity-60"}`}>
-                                        {item.label}
-                                    </span>
-                                </div>
-                             );
-                        }}
-                      </NavLink>
+                      <div className="flex flex-col items-center justify-center">
+                        <div
+                          className={`transition-transform duration-300 ${active ? "mb-1" : ""}`}
+                        >
+                          <item.icon
+                            size={active ? 24 : 20}
+                            className={active ? "fill-white/10" : ""}
+                          />
+                        </div>
+                        <span
+                          className={`text-[8px] font-bold mt-0.5 uppercase ${active ? "text-white opacity-100" : "text-white/50 opacity-60"}`}
+                        >
+                          {item.label}
+                        </span>
+                      </div>
                     );
-                 })}
-             </div>
-         </div>
+                  }}
+                </NavLink>
+              );
+            })}
+          </div>
+        </div>
       </nav>
 
       {/* Main Content */}
       <main className="flex-1 overflow-y-auto relative bg-white pb-32 md:pb-0 h-full scroll-smooth">
-        <div className="max-w-6xl mx-auto p-4 md:p-8">
-          {children}
-        </div>
+        <div className="max-w-6xl mx-auto p-4 md:p-8">{children}</div>
       </main>
 
       <style>{`

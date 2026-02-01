@@ -1,15 +1,7 @@
-export enum AgeGroup {
-  CHILD = 'Child (5-10)',
-  PRETEEN = 'Preteen (11-14)',
-  TEEN = 'Teenager (15-18)',
-  YOUNG_ADULT = 'Young Adult (18-25)',
-  ADULT = 'Adults',
-}
-
 export enum LearningStyle {
-  VISUAL = 'Visual',
-  PLAYFUL = 'Playful',
-  STRUCTURED = 'Structured',
+  VISUAL = "Visual",
+  PLAYFUL = "Playful",
+  STRUCTURED = "Structured",
 }
 
 export interface UserProfile {
@@ -47,12 +39,14 @@ export interface StudyTask {
 export interface Activity {
   title: string;
   description: string;
+  expectedOutput?: string;
 }
 
 export interface QuizQuestion {
   question: string;
   options: string[];
   correctAnswer: number;
+  conceptTag?: string;
 }
 
 export interface LekoResponse {
@@ -84,9 +78,17 @@ export interface FlashcardDeck {
 
 export interface LiveSession {
   id: string;
-  date: string;
-  duration: string;
   topic: string;
+  date?: string;
+  duration?: string;
+  durationMs?: number;
+  startedAt?: number;
+  endedAt?: number;
+  userId?: string;
+  classId?: string | null;
+  missionId?: string | null;
+  transcript?: string | null;
+  summary?: string | null;
 }
 
 export interface CommunityPost {
@@ -95,17 +97,16 @@ export interface CommunityPost {
   author: string;
   likes: number;
   tags: string[];
-  ageGroup: AgeGroup;
   description: string;
 }
 
 // GAMIFICATION TYPES
-export type PetStage = 'EGG' | 'BABY' | 'EXPERT';
+export type PetStage = "EGG" | "BABY" | "EXPERT";
 
 export interface PetState {
   name: string;
   stage: PetStage;
-  mood: 'HAPPY' | 'SLEEPING' | 'TALKING';
+  mood: "HAPPY" | "SLEEPING" | "TALKING";
 }
 
 export interface Challenge {
@@ -128,17 +129,17 @@ export interface GamificationState {
 export interface PomodoroState {
   timeLeft: number;
   isActive: boolean;
-  mode: 'FOCUS' | 'BREAK';
+  mode: "FOCUS" | "BREAK";
   completedCount: number;
 }
 
 export interface AppState {
   userProfile: UserProfile;
-  ageGroup: AgeGroup;
   learningStyle: LearningStyle;
   currentResult: LekoResponse | null;
   isGenerating: boolean;
-  
+  activeMission: Mission | null;
+
   // History States
   aiHistory: LekoResponse[];
   notebookHistory: Note[];
@@ -151,14 +152,122 @@ export interface AppState {
   pomodoro: PomodoroState;
 }
 
+export type UserRole = "TEACHER" | "STUDENT";
+
+export interface UserAccount {
+  id: string;
+  name: string;
+  email: string;
+  role: UserRole;
+  avatar?: string | null;
+  createdAt: number;
+}
+
+export interface Classroom {
+  id: string;
+  name: string;
+  grade?: string;
+  subject?: string;
+  teacherId: string;
+  joinCode: string;
+  createdAt: number;
+}
+
+export interface ClassMember {
+  id: string;
+  classId: string;
+  userId: string;
+  role: UserRole;
+  joinedAt: number;
+}
+
+export type MissionStatus = "DRAFT" | "ASSIGNED";
+
+export interface Mission {
+  id: string;
+  classId: string;
+  title: string;
+  evaluationCriteria?: string;
+  evaluationFiles?: { path: string; name: string; url?: string; mimeType?: string }[];
+  status: MissionStatus;
+  teacherId: string;
+  dueDate?: string;
+  createdAt: number;
+  updatedAt: number;
+  content: LekoResponse;
+  sourceUrl?: string;
+  sourceNotes?: string;
+  sourceFiles?: { path: string; name: string; url?: string }[];
+}
+
+export interface SubmissionConceptStat {
+  concept: string;
+  correct: number;
+  total: number;
+}
+
+export interface MissionSubmission {
+  id: string;
+  classId: string;
+  missionId: string;
+  studentId: string;
+  score: number;
+  total: number;
+  concepts: SubmissionConceptStat[];
+  completedAt: number;
+}
+
+export interface ActivitySubmission {
+  id: string;
+  classId: string;
+  missionId: string;
+  studentId: string;
+  activityIndex: number;
+  response: string;
+  score: number;
+  feedback: string;
+  createdAt: number;
+}
+
+export interface MissionProgress {
+  id: string;
+  classId: string;
+  missionId: string;
+  studentId: string;
+  completedActivities: number[];
+  updatedAt: number;
+}
+
+export interface ClassPulseStat {
+  concept: string;
+  accuracy: number;
+  correct: number;
+  total: number;
+}
+
+export interface ClassPulse {
+  classId: string;
+  missionId: string;
+  completionRate: number;
+  averageScore: number;
+  conceptStats: ClassPulseStat[];
+}
+
+export interface ActivityPulse {
+  classId: string;
+  missionId: string;
+  averageScore: number;
+  submissionsCount: number;
+}
+
 export type AppContextType = {
   state: AppState;
   setUserProfile: (profile: UserProfile) => void;
-  setAgeGroup: (age: AgeGroup) => void;
   setLearningStyle: (style: LearningStyle) => void;
   setResult: (result: LekoResponse) => void;
   setIsGenerating: (isGenerating: boolean) => void;
-  
+  setActiveMission: (mission: Mission | null) => void;
+
   // Actions
   addNote: (note: Note) => void;
   deleteNote: (id: string) => void;
@@ -166,7 +275,7 @@ export type AppContextType = {
   deleteAiResult: (id: string) => void;
   addStudyTask: (task: StudyTask) => void;
   deleteStudyTask: (id: string) => void;
-  
+
   // Subject Actions
   addSubject: (subject: Subject) => void;
   editSubject: (oldName: string, newSubject: Subject) => void;
@@ -174,7 +283,7 @@ export type AppContextType = {
 
   addLiveSession: (session: LiveSession) => void;
   deleteLiveSession: (id: string) => void;
-  
+
   updateXP: (amount: number) => void;
   togglePomodoro: () => void;
   resetPomodoro: () => void;

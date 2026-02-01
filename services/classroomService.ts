@@ -1,0 +1,742 @@
+import { supabase, supabaseConfigError } from "./supabase";
+import {
+  ClassMember,
+  Classroom,
+  ActivityPulse,
+  ActivitySubmission,
+  ClassPulse,
+  ClassPulseStat,
+  LiveSession,
+  Mission,
+  MissionProgress,
+  MissionStatus,
+  MissionSubmission,
+  SubmissionConceptStat,
+  UserRole,
+} from "../types";
+
+type ClassroomRow = {
+  id: string;
+  name: string;
+  grade: string | null;
+  subject: string | null;
+  teacher_id: string;
+  join_code: string;
+  created_at: number;
+};
+
+type ClassMemberRow = {
+  id: string;
+  class_id: string;
+  user_id: string;
+  role: UserRole;
+  joined_at: number;
+};
+
+type MissionRow = {
+  id: string;
+  class_id: string;
+  teacher_id: string;
+  title: string;
+  evaluation_criteria: string | null;
+  evaluation_files: Mission["evaluationFiles"] | null;
+  status: MissionStatus;
+  due_date: string | null;
+  created_at: number;
+  updated_at: number;
+  content: Mission["content"];
+  source_url: string | null;
+  source_notes: string | null;
+  source_files: Mission["sourceFiles"] | null;
+};
+
+type SubmissionRow = {
+  id: string;
+  class_id: string;
+  mission_id: string;
+  student_id: string;
+  score: number;
+  total: number;
+  concepts: SubmissionConceptStat[];
+  completed_at: number;
+};
+
+type ActivitySubmissionRow = {
+  id: string;
+  class_id: string;
+  mission_id: string;
+  student_id: string;
+  activity_index: number;
+  response: string;
+  score: number;
+  feedback: string;
+  created_at: number;
+};
+
+type MissionProgressRow = {
+  id: string;
+  class_id: string;
+  mission_id: string;
+  student_id: string;
+  completed_activities: number[];
+  updated_at: number;
+};
+
+type LiveSessionRow = {
+  id: string;
+  user_id: string;
+  class_id: string | null;
+  mission_id: string | null;
+  topic: string;
+  duration_ms: number;
+  started_at: number;
+  ended_at: number;
+  transcript: string | null;
+  summary: string | null;
+};
+
+const requireSupabase = () => {
+  if (!supabase) {
+    throw new Error(supabaseConfigError || "Supabase client not configured");
+  }
+  return supabase;
+};
+
+const mapClassroom = (row: ClassroomRow): Classroom => ({
+  id: row.id,
+  name: row.name,
+  grade: row.grade ?? undefined,
+  subject: row.subject ?? undefined,
+  teacherId: row.teacher_id,
+  joinCode: row.join_code,
+  createdAt: row.created_at,
+});
+
+const mapClassMember = (row: ClassMemberRow): ClassMember => ({
+  id: row.id,
+  classId: row.class_id,
+  userId: row.user_id,
+  role: row.role,
+  joinedAt: row.joined_at,
+});
+
+const mapMission = (row: MissionRow): Mission => ({
+  id: row.id,
+  classId: row.class_id,
+  teacherId: row.teacher_id,
+  title: row.title,
+  evaluationCriteria: row.evaluation_criteria ?? undefined,
+  evaluationFiles: row.evaluation_files ?? undefined,
+  status: row.status,
+  dueDate: row.due_date ?? undefined,
+  createdAt: row.created_at,
+  updatedAt: row.updated_at,
+  content: row.content,
+  sourceUrl: row.source_url ?? undefined,
+  sourceNotes: row.source_notes ?? undefined,
+  sourceFiles: row.source_files ?? undefined,
+});
+
+const mapSubmission = (row: SubmissionRow): MissionSubmission => ({
+  id: row.id,
+  classId: row.class_id,
+  missionId: row.mission_id,
+  studentId: row.student_id,
+  score: row.score,
+  total: row.total,
+  concepts: row.concepts,
+  completedAt: row.completed_at,
+});
+
+const mapLiveSession = (row: LiveSessionRow): LiveSession => ({
+  id: row.id,
+  userId: row.user_id,
+  classId: row.class_id ?? undefined,
+  missionId: row.mission_id ?? undefined,
+  topic: row.topic,
+  durationMs: row.duration_ms,
+  startedAt: row.started_at,
+  endedAt: row.ended_at,
+  transcript: row.transcript ?? undefined,
+  summary: row.summary ?? undefined,
+  date: new Date(row.started_at).toLocaleDateString(),
+  duration: `${Math.floor(row.duration_ms / 60000)}m ${Math.floor(
+    (row.duration_ms % 60000) / 1000
+  )}s`,
+});
+
+const mapActivitySubmission = (row: ActivitySubmissionRow): ActivitySubmission => ({
+  id: row.id,
+  classId: row.class_id,
+  missionId: row.mission_id,
+  studentId: row.student_id,
+  activityIndex: row.activity_index,
+  response: row.response,
+  score: row.score,
+  feedback: row.feedback,
+  createdAt: row.created_at,
+});
+
+const generateJoinCode = () => {
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  return Array.from({ length: 6 }, () => chars[Math.floor(Math.random() * chars.length)]).join("");
+};
+
+export const createClassroom = async (params: {
+  name: string;
+  grade: string;
+  subject?: string;
+  teacherId: string;
+}): Promise<Classroom> => {
+  if (!params.grade.trim()) {
+    throw new Error("Grade is required to create a class.");
+  }
+  const client = requireSupabase();
+  const payload: Omit<Classroom, "id"> = {
+    name: params.name,
+    grade: params.grade,
+    subject: params.subject,
+    teacherId: params.teacherId,
+    joinCode: generateJoinCode(),
+    createdAt: Date.now(),
+  };
+  const { data, error } = await client
+    .from("classes")
+    .insert({
+      name: payload.name,
+      grade: payload.grade,
+      subject: payload.subject ?? null,
+      teacher_id: payload.teacherId,
+      join_code: payload.joinCode,
+      created_at: payload.createdAt,
+    })
+    .select("*")
+    .single();
+  if (error || !data) {
+    throw error ?? new Error("Failed to create class");
+  }
+  return mapClassroom(data);
+};
+
+export const getTeacherClasses = async (teacherId: string): Promise<Classroom[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("classes")
+    .select("*")
+    .eq("teacher_id", teacherId)
+    .order("created_at", { ascending: false });
+  if (error || !data) {
+    throw error ?? new Error("Failed to load classes");
+  }
+  return data.map(mapClassroom);
+};
+
+export const updateClassroom = async (
+  classId: string,
+  updates: { name?: string; grade?: string; subject?: string }
+): Promise<Classroom> => {
+  const client = requireSupabase();
+  const payload: Partial<ClassroomRow> = {
+    name: updates.name,
+    grade: updates.grade ?? null,
+    subject: updates.subject ?? null,
+  };
+  const { data, error } = await client
+    .from("classes")
+    .update(payload)
+    .eq("id", classId)
+    .select("*")
+    .single();
+  if (error || !data) {
+    throw error ?? new Error("Failed to update class");
+  }
+  return mapClassroom(data);
+};
+
+export const deleteClassroom = async (classId: string) => {
+  const client = requireSupabase();
+  const { error } = await client.from("classes").delete().eq("id", classId);
+  if (error) {
+    throw error;
+  }
+};
+
+export const getClassById = async (classId: string): Promise<Classroom | null> => {
+  const client = requireSupabase();
+  const { data, error } = await client.from("classes").select("*").eq("id", classId).maybeSingle();
+  if (error || !data) return null;
+  return mapClassroom(data);
+};
+
+export const getClassByCode = async (joinCode: string): Promise<Classroom | null> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("classes")
+    .select("*")
+    .eq("join_code", joinCode)
+    .maybeSingle();
+  if (error || !data) return null;
+  return mapClassroom(data);
+};
+
+export const addClassMember = async (params: {
+  classId: string;
+  userId: string;
+  role: UserRole;
+}): Promise<ClassMember> => {
+  const client = requireSupabase();
+  const id = `${params.classId}_${params.userId}`;
+  const payload: ClassMember = {
+    id,
+    classId: params.classId,
+    userId: params.userId,
+    role: params.role,
+    joinedAt: Date.now(),
+  };
+  const { data, error } = await client
+    .from("class_members")
+    .upsert({
+      id: payload.id,
+      class_id: payload.classId,
+      user_id: payload.userId,
+      role: payload.role,
+      joined_at: payload.joinedAt,
+    })
+    .select("*")
+    .single();
+  if (error || !data) {
+    throw error ?? new Error("Failed to add class member");
+  }
+  return mapClassMember(data);
+};
+
+export const getClassMembers = async (classId: string): Promise<ClassMember[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client.from("class_members").select("*").eq("class_id", classId);
+  if (error || !data) {
+    throw error ?? new Error("Failed to load class members");
+  }
+  return data.map(mapClassMember);
+};
+
+export const createMission = async (params: {
+  classId: string;
+  teacherId: string;
+  title: string;
+  evaluationCriteria?: string;
+  evaluationFiles?: { path: string; name: string; url?: string; mimeType?: string }[];
+  dueDate?: string;
+  status?: MissionStatus;
+  content: Mission["content"];
+  sourceUrl?: string;
+  sourceNotes?: string;
+  sourceFiles?: { path: string; name: string }[];
+}): Promise<Mission> => {
+  const client = requireSupabase();
+  const payload: Omit<Mission, "id"> = {
+    classId: params.classId,
+    teacherId: params.teacherId,
+    title: params.title,
+    evaluationCriteria: params.evaluationCriteria,
+    evaluationFiles: params.evaluationFiles,
+    dueDate: params.dueDate,
+    status: params.status ?? "ASSIGNED",
+    createdAt: Date.now(),
+    updatedAt: Date.now(),
+    content: params.content,
+    sourceUrl: params.sourceUrl,
+    sourceNotes: params.sourceNotes,
+    sourceFiles: params.sourceFiles,
+  };
+  const { data, error } = await client
+    .from("missions")
+    .insert({
+      class_id: payload.classId,
+      teacher_id: payload.teacherId,
+      title: payload.title,
+      evaluation_criteria: payload.evaluationCriteria ?? null,
+      evaluation_files: payload.evaluationFiles ?? null,
+      status: payload.status,
+      due_date: payload.dueDate ?? null,
+      created_at: payload.createdAt,
+      updated_at: payload.updatedAt,
+      content: payload.content,
+      source_url: payload.sourceUrl ?? null,
+      source_notes: payload.sourceNotes ?? null,
+      source_files: payload.sourceFiles ?? null,
+    })
+    .select("*")
+    .single();
+  if (error || !data) {
+    throw error ?? new Error("Failed to create mission");
+  }
+  return mapMission(data);
+};
+
+export const getClassMissions = async (classId: string): Promise<Mission[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("missions")
+    .select("*")
+    .eq("class_id", classId)
+    .order("created_at", { ascending: false });
+  if (error || !data) {
+    throw error ?? new Error("Failed to load missions");
+  }
+  return data.map(mapMission);
+};
+
+export const getMissionById = async (missionId: string): Promise<Mission | null> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("missions")
+    .select("*")
+    .eq("id", missionId)
+    .maybeSingle();
+  if (error || !data) return null;
+  return mapMission(data);
+};
+
+export const getStudentMissions = async (studentId: string): Promise<Mission[]> => {
+  const client = requireSupabase();
+  const { data: memberData, error: memberError } = await client
+    .from("class_members")
+    .select("class_id")
+    .eq("user_id", studentId);
+  if (memberError || !memberData) {
+    throw memberError ?? new Error("Failed to load class memberships");
+  }
+  const classIds = memberData.map((row) => row.class_id);
+  if (classIds.length === 0) return [];
+  const { data, error } = await client.from("missions").select("*").in("class_id", classIds);
+  if (error || !data) {
+    throw error ?? new Error("Failed to load missions");
+  }
+  return data.map(mapMission);
+};
+
+export const getStudentSubmissions = async (studentId: string): Promise<MissionSubmission[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client.from("submissions").select("*").eq("student_id", studentId);
+  if (error || !data) {
+    throw error ?? new Error("Failed to load submissions");
+  }
+  return data.map(mapSubmission);
+};
+
+export const getStudentActivitySubmissions = async (
+  studentId: string
+): Promise<ActivitySubmission[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("activity_submissions")
+    .select("*")
+    .eq("student_id", studentId);
+  if (error || !data) {
+    throw error ?? new Error("Failed to load activity submissions");
+  }
+  return data.map(mapActivitySubmission);
+};
+
+export const createLiveSession = async (params: {
+  userId: string;
+  classId?: string | null;
+  missionId?: string | null;
+  topic: string;
+  durationMs: number;
+  startedAt: number;
+  endedAt: number;
+  transcript?: string | null;
+  summary?: string | null;
+}): Promise<LiveSession> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("live_sessions")
+    .insert({
+      user_id: params.userId,
+      class_id: params.classId ?? null,
+      mission_id: params.missionId ?? null,
+      topic: params.topic,
+      duration_ms: params.durationMs,
+      started_at: params.startedAt,
+      ended_at: params.endedAt,
+      transcript: params.transcript ?? null,
+      summary: params.summary ?? null,
+    })
+    .select("*")
+    .single();
+  if (error || !data) {
+    throw error ?? new Error("Failed to save live session");
+  }
+  return mapLiveSession(data);
+};
+
+export const getLiveSessionsByUser = async (params: {
+  userId: string;
+  missionId?: string | null;
+}): Promise<LiveSession[]> => {
+  const client = requireSupabase();
+  let query = client
+    .from("live_sessions")
+    .select("*")
+    .eq("user_id", params.userId)
+    .order("started_at", { ascending: false });
+  if (params.missionId) {
+    query = query.eq("mission_id", params.missionId);
+  }
+  const { data, error } = await query;
+  if (error || !data) {
+    throw error ?? new Error("Failed to load live sessions");
+  }
+  return data.map(mapLiveSession);
+};
+
+export const deleteLiveSessionById = async (sessionId: string) => {
+  const client = requireSupabase();
+  const { error } = await client.from("live_sessions").delete().eq("id", sessionId);
+  if (error) {
+    throw error;
+  }
+};
+
+export const submitMission = async (params: {
+  classId: string;
+  missionId: string;
+  studentId: string;
+  score: number;
+  total: number;
+  concepts: SubmissionConceptStat[];
+}): Promise<MissionSubmission> => {
+  const client = requireSupabase();
+  const payload: Omit<MissionSubmission, "id"> = {
+    classId: params.classId,
+    missionId: params.missionId,
+    studentId: params.studentId,
+    score: params.score,
+    total: params.total,
+    concepts: params.concepts,
+    completedAt: Date.now(),
+  };
+  const { data, error } = await client
+    .from("submissions")
+    .insert({
+      class_id: payload.classId,
+      mission_id: payload.missionId,
+      student_id: payload.studentId,
+      score: payload.score,
+      total: payload.total,
+      concepts: payload.concepts,
+      completed_at: payload.completedAt,
+    })
+    .select("*")
+    .single();
+  if (error || !data) {
+    throw error ?? new Error("Failed to submit mission");
+  }
+  return mapSubmission(data);
+};
+
+export const submitActivityResponse = async (params: {
+  classId: string;
+  missionId: string;
+  studentId: string;
+  activityIndex: number;
+  response: string;
+  score: number;
+  feedback: string;
+}): Promise<ActivitySubmission> => {
+  const client = requireSupabase();
+  const payload: Omit<ActivitySubmission, "id"> = {
+    classId: params.classId,
+    missionId: params.missionId,
+    studentId: params.studentId,
+    activityIndex: params.activityIndex,
+    response: params.response,
+    score: params.score,
+    feedback: params.feedback,
+    createdAt: Date.now(),
+  };
+  const { data, error } = await client
+    .from("activity_submissions")
+    .upsert(
+      {
+        class_id: payload.classId,
+        mission_id: payload.missionId,
+        student_id: payload.studentId,
+        activity_index: payload.activityIndex,
+        response: payload.response,
+        score: payload.score,
+        feedback: payload.feedback,
+        created_at: payload.createdAt,
+      },
+      { onConflict: "mission_id,student_id,activity_index" }
+    )
+    .select("*")
+    .single();
+  if (error || !data) {
+    throw error ?? new Error("Failed to submit activity response");
+  }
+  return mapActivitySubmission(data);
+};
+
+export const saveMissionProgress = async (params: {
+  classId: string;
+  missionId: string;
+  studentId: string;
+  completedActivities: number[];
+}): Promise<MissionProgress> => {
+  const client = requireSupabase();
+  const id = `${params.missionId}_${params.studentId}`;
+  const payload: MissionProgress = {
+    id,
+    classId: params.classId,
+    missionId: params.missionId,
+    studentId: params.studentId,
+    completedActivities: params.completedActivities,
+    updatedAt: Date.now(),
+  };
+  const { data, error } = await client
+    .from("mission_progress")
+    .upsert({
+      id: payload.id,
+      class_id: payload.classId,
+      mission_id: payload.missionId,
+      student_id: payload.studentId,
+      completed_activities: payload.completedActivities,
+      updated_at: payload.updatedAt,
+    })
+    .select("*")
+    .single();
+  if (error || !data) {
+    throw error ?? new Error("Failed to save progress");
+  }
+  return {
+    id: data.id,
+    classId: data.class_id,
+    missionId: data.mission_id,
+    studentId: data.student_id,
+    completedActivities: data.completed_activities,
+    updatedAt: data.updated_at,
+  };
+};
+
+export const getClassPulse = async (classId: string, missionId: string): Promise<ClassPulse> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("submissions")
+    .select("*")
+    .eq("class_id", classId)
+    .eq("mission_id", missionId);
+  if (error || !data) {
+    throw error ?? new Error("Failed to load submissions");
+  }
+  const submissions = data.map(mapSubmission);
+  if (submissions.length === 0) {
+    return {
+      classId,
+      missionId,
+      completionRate: 0,
+      averageScore: 0,
+      conceptStats: [],
+    };
+  }
+
+  const conceptMap = new Map<string, { correct: number; total: number }>();
+  let totalScore = 0;
+  submissions.forEach((submission) => {
+    totalScore += submission.total ? submission.score / submission.total : 0;
+    submission.concepts.forEach((concept) => {
+      const current = conceptMap.get(concept.concept) || { correct: 0, total: 0 };
+      conceptMap.set(concept.concept, {
+        correct: current.correct + concept.correct,
+        total: current.total + concept.total,
+      });
+    });
+  });
+
+  const conceptStats: ClassPulseStat[] = Array.from(conceptMap.entries()).map(
+    ([concept, totals]) => ({
+      concept,
+      correct: totals.correct,
+      total: totals.total,
+      accuracy: totals.total ? totals.correct / totals.total : 0,
+    })
+  );
+
+  return {
+    classId,
+    missionId,
+    completionRate: submissions.length,
+    averageScore: totalScore / submissions.length,
+    conceptStats,
+  };
+};
+
+export const getActivityPulse = async (
+  classId: string,
+  missionId: string
+): Promise<ActivityPulse> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("activity_submissions")
+    .select("*")
+    .eq("class_id", classId)
+    .eq("mission_id", missionId);
+  if (error || !data) {
+    throw error ?? new Error("Failed to load activity submissions");
+  }
+  if (data.length === 0) {
+    return { classId, missionId, averageScore: 0, submissionsCount: 0 };
+  }
+  const totalScore = data.reduce((acc, row) => acc + row.score, 0);
+  return {
+    classId,
+    missionId,
+    averageScore: totalScore / data.length,
+    submissionsCount: data.length,
+  };
+};
+
+export const updateMissionStatus = async (missionId: string, status: MissionStatus) => {
+  const client = requireSupabase();
+  const { error } = await client
+    .from("missions")
+    .update({ status, updated_at: Date.now() })
+    .eq("id", missionId);
+  if (error) {
+    throw error;
+  }
+};
+
+export const updateMission = async (
+  missionId: string,
+  updates: {
+    title?: string;
+    dueDate?: string;
+  }
+): Promise<Mission> => {
+  const client = requireSupabase();
+  const payload: Partial<MissionRow> = {
+    title: updates.title,
+    due_date: updates.dueDate ?? null,
+    updated_at: Date.now(),
+  };
+  const { data, error } = await client
+    .from("missions")
+    .update(payload)
+    .eq("id", missionId)
+    .select("*")
+    .single();
+  if (error || !data) {
+    throw error ?? new Error("Failed to update mission");
+  }
+  return mapMission(data);
+};
+
+export const deleteMission = async (missionId: string) => {
+  const client = requireSupabase();
+  const { error } = await client.from("missions").delete().eq("id", missionId);
+  if (error) {
+    throw error;
+  }
+};

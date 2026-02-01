@@ -6,23 +6,24 @@ This document helps developers and AI assistants work effectively in the Leko co
 
 ## 1. Project Overview
 
-**Leko** is an AI-powered study companion that turns notes, URLs, and images into structured study guides (outlines, flashcards, quizzes, activities). It targets multiple age groups (Child 5–10, Preteen 11–14, Teen 15–18, Young Adult 18–25, Adult) and adapts content and UI accordingly.
+**Leko** is an AI-powered study companion that turns notes, URLs, and images into structured study guides (outlines, flashcards, quizzes, activities). The app now supports **teacher-led classrooms** and **student missions**. Classroom content adapts to the **grade assigned to the class** when teachers create it.
 
 - **Origin:** Prototype from [Google AI Studio](https://ai.studio/apps/drive/1WlA--ka7b3nfB386T4kTMmMqwC0dYitK).
-- **Stack:** React 19, TypeScript, Vite 6, React Router 7, Tailwind (CDN), **Google Gemini** (`@google/genai`), jsPDF, html2canvas, lucide-react.
-- **Run:** `npm install` → set `GEMINI_API_KEY` in `.env.local` → `npm run dev` (port 3000).
+- **Stack:** React 19, TypeScript, Vite 6, React Router 7, Tailwind (CDN), **Supabase** (Auth, Postgres, Storage), **Google Gemini** (`@google/genai`), jsPDF, html2canvas, lucide-react.
+- **Run:** `npm install` → set `GEMINI_API_KEY` + Supabase env vars in `.env.local` → `npm run dev` (port 3000).
 
 ---
 
 ## 2. Architecture Summary
 
-| Layer | Description |
-|-------|-------------|
-| **State** | Single React Context (`AppContext`) in `App.tsx`. No Redux/Zustand. |
-| **Routing** | `HashRouter` (AI Studio–friendly). Routes defined in `App.tsx`. |
-| **Layout** | `Layout.tsx` wraps all routes: sidebar (desktop), bottom nav (mobile), Pomodoro widget. |
-| **AI** | `services/geminiService.ts` – generate study material, translate; uses structured JSON schema. |
-| **Persistence** | `localStorage` for profile, age group, subjects, Pomodoro count/date. In-memory for history (notes, decks, AI results, live sessions). |
+| Layer           | Description                                                                                                                 |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| **State**       | Single React Context (`AppContext`) in `App.tsx`. No Redux/Zustand.                                                         |
+| **Routing**     | `HashRouter` (AI Studio–friendly). Routes defined in `App.tsx`.                                                             |
+| **Auth + DB**   | Supabase Auth + Postgres via `context/AuthContext.tsx` and `services/classroomService.ts`.                                  |
+| **Layout**      | `Layout.tsx` wraps all routes: sidebar (desktop), bottom nav (mobile), Pomodoro widget.                                     |
+| **AI**          | `services/geminiService.ts` – generate study material, translate; uses structured JSON schema.                              |
+| **Persistence** | `localStorage` for profile, subjects, Pomodoro count/date. In-memory for history (notes, decks, AI results, live sessions). |
 
 ---
 
@@ -30,19 +31,25 @@ This document helps developers and AI assistants work effectively in the Leko co
 
 Only these routes are registered in `App.tsx`:
 
-| Path | Component | Purpose |
-|------|-----------|---------|
-| `/` | `Home` | Landing; CTA to Generator. |
-| `/generator` | `Generator` | Input: text, URL, or image → calls Gemini → redirects to Results. |
-| `/results` | `Results` | Displays `currentResult` (title, summary, outline, quick links to Toolkit/Presentation). Age-based UI (e.g. child "picture notes", teen+ outline, Read Aloud for kids, Export for YA). |
-| `/toolkit` | `Toolkit` | Hub for current/history study material: Flashcards, Mind Map, Test (quiz), Activities, Resume (summary). Share, Download (PDFs). Can open with `state: { tab: 'CARDS' \| 'MINDMAP' \| 'TEST' \| 'ACTIVITIES' \| 'SUMMARY' }`. |
-| `/notebook` | `SmartNotebook` | Personal notes (text, voice, draw, camera) + Community feed (mock). PDF export. |
-| `/live` | `LiveClass` | Real-time voice with Gemini Live API; saves session to `liveHistory` if >10s. |
-| `/study-plan` | `StudyPlan` | Weekly planner: subjects (CRUD), tasks (day/hour), drag-drop (week view), Day/Week/Month/Year views. |
-| `/quiz` | `Quiz` | Standalone quiz from `currentResult.quiz`; redirects if no current result. |
-| `/presentation` | `Presentation` | Slide show from `currentResult.outline`; fullscreen. |
-| `/settings` | `Settings` | Profile (name, email), age group (5 options), learning style, offline toggle (UI only). |
-| `*` | `Navigate to "/"` | Fallback. |
+| Path                                  | Component          | Purpose                                                                                                                                                                                                                       |
+| ------------------------------------- | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                                   | `Home`             | Landing; CTA to auth or dashboards.                                                                                                                                                                                           |
+| `/auth`                               | `Auth`             | Email/password signup & login with role selection.                                                                                                                                                                            |
+| `/teacher`                            | `TeacherDashboard` | Teacher command center (classes + join codes).                                                                                                                                                                                |
+| `/teacher/class/:classId`             | `ClassDetail`      | Missions + analytics for a class.                                                                                                                                                                                             |
+| `/teacher/class/:classId/mission/new` | `MissionBuilder`   | Generate mission pack and assign to class.                                                                                                                                                                                    |
+| `/student`                            | `StudentDashboard` | Join class + mission list.                                                                                                                                                                                                    |
+| `/student/mission/:missionId`         | `MissionDetail`    | Mission summary + start study.                                                                                                                                                                                                |
+| `/generator`                          | `Generator`        | Input: text, URL, or image → calls Gemini → redirects to Results.                                                                                                                                                             |
+| `/results`                            | `Results`          | Displays `currentResult` (title, summary, outline, quick links to Toolkit/Presentation). Age-based UI (e.g. child "picture notes", teen+ outline, Read Aloud for kids, Export for YA).                                        |
+| `/toolkit`                            | `Toolkit`          | Hub for current/history study material: Flashcards, Mind Map, Test (quiz), Activities, Resume (summary). Share, Download (PDFs). Can open with `state: { tab: 'CARDS' \| 'MINDMAP' \| 'TEST' \| 'ACTIVITIES' \| 'SUMMARY' }`. |
+| `/notebook`                           | `SmartNotebook`    | Personal notes (text, voice, draw, camera) + Community feed (mock). PDF export.                                                                                                                                               |
+| `/live`                               | `LiveClass`        | Real-time voice with Gemini Live API; saves session to `liveHistory` if >10s.                                                                                                                                                 |
+| `/study-plan`                         | `StudyPlan`        | Weekly planner: subjects (CRUD), tasks (day/hour), drag-drop (week view), Day/Week/Month/Year views.                                                                                                                          |
+| `/quiz`                               | `Quiz`             | Standalone quiz from `currentResult.quiz`; redirects if no current result.                                                                                                                                                    |
+| `/presentation`                       | `Presentation`     | Slide show from `currentResult.outline`; fullscreen.                                                                                                                                                                          |
+| `/settings`                           | `Settings`         | Profile (name, email), learning style, offline toggle (UI only).                                                                                                                                                              |
+| `*`                                   | `Navigate to "/"`  | Fallback.                                                                                                                                                                                                                     |
 
 **Unused pages (not in router):** `Activities.tsx`, `Community.tsx`, `Creative.tsx`, `Flashcards.tsx`, `StudyTools.tsx`. Equivalent or richer functionality lives in **Toolkit** (Activities, Flashcards, Quiz) and **SmartNotebook** (Community tab).
 
@@ -52,10 +59,10 @@ Only these routes are registered in `App.tsx`:
 
 ### 4.1 App state (`types.ts` → `AppState`)
 
-- **userProfile:** name, email, avatar, age (drives age-based features).
-- **ageGroup:** `AgeGroup` enum (CHILD, PRETEEN, TEEN, YOUNG_ADULT, ADULT).
+- **userProfile:** name, email, avatar, age (drives age-based UI).
 - **learningStyle:** VISUAL | PLAYFUL | STRUCTURED (passed to Gemini).
 - **currentResult:** `LekoResponse | null` – latest AI study guide; drives Results, Quiz, Presentation, Toolkit content.
+- **activeMission:** `Mission | null` – mission selected from class flows (student study).
 - **isGenerating:** boolean for Generator loading.
 - **aiHistory:** `LekoResponse[]` – past generations (Generator sidebar, Toolkit sidebar).
 - **notebookHistory:** `Note[]`.
@@ -70,7 +77,7 @@ Only these routes are registered in `App.tsx`:
 
 - **Consume:** `const { state, setResult, addNote, ... } = useContext(AppContext);`
 - **Exports:** `AppContext` and default `App`. All setters and domain actions (add/delete note, task, subject, live session, Pomodoro, etc.) are on the context value.
-- **Persistence:** `useEffect` hooks sync `userProfile`, `ageGroup`, `subjects`, Pomodoro count/date to `localStorage`. Keys: `leko_profile`, `leko_agegroup`, `leko_subjects`, `leko_pomodoro_date`, `leko_pomodoro_count`.
+- **Persistence:** `useEffect` hooks sync `userProfile`, `subjects`, Pomodoro count/date to `localStorage`. Keys: `leko_profile`, `leko_subjects`, `leko_pomodoro_date`, `leko_pomodoro_count`.
 
 ### 4.3 Important types (`types.ts`)
 
@@ -85,10 +92,10 @@ Only these routes are registered in `App.tsx`:
 ## 5. AI / Gemini Integration
 
 - **File:** `services/geminiService.ts`.
-- **API key:** From `process.env.API_KEY` or `process.env.GEMINI_API_KEY` (Vite injects from `.env.local`).
-- **Model:** `gemini-2.5-flash` for generate; `gemini-2.5-flash-native-audio-preview-09-2025` for Live (in LiveClass).
-- **Main function:** `generateStudyMaterial(content, ageGroup, learningStyle, imageBase64?)`:
-  - Builds a system instruction per age group (tone, outline length, quiz, etc.).
+- **API key:** From `process.env.GEMINI_API_KEY`/`process.env.API_KEY` (Vite injects from `.env.local`, supports `GEMINI_API_KEY` or `VITE_GEMINI_API_KEY`).
+- **Model:** `gemini-2.5-flash` for generate; `gemini-2.5-flash-native-audio-preview-12-2025` for Live (in LiveClass). Optional override via `GEMINI_LIVE_MODEL_ID`.
+- **Main function:** `generateStudyMaterial(content, grade, learningStyle, imageBase64?)`:
+  - Builds a system instruction that adapts to the provided class grade (tone, depth, vocabulary).
   - Sends text (+ optional image); returns parsed JSON matching `RESPONSE_SCHEMA` (title, summary, outline, flashcards, studyPlan, activities, quiz).
 - **Translation:** `translateStudyMaterial(currentResult, targetLanguage)` – same schema, translated values.
 - **Schema:** Strict `Type.OBJECT` with required fields; see `RESPONSE_SCHEMA` in file. Any new AI response shape should align with `LekoResponse` and this schema.
@@ -111,21 +118,23 @@ Only these routes are registered in `App.tsx`:
 
 ## 7. Key Files Quick Reference
 
-| File | Role |
-|------|------|
-| `App.tsx` | Context provider, initial state, persistence effects, all context actions, route list. |
-| `types.ts` | All shared TypeScript types and enums. |
-| `components/Layout.tsx` | Shell: sidebar nav, mobile bottom nav, Pomodoro widget, main content area. |
-| `components/Pet.tsx` | Owl avatar SVG. |
-| `services/geminiService.ts` | Gemini generate + translate; response schema. |
-| `pages/Generator.tsx` | Form (URL, text, file/camera); calls `generateStudyMaterial`; pushes to history and navigates to Results. |
-| `pages/Results.tsx` | Renders currentResult; age-based layout; links to Toolkit tabs, Presentation; Translate, Share, Offline, Read Aloud (child), Export (YA). |
-| `pages/Toolkit.tsx` | Tabs: Flashcards, Mind Map, Test, Activities, Resume; history + offline docs; PDF downloads (summary, flashcards, quiz, mindmap, activities, full guide). |
-| `pages/SmartNotebook.tsx` | Personal notes (voice, draw, camera), Community tab (mock), PDF export. |
-| `pages/LiveClass.tsx` | Gemini Live connection, mic, playback; appends to liveHistory on disconnect if duration >10s. |
-| `pages/StudyPlan.tsx` | Subjects CRUD, tasks CRUD, calendar views, drag-drop. |
-| `vite.config.ts` | Port 3000, host 0.0.0.0, env for API key, `@` alias to project root. |
-| `index.html` | Tailwind script + config, import map for ESM, fonts. |
+| File                           | Role                                                                                                                                                              |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `App.tsx`                      | Context provider, initial state, persistence effects, all context actions, route list.                                                                            |
+| `types.ts`                     | All shared TypeScript types and enums.                                                                                                                            |
+| `components/Layout.tsx`        | Shell: sidebar nav, mobile bottom nav, Pomodoro widget, main content area.                                                                                        |
+| `components/Pet.tsx`           | Owl avatar SVG.                                                                                                                                                   |
+| `services/supabase.ts`         | Supabase client initialization.                                                                                                                                   |
+| `services/classroomService.ts` | Supabase Postgres access for classes, missions, submissions, progress.                                                                                            |
+| `services/geminiService.ts`    | Gemini generate + translate; response schema.                                                                                                                     |
+| `pages/Generator.tsx`          | Form (URL, text, file/camera); calls `generateStudyMaterial`; pushes to history and navigates to Results.                                                         |
+| `pages/Results.tsx`            | Renders currentResult; age-based layout (via `userProfile.age`); links to Toolkit tabs, Presentation; Translate, Share, Offline, Read Aloud (child), Export (YA). |
+| `pages/Toolkit.tsx`            | Tabs: Flashcards, Mind Map, Test, Activities, Resume; history + offline docs; PDF downloads (summary, flashcards, quiz, mindmap, activities, full guide).         |
+| `pages/SmartNotebook.tsx`      | Personal notes (voice, draw, camera), Community tab (mock), PDF export.                                                                                           |
+| `pages/LiveClass.tsx`          | Gemini Live connection, mic, playback; appends to liveHistory on disconnect if duration >10s.                                                                     |
+| `pages/StudyPlan.tsx`          | Subjects CRUD, tasks CRUD, calendar views, drag-drop.                                                                                                             |
+| `vite.config.ts`               | Port 3000, host 0.0.0.0, env for API key, `@` alias to project root.                                                                                              |
+| `index.html`                   | Tailwind script + config, import map for ESM, fonts.                                                                                                              |
 
 ---
 
@@ -141,8 +150,10 @@ Only these routes are registered in `App.tsx`:
 
 ## 9. Environment and Config
 
-- **Env:** `.env.local` with `GEMINI_API_KEY`. Not committed (gitignore `*.local`).
-- **Vite:** `define` injects `process.env.GEMINI_API_KEY` and `process.env.API_KEY` for client bundle.
+- **Env:** `.env.local` with `GEMINI_API_KEY` or `VITE_GEMINI_API_KEY`. Not committed (gitignore `*.local`).
+- **Supabase:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SUPABASE_STORAGE_BUCKET`.
+- **Schema:** run `docs/supabase-schema.sql` in the Supabase SQL editor to create tables + RLS.
+- **Vite:** `define` injects `process.env.GEMINI_API_KEY`, `process.env.API_KEY`, and `process.env.GEMINI_LIVE_MODEL_ID` for client bundle.
 - **metadata.json / requestFramePermissions:** Microphone, camera, geolocation (e.g. for AI Studio / embedding).
 
 ---
@@ -153,7 +164,7 @@ Only these routes are registered in `App.tsx`:
 - **New state:** Prefer extending `AppState` and context in `App.tsx`; persist via `localStorage` in `useEffect` if needed.
 - **New AI endpoint:** Add function in `geminiService.ts`; keep schema aligned with `types.ts` and existing response shape.
 - **New type:** Add to `types.ts` and use across components/services.
-- **Age-specific UI:** Use `state.userProfile.age` or `state.ageGroup` (e.g. Results: child vs teen+ layout; Read Aloud for child; Export for YA).
+- **Age-specific UI:** Use `state.userProfile.age` where needed (e.g. Results: child vs teen+ layout; Read Aloud for child; Export for YA).
 - **Unused pages:** Activities, Community, Creative, Flashcards, StudyTools are not routed; use Toolkit and SmartNotebook as the source of truth for features, or refactor/remove the unused files.
 
 This documentation should be updated when adding major features, new routes, or changing state shape or AI contract.
