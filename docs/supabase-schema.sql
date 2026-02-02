@@ -124,6 +124,18 @@ create policy "Users can read own profile"
   on public.users for select
   using (auth.uid() = id);
 
+create policy "Teachers can read student profiles in their classes"
+  on public.users for select
+  using (
+    exists (
+      select 1
+      from public.class_members
+      join public.classes on classes.id = class_members.class_id
+      where class_members.user_id = users.id
+      and classes.teacher_id = auth.uid()
+    )
+  );
+
 create policy "Users can insert own profile"
   on public.users for insert
   with check (auth.uid() = id);

@@ -11,6 +11,7 @@ import {
   MissionProgress,
   MissionStatus,
   MissionSubmission,
+  StudentReportProfile,
   SubmissionConceptStat,
   UserRole,
 } from "../types";
@@ -93,6 +94,17 @@ type LiveSessionRow = {
   ended_at: number;
   transcript: string | null;
   summary: string | null;
+};
+
+type UserContactRow = {
+  id: string;
+  email: string;
+};
+
+type UserProfileRow = {
+  id: string;
+  name: string;
+  email: string;
 };
 
 const requireSupabase = () => {
@@ -317,6 +329,92 @@ export const getClassMembers = async (classId: string): Promise<ClassMember[]> =
     throw error ?? new Error("Failed to load class members");
   }
   return data.map(mapClassMember);
+};
+
+export const getUserEmailsByIds = async (userIds: string[]): Promise<Map<string, string>> => {
+  if (userIds.length === 0) return new Map();
+  const client = requireSupabase();
+  const { data, error } = await client.from("users").select("id,email").in("id", userIds);
+  if (error || !data) {
+    throw error ?? new Error("Failed to load user emails");
+  }
+  const map = new Map<string, string>();
+  (data as UserContactRow[]).forEach((row) => {
+    map.set(row.id, row.email);
+  });
+  return map;
+};
+
+export const getUserProfilesByIds = async (
+  userIds: string[]
+): Promise<Map<string, { name: string; email: string }>> => {
+  if (userIds.length === 0) return new Map();
+  const client = requireSupabase();
+  const { data, error } = await client.from("users").select("id,name,email").in("id", userIds);
+  if (error || !data) {
+    throw error ?? new Error("Failed to load user profiles");
+  }
+  const map = new Map<string, { name: string; email: string }>();
+  (data as UserProfileRow[]).forEach((row) => {
+    map.set(row.id, { name: row.name, email: row.email });
+  });
+  return map;
+};
+
+export const getStudentsForTeacher = async (teacherId: string): Promise<StudentReportProfile[]> => {
+  const classes = await getTeacherClasses(teacherId);
+  const classIds = classes.map((c) => c.id);
+  const seen = new Set<string>();
+  const classIdsByUser = new Map<string, string[]>();
+  for (const classId of classIds) {
+    const members = await getClassMembers(classId);
+    for (const m of members) {
+      if (m.role !== "STUDENT") continue;
+      if (!seen.has(m.userId)) {
+        seen.add(m.userId);
+        classIdsByUser.set(m.userId, []);
+      }
+      classIdsByUser.get(m.userId)!.push(classId);
+    }
+  }
+  const userIds = Array.from(seen);
+  if (userIds.length === 0) return [];
+  const profiles = await getUserProfilesByIds(userIds);
+  return userIds.map((userId) => {
+    const p = profiles.get(userId);
+    return {
+      userId,
+      name: p?.name ?? "Student",
+      email: p?.email ?? "",
+      classIds: classIdsByUser.get(userId) ?? [],
+    };
+  });
+};
+
+export const getStudentClasses = async (
+  studentId: string
+): Promise<{ classId: string; className: string }[]> => {
+  const client = requireSupabase();
+  const { data: memberData, error: memberError } = await client
+    .from("class_members")
+    .select("class_id")
+    .eq("user_id", studentId);
+  if (memberError || !memberData) {
+    throw memberError ?? new Error("Failed to load class memberships");
+  }
+  const classIds = memberData.map((row) => row.class_id);
+  if (classIds.length === 0) return [];
+  const { data: classData, error: classError } = await client
+    .from("classes")
+    .select("id,name")
+    .in("id", classIds);
+  if (classError || !classData) {
+    throw classError ?? new Error("Failed to load classes");
+  }
+  return classData.map((row: { id: string; name: string }) => ({
+    classId: row.id,
+    className: row.name,
+  }));
 };
 
 export const createMission = async (params: {
@@ -641,9 +739,18 @@ export const getClassPulse = async (classId: string, missionId: string): Promise
     };
   }
 
+  const latestByStudent = new Map<string, MissionSubmission>();
+  submissions.forEach((submission) => {
+    const current = latestByStudent.get(submission.studentId);
+    if (!current || submission.completedAt > current.completedAt) {
+      latestByStudent.set(submission.studentId, submission);
+    }
+  });
+  const latestSubmissions = Array.from(latestByStudent.values());
+
   const conceptMap = new Map<string, { correct: number; total: number }>();
   let totalScore = 0;
-  submissions.forEach((submission) => {
+  latestSubmissions.forEach((submission) => {
     totalScore += submission.total ? submission.score / submission.total : 0;
     submission.concepts.forEach((concept) => {
       const current = conceptMap.get(concept.concept) || { correct: 0, total: 0 };
@@ -666,10 +773,34 @@ export const getClassPulse = async (classId: string, missionId: string): Promise
   return {
     classId,
     missionId,
-    completionRate: submissions.length,
-    averageScore: totalScore / submissions.length,
+    completionRate: latestSubmissions.length,
+    averageScore: totalScore / latestSubmissions.length,
     conceptStats,
   };
+};
+
+export const getLatestMissionSubmissions = async (
+  classId: string,
+  missionId: string
+): Promise<MissionSubmission[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("submissions")
+    .select("*")
+    .eq("class_id", classId)
+    .eq("mission_id", missionId);
+  if (error || !data) {
+    throw error ?? new Error("Failed to load submissions");
+  }
+  const submissions = data.map(mapSubmission);
+  const latestByStudent = new Map<string, MissionSubmission>();
+  submissions.forEach((submission) => {
+    const current = latestByStudent.get(submission.studentId);
+    if (!current || submission.completedAt > current.completedAt) {
+      latestByStudent.set(submission.studentId, submission);
+    }
+  });
+  return Array.from(latestByStudent.values());
 };
 
 export const getActivityPulse = async (
@@ -686,14 +817,30 @@ export const getActivityPulse = async (
     throw error ?? new Error("Failed to load activity submissions");
   }
   if (data.length === 0) {
-    return { classId, missionId, averageScore: 0, submissionsCount: 0 };
+    return { classId, missionId, averageScore: 0, submissionsCount: 0, activityStats: [] };
   }
   const totalScore = data.reduce((acc, row) => acc + row.score, 0);
+  const activityTotals = new Map<number, { totalScore: number; count: number }>();
+  data.forEach((row) => {
+    const current = activityTotals.get(row.activity_index) || { totalScore: 0, count: 0 };
+    activityTotals.set(row.activity_index, {
+      totalScore: current.totalScore + row.score,
+      count: current.count + 1,
+    });
+  });
+  const activityStats = Array.from(activityTotals.entries())
+    .map(([activityIndex, totals]) => ({
+      activityIndex,
+      averageScore: totals.count ? totals.totalScore / totals.count : 0,
+      submissionsCount: totals.count,
+    }))
+    .sort((a, b) => a.activityIndex - b.activityIndex);
   return {
     classId,
     missionId,
     averageScore: totalScore / data.length,
     submissionsCount: data.length,
+    activityStats,
   };
 };
 

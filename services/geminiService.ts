@@ -1,5 +1,5 @@
 import { GoogleGenAI, Type } from "@google/genai";
-import { LearningStyle, LekoResponse } from "../types";
+import { ClassInsights, LearningStyle, LekoResponse, StudentInterventions } from "../types";
 
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
@@ -110,6 +110,58 @@ const ACTIVITY_GRADE_SCHEMA = {
     },
   },
   required: ["score", "feedback"],
+};
+
+const CLASS_INSIGHTS_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    keyMisconceptions: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+      description: "2-4 concise misconceptions or weak areas.",
+    },
+    recommendedReteachConcept: {
+      type: Type.STRING,
+      description: "Single concept to reteach next.",
+    },
+    suggestedFollowUpActivity: {
+      type: Type.STRING,
+      description: "One short activity suggestion aligned to the reteach concept.",
+    },
+    studentsAtRisk: {
+      type: Type.ARRAY,
+      items: {
+        type: Type.OBJECT,
+        properties: {
+          name: { type: Type.STRING, description: "Student name or identifier." },
+          reason: { type: Type.STRING, description: "Why the student is at risk." },
+        },
+        required: ["name", "reason"],
+      },
+    },
+  },
+  required: [
+    "keyMisconceptions",
+    "recommendedReteachConcept",
+    "suggestedFollowUpActivity",
+    "studentsAtRisk",
+  ],
+};
+
+const STUDENT_INTERVENTIONS_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    trendSummary: {
+      type: Type.STRING,
+      description: "Brief summary of the student's performance trend over time.",
+    },
+    interventions: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+      description: "3-5 concrete, actionable intervention suggestions.",
+    },
+  },
+  required: ["trendSummary", "interventions"],
 };
 
 type GenerationOptions = {
@@ -335,6 +387,86 @@ Student response: ${params.studentResponse}`,
     return parsed;
   } catch (error) {
     console.error("Gemini Activity Grading Error:", error);
+    throw error;
+  }
+};
+
+export const generateClassInsights = async (params: {
+  summary: Record<string, unknown>;
+  grade?: string;
+}): Promise<ClassInsights> => {
+  let systemInstruction =
+    "You are Leko, an AI Educational Assistant helping teachers interpret class analytics.";
+  if (params.grade) {
+    systemInstruction += ` The class grade is ${params.grade}. Use grade-appropriate language.`;
+  }
+  systemInstruction +=
+    " Provide concise, actionable insights based on the analytics summary. Avoid sensitive or judgmental language.";
+
+  const prompt = `Generate AI insights from this class analytics summary JSON:\n\n${JSON.stringify(
+    params.summary
+  )}\n\nRules:\n- Key misconceptions: 2-4 short bullet-like phrases.\n- Reteach concept: single concept name.\n- Follow-up activity: one sentence.\n- Students at risk: up to 5 students with specific, data-based reasons.\n- Use studentSignals.name values exactly as provided (these are emails). Do not use generic labels like "Student".`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: {
+        role: "user",
+        parts: [{ text: prompt }],
+      },
+      config: {
+        systemInstruction: systemInstruction,
+        responseMimeType: "application/json",
+        responseSchema: CLASS_INSIGHTS_SCHEMA,
+        temperature: 0.4,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    });
+    const text = response.text;
+    if (!text) throw new Error("Class insights generation failed");
+    return JSON.parse(text) as ClassInsights;
+  } catch (error) {
+    console.error("Gemini Class Insights Error:", error);
+    throw error;
+  }
+};
+
+export const generateStudentInterventions = async (params: {
+  summary: Record<string, unknown>;
+  grade?: string;
+}): Promise<StudentInterventions> => {
+  let systemInstruction =
+    "You are Leko, an AI Educational Assistant helping teachers support individual students.";
+  if (params.grade) {
+    systemInstruction += ` The student's class grade is ${params.grade}. Use grade-appropriate language.`;
+  }
+  systemInstruction +=
+    " Based on the student's classes, missions, quiz and activity results, provide a brief trend summary and 3-5 personalized intervention suggestions (concrete, actionable). Avoid judgmental language.";
+
+  const prompt = `Generate a trend summary and intervention suggestions from this student report summary JSON:\n\n${JSON.stringify(
+    params.summary
+  )}\n\nRules:\n- trendSummary: one or two sentences on performance over time.\n- interventions: 3-5 specific, actionable suggestions (e.g., reteach concept X, practice activity Y).`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: "gemini-2.5-flash",
+      contents: {
+        role: "user",
+        parts: [{ text: prompt }],
+      },
+      config: {
+        systemInstruction: systemInstruction,
+        responseMimeType: "application/json",
+        responseSchema: STUDENT_INTERVENTIONS_SCHEMA,
+        temperature: 0.4,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    });
+    const text = response.text;
+    if (!text) throw new Error("Student interventions generation failed");
+    return JSON.parse(text) as StudentInterventions;
+  } catch (error) {
+    console.error("Gemini Student Interventions Error:", error);
     throw error;
   }
 };

@@ -9,16 +9,26 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
-import { ActivityPulse, ClassPulse, Classroom, Mission } from "../types";
+import {
+  ActivityPulse,
+  ClassInsights,
+  ClassMember,
+  ClassPulse,
+  Classroom,
+  Mission,
+} from "../types";
 import {
   deleteMission,
   getClassById,
   getClassMembers,
   getClassMissions,
+  getLatestMissionSubmissions,
+  getUserEmailsByIds,
   getActivityPulse,
   getClassPulse,
   updateMission,
 } from "../services/classroomService";
+import { generateClassInsights } from "../services/geminiService";
 
 const ClassDetail: React.FC = () => {
   const { classId } = useParams();
@@ -28,9 +38,13 @@ const ClassDetail: React.FC = () => {
   const [activeMissionId, setActiveMissionId] = useState<string | null>(null);
   const [pulse, setPulse] = useState<ClassPulse | null>(null);
   const [activityPulse, setActivityPulse] = useState<ActivityPulse | null>(null);
+  const [members, setMembers] = useState<ClassMember[]>([]);
   const [memberCount, setMemberCount] = useState(0);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState("");
+  const [insights, setInsights] = useState<ClassInsights | null>(null);
+  const [insightsLoading, setInsightsLoading] = useState(false);
+  const [insightsError, setInsightsError] = useState("");
   const [editingMissionId, setEditingMissionId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState("");
   const [editDueDate, setEditDueDate] = useState("");
@@ -52,6 +66,7 @@ const ClassDetail: React.FC = () => {
         ]);
         setClassroom(classData);
         setMissions(missionData);
+        setMembers(members);
         setMemberCount(members.length);
         setActiveMissionId(missionData[0]?.id ?? null);
       } catch (error) {
@@ -83,6 +98,7 @@ const ClassDetail: React.FC = () => {
           missionId: activeMissionId,
           averageScore: 0,
           submissionsCount: 0,
+          activityStats: [],
         })),
       ]);
       setPulse(quizPulse);
@@ -99,6 +115,109 @@ const ClassDetail: React.FC = () => {
   useEffect(() => {
     setPendingDeleteMissionId(null);
   }, [activeMissionId]);
+
+  const activityStatsByIndex = useMemo(() => {
+    const map = new Map<number, { averageScore: number; submissionsCount: number }>();
+    activityPulse?.activityStats?.forEach((stat) => {
+      map.set(stat.activityIndex, {
+        averageScore: stat.averageScore,
+        submissionsCount: stat.submissionsCount,
+      });
+    });
+    return map;
+  }, [activityPulse?.activityStats]);
+
+  useEffect(() => {
+    if (!classroom || !activeMission) {
+      setInsights(null);
+      setInsightsError("");
+      setInsightsLoading(false);
+      return;
+    }
+    let isActive = true;
+    const loadInsights = async () => {
+      setInsightsLoading(true);
+      setInsightsError("");
+      try {
+        const latestSubmissions = await getLatestMissionSubmissions(classroom.id, activeMission.id);
+        if (!isActive) return;
+        if (latestSubmissions.length === 0) {
+          setInsights(null);
+          setInsightsLoading(false);
+          return;
+        }
+        const memberIds = members.map((member) => member.userId);
+        let emailsById: Map<string, string>;
+        try {
+          emailsById = await getUserEmailsByIds(memberIds);
+        } catch {
+          emailsById = new Map();
+        }
+        if (!isActive) return;
+
+        const studentSignals = members.map((member) => {
+          const submission = latestSubmissions.find((item) => item.studentId === member.userId);
+          const latestScorePct =
+            submission && submission.total
+              ? Math.round((submission.score / submission.total) * 100)
+              : null;
+          return {
+            name: emailsById.get(member.userId) ?? "Student",
+            latestScorePct,
+            completion: submission ? "submitted" : "missing",
+            notes: submission ? undefined : "No submission yet.",
+          };
+        });
+
+        const summary = {
+          classInfo: {
+            name: classroom.name,
+            grade: classroom.grade,
+            subject: classroom.subject,
+            studentCount: memberCount,
+          },
+          missionInfo: {
+            title: activeMission.title,
+            completionRate: pulse?.completionRate ?? 0,
+            totalSubmissions: latestSubmissions.length,
+          },
+          conceptStats: pulse?.conceptStats ?? [],
+          activityStats:
+            activityPulse?.activityStats?.map((stat) => ({
+              activityIndex: stat.activityIndex,
+              title:
+                activeMission.content.activities?.[stat.activityIndex]?.title ??
+                `Activity ${stat.activityIndex + 1}`,
+              averageScore: Math.round(
+                Number.isFinite(stat.averageScore) && stat.averageScore <= 1
+                  ? stat.averageScore * 100
+                  : stat.averageScore
+              ),
+              submissionsCount: stat.submissionsCount,
+            })) ?? [],
+          studentSignals,
+        };
+
+        const aiInsights = await generateClassInsights({
+          summary,
+          grade: classroom.grade,
+        });
+        if (!isActive) return;
+        setInsights(aiInsights);
+        setInsightsError("");
+      } catch (error) {
+        if (!isActive) return;
+        setInsightsError("Unable to generate AI insights right now.");
+        setInsights(null);
+      } finally {
+        if (isActive) setInsightsLoading(false);
+      }
+    };
+    loadInsights();
+    return () => {
+      isActive = false;
+    };
+  }, [classroom, activeMission, activityPulse, pulse, memberCount, members]);
 
   const handleEditMission = (mission: Mission) => {
     setEditingMissionId(mission.id);
@@ -197,9 +316,12 @@ const ClassDetail: React.FC = () => {
     ? Math.round(((pulse?.completionRate || 0) / memberCount) * 100)
     : 0;
   const averageScore = pulse?.averageScore ? Math.round(pulse.averageScore * 100) : 0;
-  const averageActivityScore = activityPulse?.averageScore
-    ? Math.round(activityPulse.averageScore)
-    : 0;
+  const normalizeActivityScore = (score: number) => {
+    if (!Number.isFinite(score)) return 0;
+    const normalized = score <= 1 ? score * 100 : score;
+    return Math.round(normalized);
+  };
+  const averageActivityScore = normalizeActivityScore(activityPulse?.averageScore ?? 0);
 
   return (
     <div className="space-y-8 pb-12">
@@ -400,12 +522,73 @@ const ClassDetail: React.FC = () => {
                     analytics.
                   </p>
                 </div>
-                <button
-                  onClick={() => navigate(`/teacher/class/${classroom.id}`)}
-                  className="px-4 py-2 rounded-lg bg-[#001d3d] text-white font-bold text-sm hover:bg-[#002855]"
-                >
-                  View class details
-                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6">
+            <h4 className="text-lg font-bold text-[#3e2723] mb-4">AI insights</h4>
+            {insightsLoading ? (
+              <div className="flex items-center gap-2 text-[#3e2723]/60">
+                <Loader2 className="animate-spin" size={18} /> Generating insights...
+              </div>
+            ) : insightsError ? (
+              <div className="rounded-xl bg-red-50 border border-red-100 text-red-700 text-sm font-semibold px-4 py-3">
+                {insightsError}
+              </div>
+            ) : !insights ? (
+              <p className="text-sm text-[#3e2723]/60">Not enough data yet for AI insights.</p>
+            ) : (
+              <div className="space-y-4 text-sm text-[#3e2723]/80">
+                <div>
+                  <p className="text-xs font-bold text-[#3e2723]/60 uppercase">
+                    Key misconceptions
+                  </p>
+                  {insights.keyMisconceptions.length ? (
+                    <ul className="mt-2 space-y-1">
+                      {insights.keyMisconceptions.map((item, index) => (
+                        <li key={`${item}-${index}`} className="flex items-start gap-2">
+                          <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#001d3d]/70"></span>
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <p className="mt-2 text-[#3e2723]/60">No misconceptions detected yet.</p>
+                  )}
+                </div>
+                <div className="grid md:grid-cols-2 gap-4">
+                  <div className="rounded-2xl bg-[#f8fafc] p-4">
+                    <p className="text-xs font-bold text-[#3e2723]/60 uppercase">Reteach concept</p>
+                    <p className="mt-2 font-semibold text-[#3e2723]">
+                      {insights.recommendedReteachConcept}
+                    </p>
+                  </div>
+                  <div className="rounded-2xl bg-[#f8fafc] p-4">
+                    <p className="text-xs font-bold text-[#3e2723]/60 uppercase">
+                      Suggested follow-up
+                    </p>
+                    <p className="mt-2">{insights.suggestedFollowUpActivity}</p>
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-[#3e2723]/60 uppercase">Students at risk</p>
+                  {insights.studentsAtRisk.length ? (
+                    <div className="mt-2 space-y-2">
+                      {insights.studentsAtRisk.map((student, index) => (
+                        <div
+                          key={`${student.name}-${index}`}
+                          className="rounded-xl border border-[#3e2723]/10 bg-white px-3 py-2"
+                        >
+                          <p className="font-semibold text-[#3e2723]">{student.name}</p>
+                          <p className="text-xs text-[#3e2723]/60">{student.reason}</p>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-2 text-[#3e2723]/60">No students flagged yet.</p>
+                  )}
+                </div>
               </div>
             )}
           </div>
@@ -453,6 +636,34 @@ const ClassDetail: React.FC = () => {
                 ))}
               </div>
             )}
+            {activeMission?.content?.activities?.length ? (
+              <div className="mt-6 space-y-3">
+                <h5 className="text-sm font-bold text-[#3e2723]/80 uppercase tracking-wide">
+                  Activity scores
+                </h5>
+                <div className="space-y-3">
+                  {activeMission.content.activities.map((activity, index) => {
+                    const stat = activityStatsByIndex.get(index);
+                    const score = normalizeActivityScore(stat?.averageScore ?? 0);
+                    const submissions = stat?.submissionsCount ?? 0;
+                    return (
+                      <div key={`${activity.title}-${index}`} className="space-y-1">
+                        <div className="flex items-center justify-between text-sm font-semibold text-[#3e2723]">
+                          <span>{activity.title || `Activity ${index + 1}`}</span>
+                          <span>{score}%</span>
+                        </div>
+                        <div className="h-2 rounded-full bg-[#f0f2f5] overflow-hidden">
+                          <div className="h-2 bg-[#0f766e]" style={{ width: `${score}%` }}></div>
+                        </div>
+                        <p className="text-xs text-[#3e2723]/60">
+                          {submissions > 0 ? `${submissions} submissions` : "No submissions yet."}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : null}
           </div>
         </div>
       </section>

@@ -1138,18 +1138,25 @@ const Toolkit: React.FC = () => {
                               placeholder="Write your response here..."
                             />
                             <div className="flex flex-wrap items-center gap-3">
-                              <button
-                                onClick={() => handleGradeActivity(idx)}
-                                disabled={!responseValue.trim() || isGrading}
-                                className={`px-6 py-2 rounded-full font-bold font-display transition-all flex items-center gap-2 shadow-sm ${
-                                  responseValue.trim() && !isGrading
-                                    ? "bg-[#001d3d] text-white hover:bg-[#002855]"
-                                    : "bg-[#3e2723]/20 text-[#3e2723]/50 cursor-not-allowed"
-                                }`}
-                              >
-                                <Star size={18} className="fill-transparent" />
-                                {isGrading ? "Grading..." : "Submit for grading"}
-                              </button>
+                              {!gradeResult && (
+                                <button
+                                  onClick={() => handleGradeActivity(idx)}
+                                  disabled={!responseValue.trim() || isGrading}
+                                  className={`px-6 py-2 rounded-full font-bold font-display transition-all flex items-center gap-2 shadow-sm ${
+                                    responseValue.trim() && !isGrading
+                                      ? "bg-[#001d3d] text-white hover:bg-[#002855]"
+                                      : "bg-[#3e2723]/20 text-[#3e2723]/50 cursor-not-allowed"
+                                  }`}
+                                >
+                                  <Star size={18} className="fill-transparent" />
+                                  {isGrading ? "Grading..." : "Submit for grading"}
+                                </button>
+                              )}
+                              {gradeResult && (
+                                <span className="text-xs font-semibold text-[#3e2723]/60">
+                                  Grading complete
+                                </span>
+                              )}
                               {isCompleted && (
                                 <span className="text-xs font-semibold text-[#3e2723]/60">
                                   Response submitted

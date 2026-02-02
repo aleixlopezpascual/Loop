@@ -1,16 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState, useContext } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import { GoogleGenAI, LiveServerMessage, Modality } from "@google/genai";
 import { AppContext } from "../App";
-import { Mic, MicOff, Clock, Trash2, Calendar } from "lucide-react";
+import { Mic, MicOff, Clock, Calendar } from "lucide-react";
 import Pet from "../components/Pet";
 import { LiveSession } from "../types";
 import { useAuth } from "../hooks/useAuth";
-import {
-  createLiveSession,
-  deleteLiveSessionById,
-  getLiveSessionsByUser,
-} from "../services/classroomService";
+import { createLiveSession, getLiveSessionsByUser } from "../services/classroomService";
 import { summarizeLiveSession } from "../services/geminiService";
 
 type SpeechRecognitionResultLike = {
@@ -39,6 +35,8 @@ const LiveClass: React.FC = () => {
   const { state } = useContext(AppContext);
   const { activeMission } = state;
   const location = useLocation();
+  const navigate = useNavigate();
+  const { sessionId: sessionIdParam } = useParams();
   const { user } = useAuth();
   const [isConnected, setIsConnected] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
@@ -49,6 +47,7 @@ const LiveClass: React.FC = () => {
   const [transcriptEntries, setTranscriptEntries] = useState<
     Array<{ role: "student" | "leko"; text: string }>
   >([]);
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
 
   const missionState = (location.state || {}) as {
     missionId?: string;
@@ -202,7 +201,6 @@ const LiveClass: React.FC = () => {
     try {
       const sessions = await getLiveSessionsByUser({
         userId: user.id,
-        missionId,
       });
       setLiveSessions(sessions);
     } catch (error) {
@@ -212,16 +210,7 @@ const LiveClass: React.FC = () => {
     } finally {
       setIsHistoryLoading(false);
     }
-  }, [missionId, user]);
-
-  const handleDeleteSession = async (sessionId: string) => {
-    try {
-      await deleteLiveSessionById(sessionId);
-      setLiveSessions((prev) => prev.filter((session) => session.id !== sessionId));
-    } catch (error) {
-      console.error("Failed to delete live session", error);
-    }
-  };
+  }, [user]);
 
   const handleConnectionFailure = (message: string) => {
     setIsConnecting(false);
@@ -464,7 +453,7 @@ const LiveClass: React.FC = () => {
     }
   };
 
-  const handleDisconnect = (isManual = false) => {
+  const handleDisconnect = (_isManual = false) => {
     setIsConnected(false);
     setIsTalking(false);
     setIsConnecting(false);
@@ -480,7 +469,7 @@ const LiveClass: React.FC = () => {
 
     // Save session to history if it lasted more than 10 seconds
     const durationMs = Date.now() - startTimeRef.current;
-    if (!isManual && durationMs > 10000 && startTimeRef.current > 0 && user) {
+    if (durationMs > 10000 && startTimeRef.current > 0 && user) {
       const startedAt = startTimeRef.current;
       const endedAt = Date.now();
       const transcriptText = transcriptEntries.length
@@ -565,11 +554,77 @@ const LiveClass: React.FC = () => {
   }, [isConnected]);
 
   useEffect(() => {
+    if (sessionIdParam) {
+      setSelectedSessionId(sessionIdParam);
+      return;
+    }
+    if (!selectedSessionId && liveSessions.length > 0) {
+      setSelectedSessionId(liveSessions[0].id);
+      return;
+    }
+    if (selectedSessionId && !liveSessions.some((session) => session.id === selectedSessionId)) {
+      setSelectedSessionId(liveSessions[0]?.id ?? null);
+    }
+  }, [liveSessions, selectedSessionId, sessionIdParam]);
+
+  useEffect(() => {
     return () => {
       if (isConnected) handleDisconnect();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleDisconnect is stable, isConnected is the trigger
   }, [isConnected]);
+
+  const selectedSession = liveSessions.find((session) => session.id === selectedSessionId) ?? null;
+  const isDetailView = Boolean(sessionIdParam);
+
+  const renderInlineMarkdown = (text: string) => {
+    const parts = text.split(/(\*\*[^*]+\*\*)/g);
+    return parts.map((part, index) => {
+      if (part.startsWith("**") && part.endsWith("**")) {
+        return <strong key={`${part}-${index}`}>{part.slice(2, -2)}</strong>;
+      }
+      return <span key={`${part}-${index}`}>{part}</span>;
+    });
+  };
+
+  const renderMarkdownBlocks = (text: string) => {
+    const lines = text.split("\n");
+    const blocks: React.ReactNode[] = [];
+    let listItems: string[] = [];
+
+    const flushList = () => {
+      if (listItems.length === 0) return;
+      blocks.push(
+        <ul key={`list-${blocks.length}`} className="list-disc pl-5 space-y-1">
+          {listItems.map((item, index) => (
+            <li key={`item-${index}`}>{renderInlineMarkdown(item)}</li>
+          ))}
+        </ul>
+      );
+      listItems = [];
+    };
+
+    lines.forEach((rawLine) => {
+      const line = rawLine.trim();
+      if (!line) {
+        flushList();
+        return;
+      }
+      if (line.startsWith("- ") || line.startsWith("* ")) {
+        listItems.push(line.slice(2));
+        return;
+      }
+      flushList();
+      blocks.push(
+        <p key={`p-${blocks.length}`} className="text-sm text-[#3e2723] whitespace-pre-wrap">
+          {renderInlineMarkdown(rawLine)}
+        </p>
+      );
+    });
+    flushList();
+
+    return <div className="space-y-2">{blocks}</div>;
+  };
 
   return (
     <div className="flex h-[calc(100vh-120px)] gap-6 p-4 rounded-3xl bg-white overflow-hidden">
@@ -593,7 +648,15 @@ const LiveClass: React.FC = () => {
           {liveSessions.map((session) => (
             <div
               key={session.id}
-              className="p-3 bg-white border border-[#3e2723]/5 rounded-lg hover:border-[#001d3d]/20 transition-all group flex justify-between items-center"
+              onClick={() => {
+                setSelectedSessionId(session.id);
+                navigate(`/live/${session.id}`);
+              }}
+              className={`p-3 bg-white border rounded-lg transition-all group flex justify-between items-center cursor-pointer ${
+                selectedSessionId === session.id
+                  ? "border-[#001d3d]/40 shadow-sm"
+                  : "border-[#3e2723]/5 hover:border-[#001d3d]/20"
+              }`}
             >
               <div className="min-w-0">
                 <p className="text-sm font-bold text-[#3e2723] truncate">{session.topic}</p>
@@ -611,12 +674,6 @@ const LiveClass: React.FC = () => {
                   </p>
                 )}
               </div>
-              <button
-                onClick={() => handleDeleteSession(session.id)}
-                className="p-1.5 text-red-300 hover:text-red-500 hover:bg-red-50 rounded opacity-0 group-hover:opacity-100 transition-opacity"
-              >
-                <Trash2 size={14} />
-              </button>
             </div>
           ))}
         </div>
@@ -624,83 +681,140 @@ const LiveClass: React.FC = () => {
 
       {/* Main Live Class Area */}
       <div className="flex-1 bg-white rounded-2xl border border-[#3e2723]/10 relative px-6 py-8">
-        <div className="w-full max-w-3xl mx-auto flex flex-col items-center gap-6 text-center">
-          <h2 className="text-2xl md:text-3xl font-extrabold text-[#3e2723] font-display">
-            <span className="text-[#001d3d]">Live</span> Class with Leko
-          </h2>
-          <div className="rounded-2xl bg-[#f8fafc] border border-[#3e2723]/10 p-4 w-full">
-            <p className="text-[11px] uppercase tracking-wide text-[#3e2723]/60 font-bold">
-              Mission
+        {isDetailView ? (
+          <div className="w-full max-w-3xl mx-auto flex flex-col gap-6 text-left">
+            <button
+              onClick={() => navigate("/live")}
+              className="text-sm font-semibold text-[#001d3d] hover:text-[#002855] w-fit"
+            >
+              ← Back to Live Class
+            </button>
+            {selectedSession ? (
+              <div className="w-full text-left bg-[#f8fafc] border border-[#3e2723]/10 rounded-2xl p-5 space-y-4">
+                <div className="flex flex-col gap-1">
+                  <p className="text-[11px] uppercase tracking-wide text-[#3e2723]/60 font-bold">
+                    Past Class Details
+                  </p>
+                  <p className="text-2xl font-bold text-[#3e2723]">{selectedSession.topic}</p>
+                  <div className="flex flex-wrap gap-3 text-xs text-[#3e2723]/60">
+                    {selectedSession.date && (
+                      <span className="flex items-center gap-1">
+                        <Calendar size={12} /> {selectedSession.date}
+                      </span>
+                    )}
+                    {selectedSession.duration && (
+                      <span className="flex items-center gap-1">
+                        <Clock size={12} /> {selectedSession.duration}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-wide text-[#3e2723]/60 font-bold">
+                    Summary
+                  </p>
+                  <div className="mt-2 text-sm text-[#3e2723]">
+                    {renderMarkdownBlocks(
+                      selectedSession.summary || "Summary not available for this session yet."
+                    )}
+                  </div>
+                </div>
+                <div>
+                  <p className="text-xs uppercase tracking-wide text-[#3e2723]/60 font-bold">
+                    Transcript
+                  </p>
+                  <div className="mt-2 text-sm text-[#3e2723]/80 max-h-[420px] overflow-y-auto pr-2">
+                    {renderMarkdownBlocks(
+                      selectedSession.transcript || "Transcript not available for this session yet."
+                    )}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <div className="bg-[#f8fafc] border border-[#3e2723]/10 rounded-2xl p-5 text-sm text-[#3e2723]/70">
+                We couldn't find that past class. Try selecting another session.
+              </div>
+            )}
+          </div>
+        ) : (
+          <div className="w-full max-w-3xl mx-auto flex flex-col items-center gap-6 text-center">
+            <h2 className="text-2xl md:text-3xl font-extrabold text-[#3e2723] font-display">
+              <span className="text-[#001d3d]">Live</span> Class with Leko
+            </h2>
+            <div className="rounded-2xl bg-[#f8fafc] border border-[#3e2723]/10 p-4 w-full">
+              <p className="text-[11px] uppercase tracking-wide text-[#3e2723]/60 font-bold">
+                Mission
+              </p>
+              <p className="text-base font-semibold text-[#3e2723] mt-1">{missionTitle}</p>
+              {missionSummary && (
+                <p className="text-[#3e2723]/60 font-display text-sm mt-2 line-clamp-3">
+                  {missionSummary}
+                </p>
+              )}
+            </div>
+            <p className="text-[#3e2723]/70 font-display text-sm">
+              {isConnected
+                ? "Conversation active. Listening..."
+                : "Start a real-time voice conversation."}
             </p>
-            <p className="text-base font-semibold text-[#3e2723] mt-1">{missionTitle}</p>
-            {missionSummary && (
-              <p className="text-[#3e2723]/60 font-display text-sm mt-2 line-clamp-3">
-                {missionSummary}
+            {isApiKeyMissing && (
+              <p className="text-sm text-red-600 font-semibold">
+                Missing Gemini API key. Set <span className="font-bold">GEMINI_API_KEY</span> and
+                restart the app.
               </p>
             )}
-          </div>
-          <p className="text-[#3e2723]/70 font-display text-sm">
-            {isConnected
-              ? "Conversation active. Listening..."
-              : "Start a real-time voice conversation."}
-          </p>
-          {isApiKeyMissing && (
-            <p className="text-sm text-red-600 font-semibold">
-              Missing Gemini API key. Set <span className="font-bold">GEMINI_API_KEY</span> and
-              restart the app.
-            </p>
-          )}
-          <div className="relative group">
-            <div
-              className={`w-48 h-48 md:w-56 md:h-56 rounded-full flex items-center justify-center transition-all duration-300 bg-white shadow-xl overflow-hidden relative border-8 ${
-                isTalking
-                  ? "border-[#3e2723] shadow-[#3e2723]/20"
-                  : isConnected
-                    ? "border-slate-200"
-                    : "border-slate-100"
-              }`}
-            >
-              <Pet
-                size="xl"
-                mood={"HAPPY"}
-                className={`transition-all duration-500 ${isConnected ? "scale-100" : "scale-95"}`}
-              />
-            </div>
-
-            {isTalking && (
-              <div className="absolute inset-0 rounded-full border-4 border-[#3e2723]/10 -z-10 scale-125 animate-ping opacity-20 pointer-events-none"></div>
-            )}
-          </div>
-
-          <div className="flex flex-col items-center gap-4 min-h-[100px]">
-            {isConnected ? (
-              <button
-                onClick={() => handleDisconnect(true)}
-                className="bg-red-500 text-white px-7 py-3 rounded-full text-lg font-bold font-display shadow-lg hover:bg-red-600 hover:scale-105 transition-all flex items-center gap-3"
-              >
-                <MicOff size={22} /> End Class
-              </button>
-            ) : (
-              <button
-                onClick={connectToLive}
-                disabled={isConnecting || isApiKeyMissing}
-                className={`px-7 py-3 rounded-full text-lg font-bold font-display shadow-lg transition-all flex items-center gap-3 ${
-                  isConnecting || isApiKeyMissing
-                    ? "bg-[#3e2723]/20 text-[#3e2723]/60 cursor-not-allowed"
-                    : "bg-[#001d3d] text-white hover:bg-[#002855] hover:scale-105"
+            <div className="relative group">
+              <div
+                className={`w-48 h-48 md:w-56 md:h-56 rounded-full flex items-center justify-center transition-all duration-300 bg-white shadow-xl overflow-hidden relative border-8 ${
+                  isTalking
+                    ? "border-[#3e2723] shadow-[#3e2723]/20"
+                    : isConnected
+                      ? "border-slate-200"
+                      : "border-slate-100"
                 }`}
               >
-                <Mic size={22} /> {isConnecting ? "Connecting..." : "Start Class"}
-              </button>
-            )}
+                <Pet
+                  size="xl"
+                  mood={"HAPPY"}
+                  className={`transition-all duration-500 ${isConnected ? "scale-100" : "scale-95"}`}
+                />
+              </div>
 
-            {isConnected && isTalking && (
-              <p className="text-[#3e2723] font-bold bg-white/80 px-4 py-1 rounded-full text-sm">
-                Leko's talking
-              </p>
-            )}
+              {isTalking && (
+                <div className="absolute inset-0 rounded-full border-4 border-[#3e2723]/10 -z-10 scale-125 animate-ping opacity-20 pointer-events-none"></div>
+              )}
+            </div>
+
+            <div className="flex flex-col items-center gap-4 min-h-[100px]">
+              {isConnected ? (
+                <button
+                  onClick={() => handleDisconnect(true)}
+                  className="bg-red-500 text-white px-7 py-3 rounded-full text-lg font-bold font-display shadow-lg hover:bg-red-600 hover:scale-105 transition-all flex items-center gap-3"
+                >
+                  <MicOff size={22} /> End Class
+                </button>
+              ) : (
+                <button
+                  onClick={connectToLive}
+                  disabled={isConnecting || isApiKeyMissing}
+                  className={`px-7 py-3 rounded-full text-lg font-bold font-display shadow-lg transition-all flex items-center gap-3 ${
+                    isConnecting || isApiKeyMissing
+                      ? "bg-[#3e2723]/20 text-[#3e2723]/60 cursor-not-allowed"
+                      : "bg-[#001d3d] text-white hover:bg-[#002855] hover:scale-105"
+                  }`}
+                >
+                  <Mic size={22} /> {isConnecting ? "Connecting..." : "Start Class"}
+                </button>
+              )}
+
+              {isConnected && isTalking && (
+                <p className="text-[#3e2723] font-bold bg-white/80 px-4 py-1 rounded-full text-sm">
+                  Leko's talking
+                </p>
+              )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

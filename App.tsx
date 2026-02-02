@@ -16,6 +16,8 @@ import SmartNotebook from "./pages/SmartNotebook";
 import Toolkit from "./pages/Toolkit";
 import Auth from "./pages/Auth";
 import TeacherDashboard from "./pages/TeacherDashboard";
+import TeacherStudentReports from "./pages/TeacherStudentReports";
+import StudentReportDetail from "./pages/StudentReportDetail";
 import ClassDetail from "./pages/ClassDetail";
 import MissionBuilder from "./pages/MissionBuilder";
 import StudentDashboard from "./pages/StudentDashboard";
@@ -395,6 +397,26 @@ const App: React.FC = () => (
               }
             />
             <Route
+              path="/teacher/reports"
+              element={
+                <RequireAuth>
+                  <RequireRole role="TEACHER">
+                    <TeacherStudentReports />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/teacher/reports/student/:studentId"
+              element={
+                <RequireAuth>
+                  <RequireRole role="TEACHER">
+                    <StudentReportDetail />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            />
+            <Route
               path="/student"
               element={
                 <RequireAuth>
@@ -448,6 +470,14 @@ const App: React.FC = () => (
             />
             <Route
               path="/live"
+              element={
+                <RequireAuth>
+                  <LiveClass />
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/live/:sessionId"
               element={
                 <RequireAuth>
                   <LiveClass />

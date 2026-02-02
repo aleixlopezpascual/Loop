@@ -253,11 +253,42 @@ export interface ClassPulse {
   conceptStats: ClassPulseStat[];
 }
 
+export interface ActivityPulseStat {
+  activityIndex: number;
+  averageScore: number;
+  submissionsCount: number;
+}
+
 export interface ActivityPulse {
   classId: string;
   missionId: string;
   averageScore: number;
   submissionsCount: number;
+  activityStats: ActivityPulseStat[];
+}
+
+export interface StudentRisk {
+  name: string;
+  reason: string;
+}
+
+export interface ClassInsights {
+  keyMisconceptions: string[];
+  recommendedReteachConcept: string;
+  suggestedFollowUpActivity: string;
+  studentsAtRisk: StudentRisk[];
+}
+
+export interface StudentReportProfile {
+  userId: string;
+  name: string;
+  email: string;
+  classIds: string[];
+}
+
+export interface StudentInterventions {
+  trendSummary: string;
+  interventions: string[];
 }
 
 export type AppContextType = {

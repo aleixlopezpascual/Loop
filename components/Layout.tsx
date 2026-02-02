@@ -14,6 +14,7 @@ import {
   Users,
   LogOut,
   Compass,
+  FileText,
 } from "lucide-react";
 import { AppContext } from "../App";
 import Pet from "./Pet";
@@ -41,13 +42,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     }
     if (role === "TEACHER") {
       return [
-        { to: "/", icon: Home, label: "Home" },
         { to: "/teacher", icon: Users, label: "Command Center" },
+        { to: "/teacher/reports", icon: FileText, label: "Student reports" },
         { to: "/settings", icon: Settings, label: "Settings" },
       ];
     }
     return [
-      { to: "/", icon: Home, label: "Home" },
       { to: "/student", icon: Users, label: "Mission Control" },
       { to: "/toolkit", icon: Briefcase, label: "Toolkit" },
       { to: "/live", icon: Mic, label: "Live" },
