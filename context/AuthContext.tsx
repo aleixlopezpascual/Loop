@@ -16,6 +16,8 @@ type AuthContextValue = {
   }) => Promise<void>;
   signIn: (params: { email: string; password: string }) => Promise<void>;
   signOutUser: () => Promise<void>;
+  updateProfile: (updates: { name?: string; email?: string }) => Promise<void>;
+  updatePassword: (newPassword: string) => Promise<void>;
 };
 
 // eslint-disable-next-line react-refresh/only-export-components
@@ -226,6 +228,43 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setRole(null);
   };
 
+  const updateProfile = async (updates: { name?: string; email?: string }) => {
+    if (!supabase || !user) {
+      throw new Error("Not signed in");
+    }
+    const { name, email } = updates;
+    if (email !== undefined) {
+      const { error: authError } = await supabase.auth.updateUser({ email });
+      if (authError) throw authError;
+    }
+    const { data: current } = await supabase
+      .from("users")
+      .select("name, email")
+      .eq("id", user.id)
+      .single();
+    const nextName = name !== undefined ? name : current?.name;
+    const nextEmail = email !== undefined ? email : current?.email;
+    if (nextName !== undefined || nextEmail !== undefined) {
+      const { error: dbError } = await supabase
+        .from("users")
+        .update({
+          ...(nextName !== undefined && { name: nextName }),
+          ...(nextEmail !== undefined && { email: nextEmail }),
+        })
+        .eq("id", user.id);
+      if (dbError) throw dbError;
+    }
+    await loadProfile(user);
+  };
+
+  const updatePassword = async (newPassword: string) => {
+    if (!supabase) {
+      throw new Error("Supabase client not configured");
+    }
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    if (error) throw error;
+  };
+
   const value = useMemo(
     () => ({
       user,
@@ -235,8 +274,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       signUp,
       signIn,
       signOutUser,
+      updateProfile,
+      updatePassword,
     }),
-    [user, profile, role, loading, signUp, signIn, signOutUser]
+    [user, profile, role, loading, signUp, signIn, signOutUser, updateProfile, updatePassword]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

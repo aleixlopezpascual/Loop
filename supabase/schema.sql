@@ -220,6 +220,11 @@ create policy "Users can update own profile"
   on public.users for update
   using (auth.uid() = id);
 
+create policy "Parents can update linked student profiles"
+  on public.users for update
+  using (public.parent_can_see_student(auth.uid(), id))
+  with check (public.parent_can_see_student(auth.uid(), id));
+
 -- Classes: teachers manage, authenticated users read
 create policy "Teachers can manage classes"
   on public.classes for all

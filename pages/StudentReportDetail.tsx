@@ -6,6 +6,7 @@ import {
   BarChart3,
   BookOpen,
   FileDown,
+  MessageCircle,
   Share2,
   Target,
   TrendingUp,
@@ -32,7 +33,10 @@ import {
   getStudentSubmissions,
   getStudentActivitySubmissions,
   getUserProfilesByIds,
+  getParentsForStudent,
+  getTeachersForStudent,
 } from "../services/classroomService";
+import { getOrCreateThread } from "../services/parentChatService";
 import { generateStudentInterventions } from "../services/geminiService";
 
 const StudentReportDetail: React.FC = () => {
@@ -54,6 +58,9 @@ const StudentReportDetail: React.FC = () => {
   const [loadError, setLoadError] = useState("");
   const [exportingPdf, setExportingPdf] = useState(false);
   const [shareMessage, setShareMessage] = useState("");
+  const [chatCounterparties, setChatCounterparties] = useState<{ id: string; name: string }[]>([]);
+  const [chatCounterpartiesLoading, setChatCounterpartiesLoading] = useState(false);
+  const [openChatLoading, setOpenChatLoading] = useState(false);
   const reportRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -107,6 +114,33 @@ const StudentReportDetail: React.FC = () => {
       isActive = false;
     };
   }, [user, studentId, role]);
+
+  useEffect(() => {
+    if (!studentId || allowed !== true || !user) return;
+    let isActive = true;
+    setChatCounterpartiesLoading(true);
+    const load = async () => {
+      try {
+        if (role === "TEACHER") {
+          const parents = await getParentsForStudent(studentId);
+          if (!isActive) return;
+          setChatCounterparties(parents.map((p) => ({ id: p.parentId, name: p.name })));
+        } else {
+          const teachers = await getTeachersForStudent(studentId);
+          if (!isActive) return;
+          setChatCounterparties(teachers.map((t) => ({ id: t.teacherId, name: t.name })));
+        }
+      } catch {
+        if (isActive) setChatCounterparties([]);
+      } finally {
+        if (isActive) setChatCounterpartiesLoading(false);
+      }
+    };
+    load();
+    return () => {
+      isActive = false;
+    };
+  }, [studentId, allowed, user, role]);
 
   useEffect(() => {
     if (!studentId || !profile) return;
@@ -290,6 +324,27 @@ const StudentReportDetail: React.FC = () => {
     }
   };
 
+  const firstChatCounterparty = chatCounterparties[0];
+  const chatRoute = role === "PARENT" ? "/parent/chat" : "/teacher/chat";
+
+  const handleOpenChat = async () => {
+    if (!user || !studentId || !firstChatCounterparty) return;
+    setOpenChatLoading(true);
+    try {
+      const thread = await getOrCreateThread({
+        parentId: role === "PARENT" ? user.id : firstChatCounterparty.id,
+        teacherId: role === "TEACHER" ? user.id : firstChatCounterparty.id,
+        studentId,
+      });
+      navigate(`${chatRoute}?thread=${thread.id}`);
+    } catch {
+      setShareMessage("Could not open chat. Try again from Chat in the menu.");
+      setTimeout(() => setShareMessage(""), 4000);
+    } finally {
+      setOpenChatLoading(false);
+    }
+  };
+
   const handleShare = async () => {
     const title = `Student report: ${displayName}`;
     const text = `Leko student report for ${displayName} (${displayEmail}).`;
@@ -351,6 +406,66 @@ const StudentReportDetail: React.FC = () => {
           >
             <Share2 size={18} /> Share
           </button>
+          {role === "TEACHER" && (
+            <button
+              type="button"
+              onClick={handleOpenChat}
+              disabled={
+                chatCounterpartiesLoading || openChatLoading || chatCounterparties.length === 0
+              }
+              title={
+                chatCounterparties.length === 0
+                  ? "No parent linked to this student"
+                  : firstChatCounterparty
+                    ? `Chat with ${firstChatCounterparty.name} (re: ${displayName})`
+                    : undefined
+              }
+              className="inline-flex items-center gap-2 rounded-xl border border-[#001d3d] text-[#001d3d] font-bold px-4 py-2 hover:bg-[#001d3d] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {openChatLoading ? (
+                <Loader2 className="animate-spin" size={18} />
+              ) : (
+                <MessageCircle size={18} />
+              )}
+              {openChatLoading
+                ? "Opening…"
+                : chatCounterparties.length === 0
+                  ? "No parent linked"
+                  : chatCounterparties.length === 1
+                    ? `Chat with ${firstChatCounterparty.name}`
+                    : "Chat with parent"}
+            </button>
+          )}
+          {role === "PARENT" && (
+            <button
+              type="button"
+              onClick={handleOpenChat}
+              disabled={
+                chatCounterpartiesLoading || openChatLoading || chatCounterparties.length === 0
+              }
+              title={
+                chatCounterparties.length === 0
+                  ? "No teacher for this student"
+                  : firstChatCounterparty
+                    ? `Chat with ${firstChatCounterparty.name} (re: ${displayName})`
+                    : undefined
+              }
+              className="inline-flex items-center gap-2 rounded-xl border border-[#001d3d] text-[#001d3d] font-bold px-4 py-2 hover:bg-[#001d3d] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+            >
+              {openChatLoading ? (
+                <Loader2 className="animate-spin" size={18} />
+              ) : (
+                <MessageCircle size={18} />
+              )}
+              {openChatLoading
+                ? "Opening…"
+                : chatCounterparties.length === 0
+                  ? "No teacher"
+                  : chatCounterparties.length === 1
+                    ? `Chat with ${firstChatCounterparty.name}`
+                    : "Chat with teacher"}
+            </button>
+          )}
         </div>
       </div>
       {shareMessage && (

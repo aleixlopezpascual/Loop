@@ -423,6 +423,53 @@ export const getStudentsForParent = async (parentId: string): Promise<StudentRep
   });
 };
 
+export const updateLinkedStudentName = async (
+  parentId: string,
+  studentId: string,
+  name: string
+): Promise<void> => {
+  const client = requireSupabase();
+  const { data: link } = await client
+    .from("parent_students")
+    .select("parent_id")
+    .eq("parent_id", parentId)
+    .eq("student_id", studentId)
+    .maybeSingle();
+  if (!link) {
+    throw new Error("Student is not linked to this parent");
+  }
+  const { error } = await client.from("users").update({ name: name.trim() }).eq("id", studentId);
+  if (error) throw error;
+};
+
+/**
+ * Updates a linked child's auth email and/or password via Edge Function (admin API).
+ * Parent must be the current session user.
+ */
+export const updateLinkedStudentAuth = async (
+  studentId: string,
+  updates: { email?: string; password?: string }
+): Promise<void> => {
+  const client = requireSupabase();
+  const { email, password } = updates;
+  if (!email && !password) {
+    throw new Error("email or password is required");
+  }
+  const { data, error } = await client.functions.invoke("update-linked-student-auth", {
+    body: {
+      studentId,
+      ...(email !== undefined && email !== "" && { email }),
+      ...(password !== undefined && password !== "" && { password }),
+    },
+  });
+  if (error) throw error;
+  if (data?.error) {
+    throw new Error(
+      typeof data.error === "string" ? data.error : (data.error?.message ?? "Failed to update")
+    );
+  }
+};
+
 const getClassMembersByUserId = async (userId: string): Promise<ClassMember[]> => {
   const client = requireSupabase();
   const { data, error } = await client.from("class_members").select("*").eq("user_id", userId);
@@ -506,6 +553,42 @@ export const getParentIdsForStudent = async (studentId: string): Promise<string[
     .eq("student_id", studentId);
   if (error || !data) return [];
   return data.map((row: { parent_id: string }) => row.parent_id);
+};
+
+export const getParentsForStudent = async (
+  studentId: string
+): Promise<{ parentId: string; name: string }[]> => {
+  const parentIds = await getParentIdsForStudent(studentId);
+  if (parentIds.length === 0) return [];
+  const profiles = await getUserProfilesByIds(parentIds);
+  return parentIds.map((id) => ({
+    parentId: id,
+    name: profiles.get(id)?.name ?? "Parent",
+  }));
+};
+
+export const getTeachersForStudent = async (
+  studentId: string
+): Promise<{ teacherId: string; name: string }[]> => {
+  const client = requireSupabase();
+  const { data: memberData, error: memberError } = await client
+    .from("class_members")
+    .select("class_id")
+    .eq("user_id", studentId);
+  if (memberError || !memberData) return [];
+  const classIds = memberData.map((row: { class_id: string }) => row.class_id);
+  if (classIds.length === 0) return [];
+  const { data: classRows, error: classError } = await client
+    .from("classes")
+    .select("teacher_id")
+    .in("id", classIds);
+  if (classError || !classRows) return [];
+  const teacherIds = [...new Set((classRows as { teacher_id: string }[]).map((r) => r.teacher_id))];
+  const profiles = await getUserProfilesByIds(teacherIds);
+  return teacherIds.map((id) => ({
+    teacherId: id,
+    name: profiles.get(id)?.name ?? "Teacher",
+  }));
 };
 
 export const getTeachersForParent = async (
