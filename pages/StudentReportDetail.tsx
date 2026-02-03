@@ -402,7 +402,7 @@ const StudentReportDetail: React.FC = () => {
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#3e2723]/20 text-[#3e2723] font-bold px-4 py-2 hover:bg-[#f0f2f5] transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl border border-[#001d3d] text-[#001d3d] font-bold px-4 py-2 hover:bg-[#001d3d] hover:text-white transition-colors"
           >
             <Share2 size={18} /> Share
           </button>

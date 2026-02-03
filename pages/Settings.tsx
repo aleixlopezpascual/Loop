@@ -1,7 +1,7 @@
 import React, { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppContext } from "../App";
-import { Wifi, Shield, UserPlus, Loader2 } from "lucide-react";
+import { Shield, UserPlus, Loader2 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { StudentReportProfile } from "../types";
 import {
@@ -9,6 +9,9 @@ import {
   updateLinkedStudentName,
   updateLinkedStudentAuth,
 } from "../services/classroomService";
+
+const PARENT_DEMO_EMAILS = ["parent.demo@leko.ai"];
+const TEACHER_DEMO_EMAILS = ["teacher.demo@leko.ai"];
 
 const Settings: React.FC = () => {
   const navigate = useNavigate();
@@ -44,6 +47,9 @@ const Settings: React.FC = () => {
   const [childSaveError, setChildSaveError] = useState("");
 
   const isParent = role === "PARENT";
+  const isParentDemo = isParent && profile && PARENT_DEMO_EMAILS.includes(profile.email);
+  const isTeacherDemo =
+    role === "TEACHER" && profile && TEACHER_DEMO_EMAILS.includes(profile.email);
 
   useEffect(() => {
     if (isParent && profile) {
@@ -51,6 +57,12 @@ const Settings: React.FC = () => {
       setParentEmail(profile.email);
     }
   }, [isParent, profile?.name, profile?.email]);
+
+  useEffect(() => {
+    if (!isParent && profile) {
+      setUserProfile({ ...state.userProfile, name: profile.name, email: profile.email });
+    }
+  }, [profile?.name, profile?.email]);
 
   useEffect(() => {
     if (!isParent || !user) return;
@@ -76,6 +88,34 @@ const Settings: React.FC = () => {
     setProfileSuccess(false);
     try {
       await updateProfile({ name: parentName, email: parentEmail });
+      if (newPassword.trim()) {
+        await updatePassword(newPassword);
+        setNewPassword("");
+        setConfirmPassword("");
+      }
+      setProfileSuccess(true);
+    } catch (err) {
+      setProfileError(err instanceof Error ? err.message : "Failed to save profile.");
+    } finally {
+      setProfileSaving(false);
+    }
+  };
+
+  const handleTeacherStudentProfileSave = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (isParent || !profile) return;
+    if (newPassword && newPassword !== confirmPassword) {
+      setProfileError("New password and confirmation do not match.");
+      return;
+    }
+    setProfileSaving(true);
+    setProfileError("");
+    setProfileSuccess(false);
+    try {
+      await updateProfile({
+        name: state.userProfile.name,
+        email: state.userProfile.email,
+      });
       if (newPassword.trim()) {
         await updatePassword(newPassword);
         setNewPassword("");
@@ -188,7 +228,7 @@ const Settings: React.FC = () => {
                   required
                   value={parentName}
                   onChange={(e) => setParentName(e.target.value)}
-                  placeholder="Enter your full name"
+                  placeholder={profile?.name ?? "Enter your full name"}
                   className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
                 />
               </div>
@@ -201,7 +241,7 @@ const Settings: React.FC = () => {
                   required
                   value={parentEmail}
                   onChange={(e) => setParentEmail(e.target.value)}
-                  placeholder="name@example.com"
+                  placeholder={profile?.email ?? "name@example.com"}
                   className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
                 />
               </div>
@@ -231,22 +271,32 @@ const Settings: React.FC = () => {
               </div>
               {profileError && <p className="text-sm text-red-600 font-sans">{profileError}</p>}
               {profileSuccess && <p className="text-sm text-green-600 font-sans">Profile saved.</p>}
-              <button
-                type="submit"
-                disabled={profileSaving}
-                className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#001d3d] text-white font-semibold text-sm font-sans hover:bg-[#001d3d]/90 disabled:opacity-60 flex items-center justify-center gap-2"
-              >
-                {profileSaving ? (
-                  <>
-                    <Loader2 size={18} className="animate-spin" /> Saving…
-                  </>
-                ) : (
-                  "Save profile"
+              <div className="flex flex-col gap-1">
+                <div
+                  className="block w-full"
+                  title={isParentDemo ? "Disabled for demo accounts" : "Save your profile changes"}
+                >
+                  <button
+                    type="submit"
+                    disabled={profileSaving || isParentDemo}
+                    className="w-full px-6 py-2.5 rounded-lg bg-[#001d3d] text-white font-semibold text-sm font-sans hover:bg-[#001d3d]/90 disabled:opacity-60 flex items-center justify-center gap-2"
+                  >
+                    {profileSaving ? (
+                      <>
+                        <Loader2 size={18} className="animate-spin" /> Saving…
+                      </>
+                    ) : (
+                      "Save profile"
+                    )}
+                  </button>
+                </div>
+                {isParentDemo && (
+                  <p className="text-sm text-[#3e2723]/70 font-sans">Disabled for demo accounts</p>
                 )}
-              </button>
+              </div>
             </form>
           ) : (
-            <div className="flex flex-col gap-4">
+            <form onSubmit={handleTeacherStudentProfileSave} className="flex flex-col gap-4">
               <div>
                 <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5 font-sans">
                   Full Name <span className="text-red-500">*</span>
@@ -256,8 +306,8 @@ const Settings: React.FC = () => {
                   required
                   value={state.userProfile.name}
                   onChange={handleNameChange}
-                  placeholder="Enter your full name"
-                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans valid:border-green-500"
+                  placeholder={profile?.name ?? "Enter your full name"}
+                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
                 />
               </div>
               <div>
@@ -269,14 +319,60 @@ const Settings: React.FC = () => {
                   required
                   value={state.userProfile.email}
                   onChange={handleEmailChange}
-                  placeholder="name@example.com"
-                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans valid:border-green-500"
+                  placeholder={profile?.email ?? "name@example.com"}
+                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
                 />
               </div>
-              {profile?.email && (
-                <p className="text-xs text-[#3e2723]/60 font-sans">Auth email: {profile.email}</p>
-              )}
-            </div>
+              <div>
+                <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5 font-sans">
+                  New password
+                </label>
+                <input
+                  type="password"
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="Leave blank to keep current password"
+                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
+                />
+              </div>
+              <div>
+                <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5 font-sans">
+                  Confirm new password
+                </label>
+                <input
+                  type="password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="Confirm new password"
+                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
+                />
+              </div>
+              {profileError && <p className="text-sm text-red-600 font-sans">{profileError}</p>}
+              {profileSuccess && <p className="text-sm text-green-600 font-sans">Profile saved.</p>}
+              <div className="flex flex-col gap-1">
+                <div
+                  className="block w-full"
+                  title={isTeacherDemo ? "Disabled for demo accounts" : "Save your profile changes"}
+                >
+                  <button
+                    type="submit"
+                    disabled={profileSaving || isTeacherDemo}
+                    className="w-full px-6 py-2.5 rounded-lg bg-[#001d3d] text-white font-semibold text-sm font-sans hover:bg-[#001d3d]/90 disabled:opacity-60 flex items-center justify-center gap-2"
+                  >
+                    {profileSaving ? (
+                      <>
+                        <Loader2 size={18} className="animate-spin" /> Saving…
+                      </>
+                    ) : (
+                      "Save profile"
+                    )}
+                  </button>
+                </div>
+                {isTeacherDemo && (
+                  <p className="text-sm text-[#3e2723]/70 font-sans">Disabled for demo accounts</p>
+                )}
+              </div>
+            </form>
           )}
         </div>
       </section>
@@ -366,24 +462,38 @@ const Settings: React.FC = () => {
                               placeholder="Confirm new password"
                             />
                           </div>
-                          <div className="flex flex-wrap gap-2">
-                            <button
-                              type="button"
-                              onClick={() => saveChild(child)}
-                              disabled={childSaving}
-                              className="px-3 py-1.5 rounded-lg bg-[#001d3d] text-white text-sm font-sans hover:bg-[#001d3d]/90 disabled:opacity-60 flex items-center gap-1"
-                            >
-                              {childSaving ? <Loader2 size={14} className="animate-spin" /> : null}
-                              Save
-                            </button>
-                            <button
-                              type="button"
-                              onClick={cancelEditChild}
-                              disabled={childSaving}
-                              className="px-3 py-1.5 rounded-lg border border-[#3e2723]/20 text-sm font-sans hover:bg-[#3e2723]/5 disabled:opacity-60"
-                            >
-                              Cancel
-                            </button>
+                          <div className="flex flex-col gap-1">
+                            <div className="flex flex-wrap gap-2">
+                              <span
+                                className="inline-block"
+                                title={isParentDemo ? "Disabled for demo accounts" : undefined}
+                              >
+                                <button
+                                  type="button"
+                                  onClick={() => saveChild(child)}
+                                  disabled={childSaving || isParentDemo}
+                                  className="px-3 py-1.5 rounded-lg bg-[#001d3d] text-white text-sm font-sans hover:bg-[#001d3d]/90 disabled:opacity-60 flex items-center gap-1"
+                                >
+                                  {childSaving ? (
+                                    <Loader2 size={14} className="animate-spin" />
+                                  ) : null}
+                                  Save
+                                </button>
+                              </span>
+                              <button
+                                type="button"
+                                onClick={cancelEditChild}
+                                disabled={childSaving}
+                                className="px-3 py-1.5 rounded-lg border border-[#3e2723]/20 text-sm font-sans hover:bg-[#3e2723]/5 disabled:opacity-60"
+                              >
+                                Cancel
+                              </button>
+                            </div>
+                            {isParentDemo && (
+                              <p className="text-sm text-[#3e2723]/70 font-sans">
+                                Disabled for demo accounts
+                              </p>
+                            )}
                           </div>
                         </div>
                       ) : (
@@ -410,55 +520,6 @@ const Settings: React.FC = () => {
           </div>
         </section>
       )}
-
-      {/* Preferences (teacher / student only; parent: no Preferences) */}
-      {!isParent && (
-        <section className="bg-white rounded-xl shadow-sm border-2 border-[#3e2723] overflow-hidden">
-          <div className="bg-[#efebe9] border-b border-[#3e2723]/10 p-4 flex items-center gap-3">
-            <div className="w-6 h-6 rounded-full bg-[#001d3d] flex items-center justify-center text-white text-xs font-bold font-sans">
-              2
-            </div>
-            <h3 className="text-lg font-semibold text-[#001d3d] font-display">Preferences</h3>
-          </div>
-          <div className="p-6 space-y-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="p-2 bg-slate-100 rounded-lg">
-                  <Wifi size={20} className="text-[#3e2723]" />
-                </div>
-                <div>
-                  <h4 className="font-bold text-[#3e2723] text-sm font-sans">Offline Mode</h4>
-                  <p className="text-xs text-[#3e2723]/60">
-                    Save study guides to this device automatically.
-                  </p>
-                </div>
-              </div>
-              <div className="relative inline-block w-12 mr-2 align-middle select-none transition duration-200 ease-in">
-                <input
-                  type="checkbox"
-                  name="toggle"
-                  id="toggle"
-                  className="toggle-checkbox absolute block w-6 h-6 rounded-full bg-white border-4 appearance-none cursor-pointer border-[#3e2723]/20 checked:right-0 checked:border-[#001d3d] checked:bg-[#001d3d]"
-                />
-                <label
-                  htmlFor="toggle"
-                  className="toggle-label block overflow-hidden h-6 rounded-full bg-gray-200 cursor-pointer"
-                ></label>
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <style>{`
-        .toggle-checkbox:checked {
-            right: 0;
-            border-color: #001d3d;
-        }
-        .toggle-checkbox:checked + .toggle-label {
-            background-color: #a3b18a;
-        }
-      `}</style>
     </div>
   );
 };
