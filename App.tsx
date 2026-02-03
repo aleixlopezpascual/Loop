@@ -28,6 +28,7 @@ import MissionBuilder from "./pages/MissionBuilder";
 import StudentDashboard from "./pages/StudentDashboard";
 import MissionDetail from "./pages/MissionDetail";
 import { AuthProvider } from "./context/AuthContext";
+import { useAuth } from "./hooks/useAuth";
 import {
   LearningStyle,
   AppState,
@@ -363,6 +364,21 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   return <AppContext.Provider value={contextValue}>{children}</AppContext.Provider>;
 };
 
+const SettingsGate: React.FC = () => {
+  const { role, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[60vh]">
+        <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#001d3d]/20 border-t-[#001d3d]" />
+      </div>
+    );
+  }
+  if (role === "STUDENT") {
+    return <Navigate to="/student" replace />;
+  }
+  return <Settings />;
+};
+
 const App: React.FC = () => (
   <AuthProvider>
     <AppProvider>
@@ -520,7 +536,7 @@ const App: React.FC = () => (
               path="/settings"
               element={
                 <RequireAuth>
-                  <Settings />
+                  <SettingsGate />
                 </RequireAuth>
               }
             />

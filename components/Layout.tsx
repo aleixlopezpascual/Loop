@@ -73,7 +73,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       { to: "/student", icon: Users, label: "Mission Control" },
       { to: "/toolkit", icon: Briefcase, label: "Toolkit" },
       { to: "/live", icon: Mic, label: "Live" },
-      { to: "/settings", icon: Settings, label: "Settings" },
       { to: "/notebook", icon: PenTool, label: "Notebook" },
       { to: "/study-plan", icon: Calendar, label: "Planner" },
     ];
