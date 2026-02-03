@@ -15,9 +15,14 @@ import Presentation from "./pages/Presentation";
 import SmartNotebook from "./pages/SmartNotebook";
 import Toolkit from "./pages/Toolkit";
 import Auth from "./pages/Auth";
+import AuthSuccess from "./pages/AuthSuccess";
 import TeacherDashboard from "./pages/TeacherDashboard";
 import TeacherStudentReports from "./pages/TeacherStudentReports";
 import StudentReportDetail from "./pages/StudentReportDetail";
+import ParentDashboard from "./pages/ParentDashboard";
+import ParentStudentReports from "./pages/ParentStudentReports";
+import ParentTeacherChat from "./pages/ParentTeacherChat";
+import TeacherParentChat from "./pages/TeacherParentChat";
 import ClassDetail from "./pages/ClassDetail";
 import MissionBuilder from "./pages/MissionBuilder";
 import StudentDashboard from "./pages/StudentDashboard";
@@ -366,6 +371,7 @@ const App: React.FC = () => (
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/auth/success" element={<AuthSuccess />} />
             <Route
               path="/teacher"
               element={
@@ -412,6 +418,56 @@ const App: React.FC = () => (
                 <RequireAuth>
                   <RequireRole role="TEACHER">
                     <StudentReportDetail />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/teacher/chat"
+              element={
+                <RequireAuth>
+                  <RequireRole role="TEACHER">
+                    <TeacherParentChat />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/parent"
+              element={
+                <RequireAuth>
+                  <RequireRole role="PARENT">
+                    <ParentDashboard />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/parent/reports"
+              element={
+                <RequireAuth>
+                  <RequireRole role="PARENT">
+                    <ParentStudentReports />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/parent/reports/student/:studentId"
+              element={
+                <RequireAuth>
+                  <RequireRole role="PARENT">
+                    <StudentReportDetail />
+                  </RequireRole>
+                </RequireAuth>
+              }
+            />
+            <Route
+              path="/parent/chat"
+              element={
+                <RequireAuth>
+                  <RequireRole role="PARENT">
+                    <ParentTeacherChat />
                   </RequireRole>
                 </RequireAuth>
               }

@@ -26,6 +26,7 @@ import { ActivitySubmission, Mission, MissionSubmission, StudentInterventions } 
 import {
   getClassById,
   getStudentsForTeacher,
+  getStudentsForParent,
   getStudentClasses,
   getStudentMissions,
   getStudentSubmissions,
@@ -37,7 +38,7 @@ import { generateStudentInterventions } from "../services/geminiService";
 const StudentReportDetail: React.FC = () => {
   const { studentId } = useParams();
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [profile, setProfile] = useState<{ name: string; email: string } | null>(null);
   const [studentClasses, setStudentClasses] = useState<{ classId: string; className: string }[]>(
@@ -63,8 +64,11 @@ const StudentReportDetail: React.FC = () => {
       setIsLoading(true);
       setLoadError("");
       try {
-        const teacherStudents = await getStudentsForTeacher(user.id);
-        const canView = teacherStudents.some((s) => s.userId === studentId);
+        const allowedStudents =
+          role === "PARENT"
+            ? await getStudentsForParent(user.id)
+            : await getStudentsForTeacher(user.id);
+        const canView = allowedStudents.some((s) => s.userId === studentId);
         if (!isActive) return;
         setAllowed(canView);
         if (!canView) {
@@ -102,7 +106,7 @@ const StudentReportDetail: React.FC = () => {
     return () => {
       isActive = false;
     };
-  }, [user, studentId]);
+  }, [user, studentId, role]);
 
   useEffect(() => {
     if (!studentId || !profile) return;
@@ -222,11 +226,13 @@ const StudentReportDetail: React.FC = () => {
     );
   }
 
+  const reportsBackPath = role === "PARENT" ? "/parent/reports" : "/teacher/reports";
+
   if (allowed === false) {
     return (
       <div className="space-y-4">
         <button
-          onClick={() => navigate("/teacher/reports")}
+          onClick={() => navigate(reportsBackPath)}
           className="flex items-center gap-2 text-[#001d3d] font-bold"
         >
           <ChevronLeft size={18} /> Back to Student reports
@@ -240,7 +246,7 @@ const StudentReportDetail: React.FC = () => {
     return (
       <div className="space-y-4">
         <button
-          onClick={() => navigate("/teacher/reports")}
+          onClick={() => navigate(reportsBackPath)}
           className="flex items-center gap-2 text-[#001d3d] font-bold"
         >
           <ChevronLeft size={18} /> Back to Student reports
@@ -320,7 +326,7 @@ const StudentReportDetail: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <button
-            onClick={() => navigate("/teacher/reports")}
+            onClick={() => navigate(reportsBackPath)}
             className="flex items-center gap-2 text-[#001d3d] font-bold mb-2"
           >
             <ChevronLeft size={18} /> Back to Student reports
@@ -361,16 +367,25 @@ const StudentReportDetail: React.FC = () => {
             <p className="text-sm text-[#3e2723]/60">Not enrolled in any class.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
-              {studentClasses.map((c) => (
-                <button
-                  key={c.classId}
-                  type="button"
-                  onClick={() => navigate(`/teacher/class/${c.classId}`)}
-                  className="px-4 py-2 rounded-xl border border-[#001d3d] text-[#001d3d] font-semibold hover:bg-[#001d3d] hover:text-white transition-colors"
-                >
-                  {c.className}
-                </button>
-              ))}
+              {studentClasses.map((c) =>
+                role === "TEACHER" ? (
+                  <button
+                    key={c.classId}
+                    type="button"
+                    onClick={() => navigate(`/teacher/class/${c.classId}`)}
+                    className="px-4 py-2 rounded-xl border border-[#001d3d] text-[#001d3d] font-semibold hover:bg-[#001d3d] hover:text-white transition-colors"
+                  >
+                    {c.className}
+                  </button>
+                ) : (
+                  <span
+                    key={c.classId}
+                    className="px-4 py-2 rounded-xl border border-[#3e2723]/20 text-[#3e2723] font-semibold bg-[#f8fafc]"
+                  >
+                    {c.className}
+                  </span>
+                )
+              )}
             </div>
           )}
         </section>

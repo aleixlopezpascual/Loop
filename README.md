@@ -73,7 +73,7 @@ The **Community** section (inside the Notebook) lets you **browse notes shared b
    - Create a Supabase project
    - Enable Email/Password auth and disable email confirmation
    - Create a public Storage bucket named `missions`
-   - Run the schema in `docs/supabase-schema.sql` from the SQL editor
+   - Run the schema in `supabase/schema.sql` from the SQL editor
    - Add Supabase env vars (see `.env.example`)
 
 3. **Set your Gemini API key:**  

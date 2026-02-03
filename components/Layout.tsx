@@ -15,6 +15,8 @@ import {
   LogOut,
   Compass,
   FileText,
+  MessageCircle,
+  Loader2,
 } from "lucide-react";
 import { AppContext } from "../App";
 import Pet from "./Pet";
@@ -24,17 +26,29 @@ interface LayoutProps {
   children: React.ReactNode;
 }
 
+const DEFAULT_POMODORO = {
+  completedCount: 0,
+  mode: "FOCUS" as const,
+  isActive: false,
+  timeLeft: 25 * 60,
+};
+
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   const location = useLocation();
   const navigate = useNavigate();
-  const { state, togglePomodoro, resetPomodoro } = useContext(AppContext);
+  const app = useContext(AppContext);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const { user, role, signOutUser } = useAuth();
+  const { user, role, loading: authLoading, signOutUser } = useAuth();
   const [signOutError, setSignOutError] = useState("");
 
-  // Define Nav Items
+  const state = app?.state;
+  const pomodoro = state?.pomodoro ?? DEFAULT_POMODORO;
+  const togglePomodoro = app?.togglePomodoro ?? (() => {});
+  const resetPomodoro = app?.resetPomodoro ?? (() => {});
+
+  // Define Nav Items (treat "still loading" as unauthenticated to avoid flash of wrong tabs on first load)
   const navItems = (() => {
-    if (!user) {
+    if (authLoading || !user) {
       return [
         { to: "/", icon: Home, label: "Home" },
         { to: "/auth", icon: Compass, label: "Sign in" },
@@ -44,6 +58,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       return [
         { to: "/teacher", icon: Users, label: "Command Center" },
         { to: "/teacher/reports", icon: FileText, label: "Student reports" },
+        { to: "/teacher/chat", icon: MessageCircle, label: "Chat with parents" },
+        { to: "/settings", icon: Settings, label: "Settings" },
+      ];
+    }
+    if (role === "PARENT") {
+      return [
+        { to: "/parent", icon: Home, label: "My Children" },
+        { to: "/parent/chat", icon: MessageCircle, label: "Chat with teachers" },
         { to: "/settings", icon: Settings, label: "Settings" },
       ];
     }
@@ -96,52 +118,60 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   return (
     <div className="flex h-screen bg-white overflow-hidden flex-col md:flex-row">
       {/* MOBILE HEADER: Logo & Pomodoro Widget (Hidden on MD+) */}
-      <div className="md:hidden h-16 bg-white border-b border-[#3e2723]/10 flex items-center justify-between px-4 flex-shrink-0 z-30 relative shadow-sm">
-        <div className="flex items-center gap-2">
-          <div className="w-8 h-8">
-            <Pet size="xs" />
-          </div>
-          <span className="font-bold text-[#3e2723] font-display text-lg">Leko</span>
-        </div>
-
-        {/* Mobile Pomodoro Display */}
-        <div className="flex items-center gap-2 sm:gap-3 bg-[#f0f2f5] px-3 py-1.5 rounded-full border border-[#3e2723]/5 max-w-[200px] sm:max-w-none">
-          <div
-            className="flex items-center gap-1 text-green-600 font-bold text-xs"
-            title="Completed Pomodoros Today"
-          >
-            <CheckCircle size={14} /> {state.pomodoro.completedCount}
-          </div>
-
-          <div className="w-px h-4 bg-[#3e2723]/10"></div>
-
-          {/* Mode Indicator - Non Clickable */}
-          <div className="text-[10px] font-bold text-[#3e2723]/40 uppercase tracking-wide cursor-default hidden sm:block">
-            {state.pomodoro.mode}
-          </div>
-          <div className="w-px h-4 bg-[#3e2723]/10 hidden sm:block"></div>
-
+      <div className="md:hidden flex flex-col flex-shrink-0 z-30 relative shadow-sm bg-white border-b border-[#3e2723]/10">
+        <div className="h-16 flex items-center justify-between px-4">
           <div className="flex items-center gap-2">
-            <button
-              onClick={resetPomodoro}
-              title="Click to Restart Timer"
-              className={`font-mono font-bold text-sm w-10 text-center hover:bg-[#3e2723]/5 rounded cursor-pointer ${state.pomodoro.isActive ? "text-[#001d3d]" : "text-[#3e2723]/60"}`}
+            <div className="w-8 h-8">
+              <Pet size="xs" />
+            </div>
+            <span className="font-bold text-[#3e2723] font-display text-lg">Leko</span>
+          </div>
+
+          {/* Mobile Pomodoro Display */}
+          <div className="flex items-center gap-2 sm:gap-3 bg-[#f0f2f5] px-3 py-1.5 rounded-full border border-[#3e2723]/5 max-w-[200px] sm:max-w-none">
+            <div
+              className="flex items-center gap-1 text-green-600 font-bold text-xs"
+              title="Completed Pomodoros Today"
             >
-              {formatTime(state.pomodoro.timeLeft)}
-            </button>
-            <button
-              onClick={togglePomodoro}
-              title={state.pomodoro.isActive ? "Pause Timer" : "Start Timer"}
-              className={`p-1.5 rounded-full transition-colors ${state.pomodoro.isActive ? "bg-[#001d3d] text-white" : "bg-[#3e2723]/10 text-[#3e2723]"}`}
-            >
-              {state.pomodoro.isActive ? (
-                <Pause size={10} fill="currentColor" />
-              ) : (
-                <Play size={10} fill="currentColor" />
-              )}
-            </button>
+              <CheckCircle size={14} /> {pomodoro.completedCount}
+            </div>
+
+            <div className="w-px h-4 bg-[#3e2723]/10"></div>
+
+            {/* Mode Indicator - Non Clickable */}
+            <div className="text-[10px] font-bold text-[#3e2723]/40 uppercase tracking-wide cursor-default hidden sm:block">
+              {pomodoro.mode}
+            </div>
+            <div className="w-px h-4 bg-[#3e2723]/10 hidden sm:block"></div>
+
+            <div className="flex items-center gap-2">
+              <button
+                onClick={resetPomodoro}
+                title="Click to Restart Timer"
+                className={`font-mono font-bold text-sm w-10 text-center hover:bg-[#3e2723]/5 rounded cursor-pointer ${pomodoro.isActive ? "text-[#001d3d]" : "text-[#3e2723]/60"}`}
+              >
+                {formatTime(pomodoro.timeLeft)}
+              </button>
+              <button
+                onClick={togglePomodoro}
+                title={pomodoro.isActive ? "Pause Timer" : "Start Timer"}
+                className={`p-1.5 rounded-full transition-colors ${pomodoro.isActive ? "bg-[#001d3d] text-white" : "bg-[#3e2723]/10 text-[#3e2723]"}`}
+              >
+                {pomodoro.isActive ? (
+                  <Pause size={10} fill="currentColor" />
+                ) : (
+                  <Play size={10} fill="currentColor" />
+                )}
+              </button>
+            </div>
           </div>
         </div>
+        {authLoading && (
+          <div className="px-4 py-2 flex items-center gap-2 text-[#3e2723]/70 text-xs border-t border-[#3e2723]/5">
+            <Loader2 size={14} className="animate-spin flex-shrink-0" />
+            <span>Restoring session…</span>
+          </div>
+        )}
       </div>
 
       {/* Sidebar (Visible on Tablet/Desktop MD+) */}
@@ -155,6 +185,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             Leko
           </span>
         </div>
+
+        {authLoading && (
+          <div className="px-4 pb-2 flex items-center gap-2 text-[#3e2723]/70 text-sm">
+            <Loader2 size={16} className="animate-spin flex-shrink-0" />
+            <span>Restoring session…</span>
+          </div>
+        )}
 
         <nav className="flex-1 px-4 py-4 space-y-1">
           {navItems.map((item) => {
@@ -185,13 +222,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             <div className="flex items-center justify-between mb-2">
               {/* Mode Label - Not Clickable */}
               <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-80 z-10 cursor-default">
-                <Clock size={12} /> {state.pomodoro.mode}
+                <Clock size={12} /> {pomodoro.mode}
               </div>
               <div
                 className="flex items-center gap-1 text-xs font-bold text-green-400"
                 title="Completed Today"
               >
-                <CheckCircle size={12} /> {state.pomodoro.completedCount}
+                <CheckCircle size={12} /> {pomodoro.completedCount}
               </div>
             </div>
 
@@ -201,14 +238,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 title="Click to Restart Timer"
                 className="text-3xl font-black font-mono tracking-wider cursor-pointer hover:opacity-80 transition-opacity"
               >
-                {formatTime(state.pomodoro.timeLeft)}
+                {formatTime(pomodoro.timeLeft)}
               </div>
               <button
                 onClick={togglePomodoro}
-                title={state.pomodoro.isActive ? "Pause Timer" : "Start Timer"}
+                title={pomodoro.isActive ? "Pause Timer" : "Start Timer"}
                 className="bg-white/20 p-2 rounded-full hover:bg-white/30 transition-colors z-10"
               >
-                {state.pomodoro.isActive ? (
+                {pomodoro.isActive ? (
                   <Pause size={16} fill="currentColor" />
                 ) : (
                   <Play size={16} fill="currentColor" />
@@ -218,7 +255,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           </div>
         </div>
 
-        {user && (
+        {!authLoading && user && (
           <div className="px-4 pb-6">
             <button
               onClick={handleSignOut}

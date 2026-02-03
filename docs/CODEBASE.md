@@ -152,7 +152,7 @@ Only these routes are registered in `App.tsx`:
 
 - **Env:** `.env.local` with `GEMINI_API_KEY` or `VITE_GEMINI_API_KEY`. Not committed (gitignore `*.local`).
 - **Supabase:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SUPABASE_STORAGE_BUCKET`.
-- **Schema:** run `docs/supabase-schema.sql` in the Supabase SQL editor to create tables + RLS.
+- **Schema:** run `supabase/schema.sql` in the Supabase SQL editor to create tables + RLS.
 - **Vite:** `define` injects `process.env.GEMINI_API_KEY`, `process.env.API_KEY`, and `process.env.GEMINI_LIVE_MODEL_ID` for client bundle.
 - **metadata.json / requestFramePermissions:** Microphone, camera, geolocation (e.g. for AI Studio / embedding).
 

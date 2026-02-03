@@ -1,11 +1,15 @@
 import React from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Navigate } from "react-router-dom";
 import { ArrowRight } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 
 const Home: React.FC = () => {
   const navigate = useNavigate();
   const { user, role } = useAuth();
+
+  if (user && role === "TEACHER") return <Navigate to="/teacher" replace />;
+  if (user && role === "STUDENT") return <Navigate to="/student" replace />;
+  if (user && role === "PARENT") return <Navigate to="/parent" replace />;
 
   return (
     <div className="space-y-12 py-12 -m-4 md:-m-8 p-6 md:p-12 min-h-[calc(100vh-4rem)] md:min-h-screen flex flex-col items-center justify-center">
@@ -26,6 +30,10 @@ const Home: React.FC = () => {
             }
             if (user && role === "STUDENT") {
               navigate("/student");
+              return;
+            }
+            if (user && role === "PARENT") {
+              navigate("/parent");
               return;
             }
             navigate("/auth");

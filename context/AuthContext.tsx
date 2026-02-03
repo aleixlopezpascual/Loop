@@ -94,6 +94,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setRole(fallbackProfile.role);
   };
 
+  const PROFILE_LOAD_TIMEOUT_MS = 12_000;
+
   useEffect(() => {
     if (!supabase) {
       setLoading(false);
@@ -108,8 +110,32 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         setLoading(false);
         return;
       }
-      await loadProfile(nextUser);
-      setLoading(false);
+      try {
+        await Promise.race([
+          loadProfile(nextUser),
+          new Promise<never>((_, reject) =>
+            setTimeout(() => reject(new Error("Profile load timeout")), PROFILE_LOAD_TIMEOUT_MS)
+          ),
+        ]);
+      } catch (err) {
+        const meta = nextUser.user_metadata as { role?: UserRole; name?: string } | undefined;
+        if (meta?.role) {
+          setProfile({
+            id: nextUser.id,
+            name: (meta as { name?: string }).name || nextUser.email || "User",
+            email: nextUser.email ?? "",
+            role: meta.role,
+            avatar: null,
+            createdAt: Date.now(),
+          });
+          setRole(meta.role);
+        } else {
+          setProfile(null);
+          setRole(null);
+        }
+      } finally {
+        setLoading(false);
+      }
     });
 
     return () => {
@@ -163,7 +189,28 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       throw error ?? new Error("Supabase sign in failed");
     }
     setUser(data.user);
-    await loadProfile(data.user);
+    // Use same timeout as listener so login button doesn't hang; fallback to metadata if profile load fails
+    try {
+      await Promise.race([
+        loadProfile(data.user),
+        new Promise<never>((_, reject) =>
+          setTimeout(() => reject(new Error("Profile load timeout")), PROFILE_LOAD_TIMEOUT_MS)
+        ),
+      ]);
+    } catch {
+      const meta = data.user.user_metadata as { role?: UserRole; name?: string } | undefined;
+      if (meta?.role) {
+        setProfile({
+          id: data.user.id,
+          name: (meta as { name?: string }).name || data.user.email || "User",
+          email: data.user.email ?? "",
+          role: meta.role,
+          avatar: null,
+          createdAt: Date.now(),
+        });
+        setRole(meta.role);
+      }
+    }
   };
 
   const signOutUser = async () => {

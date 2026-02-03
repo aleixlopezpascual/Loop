@@ -152,7 +152,7 @@ export interface AppState {
   pomodoro: PomodoroState;
 }
 
-export type UserRole = "TEACHER" | "STUDENT";
+export type UserRole = "TEACHER" | "STUDENT" | "PARENT";
 
 export interface UserAccount {
   id: string;
@@ -289,6 +289,47 @@ export interface StudentReportProfile {
 export interface StudentInterventions {
   trendSummary: string;
   interventions: string[];
+}
+
+export interface ParentStudentLink {
+  parentId: string;
+  studentId: string;
+  consentedAt: number | null;
+  consentPolicyVersion: string | null;
+  createdAt: number;
+}
+
+export interface ParentInvite {
+  id: string;
+  parentId: string;
+  parentEmail?: string;
+  childEmail: string;
+  childName: string | null;
+  token: string;
+  createdAt: number;
+}
+
+export interface ParentTeacherThread {
+  id: string;
+  parentId: string;
+  teacherId: string;
+  studentId: string | null;
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface ParentTeacherMessage {
+  id: string;
+  threadId: string;
+  senderId: string;
+  body: string;
+  createdAt: number;
+}
+
+export interface ParentTeacherThreadWithNames extends ParentTeacherThread {
+  teacherName?: string;
+  parentName?: string;
+  studentName?: string | null;
 }
 
 export type AppContextType = {

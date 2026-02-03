@@ -24,7 +24,12 @@ const Settings: React.FC = () => {
         </p>
         {role && (
           <div className="mt-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#001d3d]">
-            <Shield size={14} /> {role === "TEACHER" ? "Teacher account" : "Student account"}
+            <Shield size={14} />{" "}
+            {role === "TEACHER"
+              ? "Teacher account"
+              : role === "PARENT"
+                ? "Parent account"
+                : "Student account"}
           </div>
         )}
       </div>

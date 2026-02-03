@@ -11,6 +11,7 @@ import {
   MissionProgress,
   MissionStatus,
   MissionSubmission,
+  ParentInvite,
   StudentReportProfile,
   SubmissionConceptStat,
   UserRole,
@@ -389,6 +390,167 @@ export const getStudentsForTeacher = async (teacherId: string): Promise<StudentR
       classIds: classIdsByUser.get(userId) ?? [],
     };
   });
+};
+
+export const getStudentsForParent = async (parentId: string): Promise<StudentReportProfile[]> => {
+  const client = requireSupabase();
+  const { data: links, error: linkError } = await client
+    .from("parent_students")
+    .select("student_id")
+    .eq("parent_id", parentId);
+  if (linkError || !links) {
+    throw linkError ?? new Error("Failed to load parent-student links");
+  }
+  const studentIds = links.map((row: { student_id: string }) => row.student_id);
+  if (studentIds.length === 0) return [];
+  const classIdsByUser = new Map<string, string[]>();
+  for (const studentId of studentIds) {
+    const members = await getClassMembersByUserId(studentId);
+    classIdsByUser.set(
+      studentId,
+      members.map((m) => m.classId)
+    );
+  }
+  const profiles = await getUserProfilesByIds(studentIds);
+  return studentIds.map((studentId) => {
+    const p = profiles.get(studentId);
+    return {
+      userId: studentId,
+      name: p?.name ?? "Student",
+      email: p?.email ?? "",
+      classIds: classIdsByUser.get(studentId) ?? [],
+    };
+  });
+};
+
+const getClassMembersByUserId = async (userId: string): Promise<ClassMember[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client.from("class_members").select("*").eq("user_id", userId);
+  if (error || !data) return [];
+  return data.map(mapClassMember);
+};
+
+export const createChildInvite = async (params: {
+  parentId: string;
+  childEmail: string;
+  childName?: string;
+}): Promise<ParentInvite> => {
+  const client = requireSupabase();
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(24)))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("");
+  const now = Date.now();
+  const { data, error } = await client
+    .from("parent_invites")
+    .insert({
+      parent_id: params.parentId,
+      child_email: params.childEmail.toLowerCase().trim(),
+      child_name: params.childName?.trim() ?? null,
+      token,
+      created_at: now,
+    })
+    .select("*")
+    .single();
+  if (error || !data) {
+    throw error ?? new Error("Failed to create invite");
+  }
+  return {
+    id: data.id,
+    parentId: data.parent_id,
+    childEmail: data.child_email,
+    childName: data.child_name ?? null,
+    token: data.token,
+    createdAt: data.created_at,
+  };
+};
+
+export const getParentInviteByToken = async (token: string): Promise<ParentInvite | null> => {
+  const client = requireSupabase();
+  const { data, error } = await client.rpc("get_parent_invite_by_token", {
+    invite_token: token,
+  });
+  if (error || !data || !Array.isArray(data) || data.length === 0) return null;
+  const row = data[0];
+  return {
+    id: row.id,
+    parentId: row.parent_id,
+    parentEmail: row.parent_email ?? undefined,
+    childEmail: row.child_email,
+    childName: row.child_name ?? null,
+    token,
+    createdAt: row.created_at,
+  };
+};
+
+export const linkParentAfterInvite = async (inviteToken: string): Promise<void> => {
+  const client = requireSupabase();
+  const {
+    data: { user },
+  } = await client.auth.getUser();
+  if (!user) {
+    throw new Error("Must be signed in to complete invite");
+  }
+  const { error: rpcError } = await client.rpc("complete_parent_invite", {
+    invite_token: inviteToken,
+  });
+  if (rpcError) {
+    throw rpcError;
+  }
+};
+
+export const getParentIdsForStudent = async (studentId: string): Promise<string[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("parent_students")
+    .select("parent_id")
+    .eq("student_id", studentId);
+  if (error || !data) return [];
+  return data.map((row: { parent_id: string }) => row.parent_id);
+};
+
+export const getTeachersForParent = async (
+  parentId: string
+): Promise<{ teacherId: string; name: string; email: string }[]> => {
+  const students = await getStudentsForParent(parentId);
+  const classIds = new Set<string>();
+  for (const s of students) {
+    s.classIds.forEach((id) => classIds.add(id));
+  }
+  if (classIds.size === 0) return [];
+  const client = requireSupabase();
+  const { data: classRows, error: classError } = await client
+    .from("classes")
+    .select("teacher_id")
+    .in("id", Array.from(classIds));
+  if (classError || !classRows) return [];
+  const teacherIds = [...new Set((classRows as { teacher_id: string }[]).map((r) => r.teacher_id))];
+  const profiles = await getUserProfilesByIds(teacherIds);
+  return teacherIds.map((id) => ({
+    teacherId: id,
+    name: profiles.get(id)?.name ?? "Teacher",
+    email: profiles.get(id)?.email ?? "",
+  }));
+};
+
+export const getParentsForTeacher = async (
+  teacherId: string
+): Promise<{ parentId: string; name: string; email: string }[]> => {
+  const students = await getStudentsForTeacher(teacherId);
+  const studentIds = students.map((s) => s.userId);
+  if (studentIds.length === 0) return [];
+  const client = requireSupabase();
+  const { data: links, error: linkError } = await client
+    .from("parent_students")
+    .select("parent_id")
+    .in("student_id", studentIds);
+  if (linkError || !links) return [];
+  const parentIds = [...new Set((links as { parent_id: string }[]).map((r) => r.parent_id))];
+  const profiles = await getUserProfilesByIds(parentIds);
+  return parentIds.map((id) => ({
+    parentId: id,
+    name: profiles.get(id)?.name ?? "Parent",
+    email: profiles.get(id)?.email ?? "",
+  }));
 };
 
 export const getStudentClasses = async (
