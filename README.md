@@ -90,17 +90,15 @@ The **Community** section (inside the Notebook) lets you **browse notes shared b
    VITE_SUPABASE_STORAGE_BUCKET=missions
    ```
 
-   Get a Gemini key at [Google AI Studio](https://aistudio.google.com/apikey).
+   Get a Gemini key at [Google AI Studio](https://aistudio.google.com/apikey) or, as an alternative, at [Google Cloud Console](https://console.cloud.google.com/) (enable Generative Language API, then create an API key).
 
 4. **Start the app:**  
    `npm run dev`  
    Open [http://localhost:3000](http://localhost:3000).
 
-## Run in Google AI Studio
+## Deploy for a demo
 
-You can also run or deploy this app from [Google AI Studio](https://ai.studio/apps/drive/1WlA--ka7b3nfB386T4kTMmMqwC0dYitK).
-
-![Leko banner](https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6)
+To put Leko online quickly: use **Firebase Hosting** (recommended for Google hackathons), or **Vercel** / **Netlify**. Set `GEMINI_API_KEY` and Supabase env vars (for Firebase: build locally with `.env.local` then `firebase deploy`; for Vercel/Netlify: in the host's dashboard). Get a Gemini key from [Google AI Studio](https://aistudio.google.com/apikey) or [Google Cloud](https://console.cloud.google.com/) (Generative Language API → Credentials → API key). Full steps: **[docs/HACKATHON-DEPLOY.md](docs/HACKATHON-DEPLOY.md)**.
 
 ## Documentation
 
