@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { PlusCircle, Users, Copy, Loader2, Pencil, Trash2 } from "lucide-react";
+import { Users, Copy, Loader2, Pencil, Trash2 } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { Classroom } from "../types";
 import {
@@ -187,14 +187,6 @@ const TeacherDashboard: React.FC = () => {
             Welcome {profile?.name || "Teacher"}! Create classes and assign AI missions.
           </p>
         </div>
-        <button
-          onClick={() =>
-            document.getElementById("class-create")?.scrollIntoView({ behavior: "smooth" })
-          }
-          className="inline-flex items-center gap-2 bg-[#001d3d] text-white px-4 py-2 rounded-xl font-bold hover:bg-[#002855] transition-colors"
-        >
-          <PlusCircle size={18} /> New Class
-        </button>
       </div>
 
       <section

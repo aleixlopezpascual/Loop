@@ -82,32 +82,9 @@ const INITIAL_DECKS: FlashcardDeck[] = [
   },
 ];
 
-const INITIAL_TASKS: StudyTask[] = [
-  {
-    id: "1",
-    title: "Math Homework",
-    day: "Mon",
-    hour: 14,
-    subject: { name: "Math", color: "#ef4444" },
-    completed: false,
-  },
-  {
-    id: "2",
-    title: "Read History Ch. 4",
-    day: "Tue",
-    hour: 10,
-    subject: { name: "History", color: "#eab308" },
-    completed: false,
-  },
-];
-
-const INITIAL_SUBJECTS: Subject[] = [
-  { name: "Math", color: "#ef4444" },
-  { name: "Science", color: "#22c55e" },
-  { name: "History", color: "#eab308" },
-  { name: "English", color: "#3b82f6" },
-  { name: "Art", color: "#a855f7" },
-];
+// Planner uses API events only; no hardcoded tasks
+const INITIAL_TASKS: StudyTask[] = [];
+const INITIAL_SUBJECTS: Subject[] = [];
 
 const INITIAL_LIVE: LiveSession[] = [
   { id: "1", date: "Oct 24", duration: "15:30", topic: "Science Q&A" },

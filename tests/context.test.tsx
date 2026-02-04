@@ -130,6 +130,7 @@ describe("AppContext", () => {
   it("addStudyTask and deleteStudyTask update studyPlan", async () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
+    expect(screen.getByTestId("study-plan-count").textContent).toBe("0");
     const subject = { name: "Math", color: "#ef4444" };
     const task: StudyTask = {
       id: "task-new",
@@ -142,11 +143,11 @@ describe("AppContext", () => {
     act(() => {
       actionRef.current?.addStudyTask(task);
     });
-    await waitFor(() => expect(screen.getByTestId("study-plan-count").textContent).toBe("3"));
+    await waitFor(() => expect(screen.getByTestId("study-plan-count").textContent).toBe("1"));
     act(() => {
       actionRef.current?.deleteStudyTask("task-new");
     });
-    await waitFor(() => expect(screen.getByTestId("study-plan-count").textContent).toBe("2"));
+    await waitFor(() => expect(screen.getByTestId("study-plan-count").textContent).toBe("0"));
   });
 
   it("addSubject, editSubject, deleteSubject update subjects and linked tasks", async () => {

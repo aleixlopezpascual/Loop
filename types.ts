@@ -36,6 +36,26 @@ export interface StudyTask {
   completed: boolean;
 }
 
+export type PlannerEventType = "CLASS" | "EXTRACURRICULAR" | "SICK_DAY" | "DOCTOR_APPOINTMENT";
+
+export interface PlannerEvent {
+  id: string;
+  creatorId: string;
+  studentId?: string | null;
+  classId?: string | null;
+  type: PlannerEventType;
+  title: string;
+  day: string;
+  hour: number;
+  /** End hour (inclusive). If set, event runs from hour to endHour. */
+  endHour?: number | null;
+  /** If true, event is all-day (no specific time). */
+  allDay?: boolean | null;
+  /** If set, event is one-time on this date (YYYY-MM-DD); if null, event is recurring weekly */
+  eventDate?: string | null;
+  createdAt: number;
+}
+
 export interface Activity {
   title: string;
   description: string;

@@ -12,6 +12,8 @@ import {
   MissionStatus,
   MissionSubmission,
   ParentInvite,
+  PlannerEvent,
+  PlannerEventType,
   StudentReportProfile,
   SubmissionConceptStat,
   UserRole,
@@ -106,6 +108,21 @@ type UserProfileRow = {
   id: string;
   name: string;
   email: string;
+};
+
+type PlannerEventRow = {
+  id: string;
+  creator_id: string;
+  student_id: string | null;
+  class_id: string | null;
+  type: string;
+  title: string;
+  day: string;
+  hour: number;
+  end_hour: number | null;
+  all_day: boolean | null;
+  event_date: string | null;
+  created_at: number;
 };
 
 const requireSupabase = () => {
@@ -756,6 +773,166 @@ export const getStudentMissions = async (studentId: string): Promise<Mission[]> 
     throw error ?? new Error("Failed to load missions");
   }
   return data.map(mapMission);
+};
+
+const mapPlannerEvent = (row: PlannerEventRow): PlannerEvent => ({
+  id: row.id,
+  creatorId: row.creator_id,
+  studentId: row.student_id ?? undefined,
+  classId: row.class_id ?? undefined,
+  type: row.type as PlannerEventType,
+  title: row.title,
+  day: row.day,
+  hour: row.hour,
+  endHour: row.end_hour ?? undefined,
+  allDay: row.all_day ?? undefined,
+  eventDate: row.event_date ?? undefined,
+  createdAt: row.created_at,
+});
+
+export const getPlannerEventsForStudent = async (studentId: string): Promise<PlannerEvent[]> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("planner_events")
+    .select("*")
+    .eq("student_id", studentId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map(mapPlannerEvent);
+};
+
+const PARENT_EVENT_TYPES = ["EXTRACURRICULAR", "SICK_DAY", "DOCTOR_APPOINTMENT"] as const;
+
+export const getPlannerEventsForTeacher = async (teacherId: string): Promise<PlannerEvent[]> => {
+  const client = requireSupabase();
+  const { data: classes } = await client.from("classes").select("id").eq("teacher_id", teacherId);
+  const classIds = (classes ?? []).map((r: { id: string }) => r.id);
+  if (classIds.length === 0) return [];
+
+  const { data: classEventsData, error: classError } = await client
+    .from("planner_events")
+    .select("*")
+    .in("class_id", classIds)
+    .order("created_at", { ascending: false });
+  if (classError) throw classError;
+  const classEvents = (classEventsData ?? []).map(mapPlannerEvent);
+
+  const { data: memberRows } = await client
+    .from("class_members")
+    .select("user_id")
+    .in("class_id", classIds)
+    .eq("role", "STUDENT");
+  const studentIds = [...new Set((memberRows ?? []).map((r: { user_id: string }) => r.user_id))];
+  if (studentIds.length === 0) return classEvents;
+
+  const { data: studentEventsData, error: studentError } = await client
+    .from("planner_events")
+    .select("*")
+    .in("student_id", studentIds)
+    .in("type", PARENT_EVENT_TYPES)
+    .order("created_at", { ascending: false });
+  if (studentError) throw studentError;
+  const studentEvents = (studentEventsData ?? []).map(mapPlannerEvent);
+
+  const byId = new Map<string, PlannerEvent>();
+  for (const ev of [...classEvents, ...studentEvents]) {
+    if (!byId.has(ev.id)) byId.set(ev.id, ev);
+  }
+  return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt);
+};
+
+export const getPlannerEventsForParent = async (
+  parentId: string,
+  studentId: string | null
+): Promise<PlannerEvent[]> => {
+  const client = requireSupabase();
+  if (!studentId) return [];
+  const { data: links, error: linkError } = await client
+    .from("parent_students")
+    .select("student_id")
+    .eq("parent_id", parentId)
+    .eq("student_id", studentId)
+    .maybeSingle();
+  if (linkError || !links) return [];
+  const query = client
+    .from("planner_events")
+    .select("*")
+    .eq("student_id", studentId)
+    .order("created_at", { ascending: false });
+  const { data, error } = await query;
+  if (error) throw error;
+  return (data ?? []).map(mapPlannerEvent);
+};
+
+export const createPlannerEvent = async (params: {
+  creatorId: string;
+  studentId?: string | null;
+  classId?: string | null;
+  type: PlannerEventType;
+  title: string;
+  day: string;
+  hour: number;
+  endHour?: number | null;
+  allDay?: boolean | null;
+  eventDate?: string | null;
+}): Promise<PlannerEvent> => {
+  const client = requireSupabase();
+  const { data, error } = await client
+    .from("planner_events")
+    .insert({
+      creator_id: params.creatorId,
+      student_id: params.studentId ?? null,
+      class_id: params.classId ?? null,
+      type: params.type,
+      title: params.title,
+      day: params.day,
+      hour: params.hour,
+      end_hour: params.endHour ?? null,
+      all_day: params.allDay ?? false,
+      event_date: params.eventDate ?? null,
+      created_at: Date.now(),
+    })
+    .select("*")
+    .single();
+  if (error || !data) throw error ?? new Error("Failed to create planner event");
+  return mapPlannerEvent(data as PlannerEventRow);
+};
+
+export const updatePlannerEvent = async (
+  eventId: string,
+  updates: {
+    title?: string;
+    day?: string;
+    hour?: number;
+    endHour?: number | null;
+    allDay?: boolean | null;
+    type?: PlannerEventType;
+    eventDate?: string | null;
+  }
+): Promise<PlannerEvent> => {
+  const client = requireSupabase();
+  const payload: Record<string, unknown> = {};
+  if (updates.title !== undefined) payload.title = updates.title;
+  if (updates.day !== undefined) payload.day = updates.day;
+  if (updates.hour !== undefined) payload.hour = updates.hour;
+  if (updates.endHour !== undefined) payload.end_hour = updates.endHour ?? null;
+  if (updates.allDay !== undefined) payload.all_day = updates.allDay ?? false;
+  if (updates.type !== undefined) payload.type = updates.type;
+  if (updates.eventDate !== undefined) payload.event_date = updates.eventDate ?? null;
+  const { data, error } = await client
+    .from("planner_events")
+    .update(payload)
+    .eq("id", eventId)
+    .select("*")
+    .single();
+  if (error || !data) throw error ?? new Error("Failed to update planner event");
+  return mapPlannerEvent(data as PlannerEventRow);
+};
+
+export const deletePlannerEvent = async (eventId: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from("planner_events").delete().eq("id", eventId);
+  if (error) throw error;
 };
 
 export const getStudentSubmissions = async (studentId: string): Promise<MissionSubmission[]> => {

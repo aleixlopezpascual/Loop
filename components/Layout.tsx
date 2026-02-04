@@ -59,6 +59,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         { to: "/teacher", icon: Users, label: "Command Center" },
         { to: "/teacher/reports", icon: FileText, label: "Student reports" },
         { to: "/teacher/chat", icon: MessageCircle, label: "Chat with parents" },
+        { to: "/study-plan", icon: Calendar, label: "Planner" },
         { to: "/settings", icon: Settings, label: "Settings" },
       ];
     }
@@ -66,6 +67,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       return [
         { to: "/parent", icon: Home, label: "My Children" },
         { to: "/parent/chat", icon: MessageCircle, label: "Chat with teachers" },
+        { to: "/study-plan", icon: Calendar, label: "Planner" },
         { to: "/settings", icon: Settings, label: "Settings" },
       ];
     }

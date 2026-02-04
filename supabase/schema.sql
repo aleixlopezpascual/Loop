@@ -122,6 +122,26 @@ create table if not exists public.parent_students (
 create index if not exists idx_parent_students_parent_id on public.parent_students(parent_id);
 create index if not exists idx_parent_students_student_id on public.parent_students(student_id);
 
+-- Planner events (Class / Extracurricular / Sick Day / Doctor) – role-scoped
+create table if not exists public.planner_events (
+  id uuid primary key default gen_random_uuid(),
+  creator_id uuid not null references public.users(id) on delete cascade,
+  student_id uuid references public.users(id) on delete cascade,
+  class_id uuid references public.classes(id) on delete cascade,
+  type text not null check (type in ('CLASS', 'EXTRACURRICULAR', 'SICK_DAY', 'DOCTOR_APPOINTMENT')),
+  title text not null,
+  day text not null,
+  hour integer not null,
+  end_hour integer,
+  all_day boolean default false,
+  event_date text,
+  created_at bigint not null
+);
+create index if not exists idx_planner_events_creator on public.planner_events(creator_id);
+create index if not exists idx_planner_events_event_date on public.planner_events(event_date);
+create index if not exists idx_planner_events_student on public.planner_events(student_id);
+create index if not exists idx_planner_events_class on public.planner_events(class_id);
+
 -- Parent invite for child sign-up (parent-initiated)
 create table if not exists public.parent_invites (
   id uuid primary key default gen_random_uuid(),
@@ -168,6 +188,7 @@ alter table public.parent_students enable row level security;
 alter table public.parent_invites enable row level security;
 alter table public.parent_teacher_threads enable row level security;
 alter table public.parent_teacher_messages enable row level security;
+alter table public.planner_events enable row level security;
 
 -- Helpers to avoid RLS recursion (SECURITY DEFINER = no RLS on subqueries)
 create or replace function public.parent_can_see_class(p_parent_id uuid, p_class_id uuid)
@@ -389,6 +410,66 @@ create policy "Parents manage own parent_students"
 create policy "Teachers read parent_students for class students"
   on public.parent_students for select
   using (public.teacher_can_see_student(auth.uid(), student_id));
+
+-- Planner events: students read events for themselves (student_id = me)
+create policy "Students read own planner events"
+  on public.planner_events for select
+  using (student_id = auth.uid());
+
+-- Teachers: select events for their classes, insert with own creator_id and class in their classes, update/delete own
+create policy "Teachers select planner events for their classes"
+  on public.planner_events for select
+  using (
+    class_id is not null
+    and exists (select 1 from public.classes where classes.id = planner_events.class_id and classes.teacher_id = auth.uid())
+  );
+
+-- Teachers can also read events for students in their classes (e.g. parent-created events)
+create policy "Teachers select planner events for their class students"
+  on public.planner_events for select
+  using (
+    student_id is not null
+    and exists (
+      select 1 from public.class_members cm
+      join public.classes c on c.id = cm.class_id
+      where c.teacher_id = auth.uid() and cm.user_id = planner_events.student_id
+    )
+  );
+
+create policy "Teachers insert planner events for their classes"
+  on public.planner_events for insert
+  with check (
+    creator_id = auth.uid()
+    and class_id is not null
+    and exists (select 1 from public.classes where classes.id = planner_events.class_id and classes.teacher_id = auth.uid())
+  );
+
+create policy "Teachers update own planner events"
+  on public.planner_events for update
+  using (creator_id = auth.uid())
+  with check (creator_id = auth.uid());
+
+create policy "Teachers delete own planner events"
+  on public.planner_events for delete
+  using (creator_id = auth.uid());
+
+-- Parents: select/insert/update/delete events for linked children where they are creator
+create policy "Parents select planner events for linked children"
+  on public.planner_events for select
+  using (public.parent_can_see_student(auth.uid(), student_id));
+
+create policy "Parents insert planner events for linked children"
+  on public.planner_events for insert
+  with check (creator_id = auth.uid() and public.parent_can_see_student(auth.uid(), student_id));
+
+create policy "Parents update own planner events for linked children"
+  on public.planner_events for update
+  using (creator_id = auth.uid() and (student_id is null or public.parent_can_see_student(auth.uid(), student_id)))
+  with check (creator_id = auth.uid());
+
+create policy "Parents delete own planner events"
+  on public.planner_events for delete
+  using (creator_id = auth.uid());
 
 -- Parent invites: parents manage own invites
 create policy "Parents manage own parent_invites"
