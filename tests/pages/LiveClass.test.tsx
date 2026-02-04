@@ -8,9 +8,9 @@ import { LearningStyle, type AppContextType, type AppState } from "../../types";
 
 const { connectMock, GoogleGenAIMock } = vi.hoisted(() => {
   const connectMock = vi.fn();
-  const GoogleGenAIMock = vi.fn().mockImplementation(() => ({
-    live: { connect: connectMock },
-  }));
+  const GoogleGenAIMock = vi.fn().mockImplementation(function () {
+    return { live: { connect: connectMock } };
+  });
   return { connectMock, GoogleGenAIMock };
 });
 

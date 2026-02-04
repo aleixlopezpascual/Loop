@@ -1,13 +1,13 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 
 const { mockGenerateContent } = vi.hoisted(() => ({
   mockGenerateContent: vi.fn(),
 }));
 
 vi.mock("@google/genai", () => ({
-  GoogleGenAI: vi.fn(() => ({
-    models: { generateContent: mockGenerateContent },
-  })),
+  GoogleGenAI: vi.fn(function () {
+    return { models: { generateContent: mockGenerateContent } };
+  }),
   Type: {},
 }));
 
