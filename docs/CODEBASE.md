@@ -44,7 +44,7 @@ Only these routes are registered in `App.tsx`:
 | `/results`                            | `Results`          | Displays `currentResult` (title, summary, outline, quick links to Toolkit/Presentation). Age-based UI (e.g. child "picture notes", teen+ outline, Read Aloud for kids, Export for YA).                                        |
 | `/toolkit`                            | `Toolkit`          | Hub for current/history study material: Flashcards, Mind Map, Test (quiz), Activities, Resume (summary). Share, Download (PDFs). Can open with `state: { tab: 'CARDS' \| 'MINDMAP' \| 'TEST' \| 'ACTIVITIES' \| 'SUMMARY' }`. |
 | `/notebook`                           | `SmartNotebook`    | Personal notes (text, voice, draw, camera) + Community feed (mock). PDF export.                                                                                                                                               |
-| `/live`                               | `LiveClass`        | Real-time voice with Gemini Live API; saves session to `liveHistory` if >10s.                                                                                                                                                 |
+| `/live`                               | `LiveClass`        | Ask Leko: voice (Gemini Live API) or text (Gemini 3 Flash) Q&A with mission context; voice sessions saved to `liveHistory` if >10s.                                                                                           |
 | `/study-plan`                         | `StudyPlan`        | Weekly planner: subjects (CRUD), tasks (day/hour), drag-drop (week view), Day/Week/Month/Year views.                                                                                                                          |
 | `/quiz`                               | `Quiz`             | Standalone quiz from `currentResult.quiz`; redirects if no current result.                                                                                                                                                    |
 | `/presentation`                       | `Presentation`     | Slide show from `currentResult.outline`; fullscreen.                                                                                                                                                                          |
@@ -118,23 +118,23 @@ Only these routes are registered in `App.tsx`:
 
 ## 7. Key Files Quick Reference
 
-| File                           | Role                                                                                                                                                              |
-| ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `App.tsx`                      | Context provider, initial state, persistence effects, all context actions, route list.                                                                            |
-| `types.ts`                     | All shared TypeScript types and enums.                                                                                                                            |
-| `components/Layout.tsx`        | Shell: sidebar nav, mobile bottom nav, Pomodoro widget, main content area.                                                                                        |
-| `components/Pet.tsx`           | Owl avatar SVG.                                                                                                                                                   |
-| `services/supabase.ts`         | Supabase client initialization.                                                                                                                                   |
-| `services/classroomService.ts` | Supabase Postgres access for classes, missions, submissions, progress.                                                                                            |
-| `services/geminiService.ts`    | Gemini generate + translate; response schema.                                                                                                                     |
-| `pages/Generator.tsx`          | Form (URL, text, file/camera); calls `generateStudyMaterial`; pushes to history and navigates to Results.                                                         |
-| `pages/Results.tsx`            | Renders currentResult; age-based layout (via `userProfile.age`); links to Toolkit tabs, Presentation; Translate, Share, Offline, Read Aloud (child), Export (YA). |
-| `pages/Toolkit.tsx`            | Tabs: Flashcards, Mind Map, Test, Activities, Resume; history + offline docs; PDF downloads (summary, flashcards, quiz, mindmap, activities, full guide).         |
-| `pages/SmartNotebook.tsx`      | Personal notes (voice, draw, camera), Community tab (mock), PDF export.                                                                                           |
-| `pages/LiveClass.tsx`          | Gemini Live connection, mic, playback, barge-in (interrupt) handling; appends to liveHistory on disconnect if duration >10s. See [LIVE-CLASS.md](LIVE-CLASS.md).  |
-| `pages/StudyPlan.tsx`          | Subjects CRUD, tasks CRUD, calendar views, drag-drop.                                                                                                             |
-| `vite.config.ts`               | Port 3000, host 0.0.0.0, env for API key, `@` alias to project root.                                                                                              |
-| `index.html`                   | Tailwind script + config, import map for ESM, fonts.                                                                                                              |
+| File                           | Role                                                                                                                                                                                              |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `App.tsx`                      | Context provider, initial state, persistence effects, all context actions, route list.                                                                                                            |
+| `types.ts`                     | All shared TypeScript types and enums.                                                                                                                                                            |
+| `components/Layout.tsx`        | Shell: sidebar nav, mobile bottom nav, Pomodoro widget, main content area.                                                                                                                        |
+| `components/Pet.tsx`           | Owl avatar SVG.                                                                                                                                                                                   |
+| `services/supabase.ts`         | Supabase client initialization.                                                                                                                                                                   |
+| `services/classroomService.ts` | Supabase Postgres access for classes, missions, submissions, progress.                                                                                                                            |
+| `services/geminiService.ts`    | Gemini generate + translate; response schema.                                                                                                                                                     |
+| `pages/Generator.tsx`          | Form (URL, text, file/camera); calls `generateStudyMaterial`; pushes to history and navigates to Results.                                                                                         |
+| `pages/Results.tsx`            | Renders currentResult; age-based layout (via `userProfile.age`); links to Toolkit tabs, Presentation; Translate, Share, Offline, Read Aloud (child), Export (YA).                                 |
+| `pages/Toolkit.tsx`            | Tabs: Flashcards, Mind Map, Test, Activities, Resume; history + offline docs; PDF downloads (summary, flashcards, quiz, mindmap, activities, full guide).                                         |
+| `pages/SmartNotebook.tsx`      | Personal notes (voice, draw, camera), Community tab (mock), PDF export.                                                                                                                           |
+| `pages/LiveClass.tsx`          | Ask Leko: voice (Gemini Live, mic, playback, barge-in), text (Gemini 3 Flash chat); mission context; voice sessions appended to liveHistory if duration >10s. See [LIVE-CLASS.md](LIVE-CLASS.md). |
+| `pages/StudyPlan.tsx`          | Subjects CRUD, tasks CRUD, calendar views, drag-drop.                                                                                                                                             |
+| `vite.config.ts`               | Port 3000, host 0.0.0.0, env for API key, `@` alias to project root.                                                                                                                              |
+| `index.html`                   | Tailwind script + config, import map for ESM, fonts.                                                                                                                                              |
 
 ---
 
@@ -144,7 +144,7 @@ Only these routes are registered in `App.tsx`:
 2. **View/use content:** Results and Toolkit read `currentResult` or `activeItem` (Toolkit can use history item or offline doc). Quiz/Presentation use `currentResult` only.
 3. **Planner:** StudyPlan uses `studyPlan` and `subjects` from context; add/edit/delete via context actions.
 4. **Notes:** SmartNotebook uses `notebookHistory`; add/delete via context; Community is local state (mock).
-5. **Live:** LiveClass uses Gemini Live; on disconnect, optionally `addLiveSession()` with duration/topic.
+5. **Ask Leko:** LiveClass uses Gemini Live (voice) or Gemini 3 Flash (text); on voice disconnect, optionally `addLiveSession()` with duration/topic.
 
 ---
 

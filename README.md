@@ -49,9 +49,9 @@ Notes can be saved, exported as PDF, or (in the Community tab) shared with other
 
 The **Community** section (inside the Notebook) lets you **browse notes shared by others**. You can share your own notes with a title and description (stored locally in this prototype).
 
-### Live Class
+### Ask Leko
 
-**Live Class** is a **real-time voice chat** with Leko. You ask questions out loud and get spoken answers from the AI. Sessions longer than 10 seconds are saved in your **Past Classes** history. Useful for quick explanations or practice.
+**Ask Leko** is **voice or text Q&A** with Leko. In the **Voice** tab you ask questions out loud and get spoken answers (real-time with the Gemini Live API). In the **Text** tab you type questions and get replies from Gemini 3 Flash. Both use the current mission context. Voice sessions longer than 10 seconds are saved in your **Past Classes** history.
 
 ## How it works
 
@@ -60,7 +60,7 @@ The **Community** section (inside the Notebook) lets you **browse notes shared b
 3. **Use the Toolkit** to study: flashcards, mind map, quiz, activities, and summary. Download PDFs or open the **Presentation** view (teens and older).
 4. **Plan your week** in the **Planner** and use the **Pomodoro** timer in the sidebar to stay focused.
 5. **Take your own notes** in the **Notebook** (text, draw, photos, voice) and optionally share them in **Community**.
-6. **Talk to Leko** in **Live Class** for real-time voice Q&A.
+6. **Talk to Leko** in **Ask Leko** for voice or text Q&A.
 
 ## Run locally
 
@@ -106,4 +106,4 @@ For developers and contributors: **architecture, routes, state, AI integration**
 
 - **[docs/CODEBASE.md](docs/CODEBASE.md)** – Architecture, routes, state, conventions (start here).
 - **[docs/MODELS.md](docs/MODELS.md)** – Gemini models used (text and Live), env overrides, and fallback order.
-- **[docs/LIVE-CLASS.md](docs/LIVE-CLASS.md)** – Live Class behavior and barge-in (interruption) handling.
+- **[docs/LIVE-CLASS.md](docs/LIVE-CLASS.md)** – Ask Leko (voice and text) behavior and barge-in (interruption) handling.

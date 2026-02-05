@@ -534,3 +534,48 @@ export const translateStudyMaterial = async (
     throw error;
   }
 };
+
+/** Ask Leko text mode: chat Q&A with mission context using Gemini 3 Flash. */
+export const askLekoText = async (params: {
+  messages: Array<{ role: "user" | "model"; text: string }>;
+  missionTitle?: string;
+  missionSummary?: string;
+}): Promise<string> => {
+  const missionContext =
+    params.missionTitle && params.missionSummary
+      ? `This conversation is about the mission: ${params.missionTitle}. Mission summary: ${params.missionSummary}.`
+      : params.missionTitle
+        ? `This conversation is about the mission: ${params.missionTitle}.`
+        : "Answer as a helpful tutor.";
+  const systemInstruction = `You are Leko, an AI educational assistant. ${missionContext} Answer concisely and help the student learn.`;
+
+  const conversation =
+    params.messages.length > 0
+      ? params.messages
+          .map((m) => (m.role === "user" ? `User: ${m.text}` : `Leko: ${m.text}`))
+          .join("\n\n") + "\n\nLeko:"
+      : "";
+  const prompt = conversation || "Leko:";
+
+  try {
+    const response = await ai.models.generateContent({
+      model: TEXT_MODEL,
+      contents: {
+        role: "user",
+        parts: [{ text: prompt }],
+      },
+      config: {
+        systemInstruction,
+        responseMimeType: "text/plain",
+        temperature: 0.7,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    });
+    const text = response.text;
+    if (!text) throw new Error("Ask Leko text response empty");
+    return text.trim();
+  } catch (error) {
+    console.error("Ask Leko Text Error:", error);
+    throw error;
+  }
+};

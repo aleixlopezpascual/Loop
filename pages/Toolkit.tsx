@@ -870,7 +870,7 @@ const Toolkit: React.FC = () => {
                       : "bg-[#3e2723]/10 text-[#3e2723]/50 cursor-not-allowed"
                   }`}
                 >
-                  <Mic size={16} /> <span className="hidden sm:inline">Live Class</span>
+                  <Mic size={16} /> <span className="hidden sm:inline">Ask Leko</span>
                 </button>
                 <button
                   onClick={handleShare}

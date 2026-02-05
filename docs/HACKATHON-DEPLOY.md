@@ -61,7 +61,7 @@ You can host the app on **Firebase Hosting** (same Google account as Cloud/Gemin
 
    | Name                           | Value                     | Notes                                     |
    | ------------------------------ | ------------------------- | ----------------------------------------- |
-   | `GEMINI_API_KEY`               | Your Gemini API key       | Required for Generator, Live Class, etc.  |
+   | `GEMINI_API_KEY`               | Your Gemini API key       | Required for Generator, Ask Leko, etc.    |
    | `VITE_SUPABASE_URL`            | Your Supabase project URL | Required for auth and data                |
    | `VITE_SUPABASE_ANON_KEY`       | Your Supabase anon key    | Required                                  |
    | `VITE_SUPABASE_STORAGE_BUCKET` | `missions`                | If you use storage (e.g. Mission Builder) |
@@ -90,7 +90,7 @@ You can host the app on **Firebase Hosting** (same Google account as Cloud/Gemin
 - [ ] Gemini API key set (`GEMINI_API_KEY`) — from AI Studio or Google Cloud.
 - [ ] Supabase env vars set so login and classrooms work.
 - [ ] One redeploy after changing any env var.
-- [ ] Test **Generator** (paste text or URL) and **Live Class** before the demo.
+- [ ] Test **Generator** (paste text or URL) and **Ask Leko** (voice and text) before the demo.
 - [ ] If you use **Mission Builder** with uploads, ensure the `missions` storage bucket exists in Supabase and `VITE_SUPABASE_STORAGE_BUCKET=missions` is set.
 
 ## 6. If something breaks

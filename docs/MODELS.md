@@ -6,7 +6,7 @@ Leko uses **Google Gemini** for all AI features. This document describes which m
 
 ## 1. Text / multimodal model
 
-Used for study material generation, translation, grading, class insights, student interventions, summaries, and revisions.
+Used for study material generation, translation, grading, class insights, student interventions, summaries, revisions, and **Ask Leko text mode** (chat Q&A with mission context).
 
 | Setting      | Default                  | Override (env)      |
 | ------------ | ------------------------ | ------------------- |
@@ -19,7 +19,7 @@ Used for study material generation, translation, grading, class insights, studen
 
 ## 2. Live (real-time voice) model
 
-Used for the **Live Class** feature: real-time two-way voice with Leko.
+Used for the **Ask Leko** feature (voice mode): real-time two-way voice with Leko.
 
 | Setting      | Default / fallbacks      | Override (env)         |
 | ------------ | ------------------------ | ---------------------- |

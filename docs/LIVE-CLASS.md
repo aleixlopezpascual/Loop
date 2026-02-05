@@ -1,20 +1,23 @@
-# Live Class
+# Ask Leko
 
-Live Class is Leko’s **real-time voice** experience: you talk to Leko and get spoken answers back. It uses the **Gemini Live API** with mission context and saves sessions to your history when they last more than 10 seconds.
+Ask Leko is Leko’s **voice and text** Q&A experience with mission context. You can talk to Leko in real time (voice) or chat by text; both use the current mission when available.
 
----
-
-## What it does
-
-- **Two-way voice:** Your microphone streams to Gemini; Leko’s replies are played through your speakers.
-- **Mission context:** When you start from a mission, the system instruction includes the mission title, summary, and key outline points so Leko stays on topic.
-- **Session history:** Past classes (topic, duration, transcript, optional summary) are loaded from the backend and shown in the Live Class UI.
+- **Voice mode:** Real-time two-way voice with the **Gemini Live API**. You talk and get spoken answers. Sessions longer than 10 seconds are saved to your **Past Classes** history.
+- **Text mode:** Chat-style Q&A using **Gemini 3 Flash** in the Text tab. Same mission context as voice; type your question and get a text reply.
 
 For which **model** is used and how to override it, see [MODELS.md](MODELS.md).
 
 ---
 
-## Barge-in (interruption)
+## Voice mode (real-time voice)
+
+- **Two-way voice:** Your microphone streams to Gemini; Leko’s replies are played through your speakers.
+- **Mission context:** When you start from a mission, the system instruction includes the mission title, summary, and key outline points so Leko stays on topic.
+- **Session history:** Past voice sessions (topic, duration, transcript, optional summary) are loaded from the backend and shown in the Ask Leko UI.
+
+---
+
+## Barge-in (interruption) – voice only
 
 When you **talk while Leko is speaking**, the server can signal that the model was interrupted (barge-in). The app handles this so Leko stops playing immediately and the next response starts from “now.”
 

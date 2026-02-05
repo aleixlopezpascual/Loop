@@ -31,6 +31,7 @@ vi.mock("../../services/classroomService", () => ({
 
 vi.mock("../../services/geminiService", () => ({
   summarizeLiveSession: vi.fn(),
+  askLekoText: vi.fn(),
 }));
 
 const defaultState: AppState = {
@@ -141,7 +142,7 @@ describe("LiveClass", () => {
     renderLiveClass();
 
     expect(screen.getByText(/Missing Gemini API key/i)).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Start Class/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Start voice/i })).toBeDisabled();
   });
 
   it("connects and shows End Class button", async () => {
@@ -158,7 +159,7 @@ describe("LiveClass", () => {
 
     renderLiveClass();
 
-    fireEvent.click(screen.getByRole("button", { name: /Start Class/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Start voice/i }));
 
     await waitFor(() => {
       expect(connectMock).toHaveBeenCalledTimes(1);
@@ -171,7 +172,7 @@ describe("LiveClass", () => {
     expect(connectMock.mock.calls[0][0].model).toBe(process.env.GEMINI_LIVE_MODEL_ID);
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /End Class/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /End voice/i })).toBeInTheDocument();
     });
     expect(screen.getByText(/Conversation active/i)).toBeInTheDocument();
 
@@ -179,10 +180,10 @@ describe("LiveClass", () => {
       expect(session.sendRealtimeInput).toHaveBeenCalled();
     });
 
-    fireEvent.click(screen.getByRole("button", { name: /End Class/i }));
+    fireEvent.click(screen.getByRole("button", { name: /End voice/i }));
 
     await waitFor(() => {
-      expect(screen.getByRole("button", { name: /Start Class/i })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: /Start voice/i })).toBeInTheDocument();
     });
     expect(session.close).toHaveBeenCalled();
   });
