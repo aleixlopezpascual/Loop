@@ -93,7 +93,7 @@ Only these routes are registered in `App.tsx`:
 
 - **File:** `services/geminiService.ts`.
 - **API key:** From `process.env.GEMINI_API_KEY`/`process.env.API_KEY` (Vite injects from `.env.local`, supports `GEMINI_API_KEY` or `VITE_GEMINI_API_KEY`).
-- **Model:** Gemini 3 for text/multimodal: `gemini-3-flash-preview` (override via `GEMINI_TEXT_MODEL`). Live (real-time voice) uses the Live API with `gemini-2.5-flash-native-audio-*` fallbacks until a Gemini 3 Live model is available; override via `GEMINI_LIVE_MODEL_ID`.
+- **Model:** Gemini 3 for text/multimodal: `gemini-3-flash-preview` (override via `GEMINI_TEXT_MODEL`). Live (real-time voice) uses the Live API with a fallback list of Gemini 2.5 native-audio models; override via `GEMINI_LIVE_MODEL_ID`. **See [docs/MODELS.md](MODELS.md) for full model IDs, env vars, and fallback order.**
 - **Main function:** `generateStudyMaterial(content, grade, learningStyle, imageBase64?)`:
   - Builds a system instruction that adapts to the provided class grade (tone, depth, vocabulary).
   - Sends text (+ optional image); returns parsed JSON matching `RESPONSE_SCHEMA` (title, summary, outline, flashcards, studyPlan, activities, quiz).
@@ -131,7 +131,7 @@ Only these routes are registered in `App.tsx`:
 | `pages/Results.tsx`            | Renders currentResult; age-based layout (via `userProfile.age`); links to Toolkit tabs, Presentation; Translate, Share, Offline, Read Aloud (child), Export (YA). |
 | `pages/Toolkit.tsx`            | Tabs: Flashcards, Mind Map, Test, Activities, Resume; history + offline docs; PDF downloads (summary, flashcards, quiz, mindmap, activities, full guide).         |
 | `pages/SmartNotebook.tsx`      | Personal notes (voice, draw, camera), Community tab (mock), PDF export.                                                                                           |
-| `pages/LiveClass.tsx`          | Gemini Live connection, mic, playback; appends to liveHistory on disconnect if duration >10s.                                                                     |
+| `pages/LiveClass.tsx`          | Gemini Live connection, mic, playback, barge-in (interrupt) handling; appends to liveHistory on disconnect if duration >10s. See [LIVE-CLASS.md](LIVE-CLASS.md).  |
 | `pages/StudyPlan.tsx`          | Subjects CRUD, tasks CRUD, calendar views, drag-drop.                                                                                                             |
 | `vite.config.ts`               | Port 3000, host 0.0.0.0, env for API key, `@` alias to project root.                                                                                              |
 | `index.html`                   | Tailwind script + config, import map for ESM, fonts.                                                                                                              |

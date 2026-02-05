@@ -70,6 +70,8 @@ const LiveClass: React.FC = () => {
   const processorRef = useRef<ScriptProcessorNode | null>(null);
   const sourceRef = useRef<MediaStreamAudioSourceNode | null>(null);
   const nextStartTimeRef = useRef<number>(0);
+  const outputGainRef = useRef<GainNode | null>(null);
+  const playingSourcesRef = useRef<Set<AudioBufferSourceNode>>(new Set());
   const sessionRef = useRef<{ close: () => void } | null>(null);
   const talkingTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const startTimeRef = useRef<number>(0);
@@ -242,6 +244,11 @@ const LiveClass: React.FC = () => {
         ).webkitAudioContext;
       inputAudioContextRef.current = new AudioContextCtor({ sampleRate: 16000 });
       audioContextRef.current = new AudioContextCtor({ sampleRate: 24000 });
+      const playbackCtx = audioContextRef.current;
+      const gainNode = playbackCtx.createGain();
+      gainNode.gain.value = 1;
+      gainNode.connect(playbackCtx.destination);
+      outputGainRef.current = gainNode;
 
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
@@ -342,6 +349,26 @@ const LiveClass: React.FC = () => {
               }
             },
             onmessage: async (message: LiveServerMessage) => {
+              if (message.serverContent?.interrupted) {
+                if (outputGainRef.current) outputGainRef.current.gain.value = 0;
+                playingSourcesRef.current.forEach((s) => {
+                  try {
+                    s.stop();
+                  } catch (_) {
+                    /* already stopped */
+                  }
+                });
+                playingSourcesRef.current.clear();
+                if (audioContextRef.current) {
+                  nextStartTimeRef.current = audioContextRef.current.currentTime;
+                }
+                if (talkingTimeoutRef.current) {
+                  clearTimeout(talkingTimeoutRef.current);
+                  talkingTimeoutRef.current = null;
+                }
+                setIsTalking(false);
+                return;
+              }
               const parts = message.serverContent?.modelTurn?.parts as
                 | Array<{ text?: string; inlineData?: { data?: string } }>
                 | undefined;
@@ -357,6 +384,7 @@ const LiveClass: React.FC = () => {
               }
               if (base64Audio && audioContextRef.current) {
                 try {
+                  if (outputGainRef.current) outputGainRef.current.gain.value = 1;
                   setIsTalking(true);
                   if (talkingTimeoutRef.current) clearTimeout(talkingTimeoutRef.current);
 
@@ -370,7 +398,12 @@ const LiveClass: React.FC = () => {
                   const buffer = await decodeAudioData(base64Audio, audioCtx);
                   const source = audioCtx.createBufferSource();
                   source.buffer = buffer;
-                  source.connect(audioCtx.destination);
+                  playingSourcesRef.current.add(source);
+                  source.onended = () => {
+                    playingSourcesRef.current.delete(source);
+                  };
+                  const output = outputGainRef.current ?? audioCtx.destination;
+                  source.connect(output);
                   source.start(nextStartTimeRef.current);
 
                   // Update cursor to end of this buffer
@@ -530,6 +563,8 @@ const LiveClass: React.FC = () => {
       audioContextRef.current.close();
       audioContextRef.current = null;
     }
+    outputGainRef.current = null;
+    playingSourcesRef.current.clear();
     if (sessionRef.current) {
       try {
         sessionRef.current.close();

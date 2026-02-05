@@ -102,4 +102,8 @@ To put Leko online quickly: use **Firebase Hosting** (recommended for Google hac
 
 ## Documentation
 
-For developers and contributors: **architecture, routes, state, AI integration**, and conventions are documented in the **[docs](docs/)** folder. Start with **[docs/CODEBASE.md](docs/CODEBASE.md)** (open that path in your editor if the link doesn’t work).
+For developers and contributors: **architecture, routes, state, AI integration**, and conventions are documented in the **[docs](docs/)** folder.
+
+- **[docs/CODEBASE.md](docs/CODEBASE.md)** – Architecture, routes, state, conventions (start here).
+- **[docs/MODELS.md](docs/MODELS.md)** – Gemini models used (text and Live), env overrides, and fallback order.
+- **[docs/LIVE-CLASS.md](docs/LIVE-CLASS.md)** – Live Class behavior and barge-in (interruption) handling.

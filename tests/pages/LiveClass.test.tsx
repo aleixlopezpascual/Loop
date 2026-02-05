@@ -83,6 +83,9 @@ class MockAudioContext {
   destination = {};
   currentTime = 0;
   constructor(_opts?: AudioContextOptions) {}
+  createGain() {
+    return { gain: { value: 1 }, connect: vi.fn() };
+  }
   createMediaStreamSource() {
     return { connect: vi.fn(), disconnect: vi.fn() };
   }
@@ -90,7 +93,7 @@ class MockAudioContext {
     return { connect: vi.fn(), disconnect: vi.fn(), onaudioprocess: null as null | (() => void) };
   }
   createBufferSource() {
-    return { buffer: null, connect: vi.fn(), start: vi.fn() };
+    return { buffer: null, connect: vi.fn(), start: vi.fn(), onended: null as null | (() => void) };
   }
   createBuffer() {
     return { getChannelData: () => new Float32Array(1), duration: 0 };
