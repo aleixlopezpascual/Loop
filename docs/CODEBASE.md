@@ -93,7 +93,7 @@ Only these routes are registered in `App.tsx`:
 
 - **File:** `services/geminiService.ts`.
 - **API key:** From `process.env.GEMINI_API_KEY`/`process.env.API_KEY` (Vite injects from `.env.local`, supports `GEMINI_API_KEY` or `VITE_GEMINI_API_KEY`).
-- **Model:** `gemini-2.5-flash` for generate; `gemini-2.5-flash-native-audio-preview-12-2025` for Live (in LiveClass). Optional override via `GEMINI_LIVE_MODEL_ID`.
+- **Model:** Gemini 3 for text/multimodal: `gemini-3-flash-preview` (override via `GEMINI_TEXT_MODEL`). Live (real-time voice) uses the Live API with `gemini-2.5-flash-native-audio-*` fallbacks until a Gemini 3 Live model is available; override via `GEMINI_LIVE_MODEL_ID`.
 - **Main function:** `generateStudyMaterial(content, grade, learningStyle, imageBase64?)`:
   - Builds a system instruction that adapts to the provided class grade (tone, depth, vocabulary).
   - Sends text (+ optional image); returns parsed JSON matching `RESPONSE_SCHEMA` (title, summary, outline, flashcards, studyPlan, activities, quiz).

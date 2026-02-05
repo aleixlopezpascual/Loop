@@ -3,6 +3,9 @@ import { ClassInsights, LearningStyle, LekoResponse, StudentInterventions } from
 
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
+/** Gemini 3 model for text/multimodal generation (hackathon requirement). Override via GEMINI_TEXT_MODEL. */
+const TEXT_MODEL = process.env.GEMINI_TEXT_MODEL || "gemini-3-flash-preview";
+
 const RESPONSE_SCHEMA = {
   type: Type.OBJECT,
   properties: {
@@ -264,7 +267,7 @@ export const generateStudyMaterial = async (
     ];
 
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: TEXT_MODEL,
       contents: {
         role: "user",
         parts: parts,
@@ -299,7 +302,7 @@ export const reviseStudyMaterial = async (
 
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: TEXT_MODEL,
       contents: {
         role: "user",
         parts: [{ text: prompt }],
@@ -366,7 +369,7 @@ Student response: ${params.studentResponse}`,
       { text: prompt },
     ];
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: TEXT_MODEL,
       contents: {
         role: "user",
         parts: parts,
@@ -409,7 +412,7 @@ export const generateClassInsights = async (params: {
 
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: TEXT_MODEL,
       contents: {
         role: "user",
         parts: [{ text: prompt }],
@@ -449,7 +452,7 @@ export const generateStudentInterventions = async (params: {
 
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: TEXT_MODEL,
       contents: {
         role: "user",
         parts: [{ text: prompt }],
@@ -483,7 +486,7 @@ export const summarizeLiveSession = async (params: {
 
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: TEXT_MODEL,
       contents: {
         role: "user",
         parts: [{ text: prompt }],
@@ -511,7 +514,7 @@ export const translateStudyMaterial = async (
 
   try {
     const response = await ai.models.generateContent({
-      model: "gemini-2.5-flash",
+      model: TEXT_MODEL,
       contents: {
         role: "user",
         parts: [{ text: prompt + "\n\n" + JSON.stringify(currentResult) }],

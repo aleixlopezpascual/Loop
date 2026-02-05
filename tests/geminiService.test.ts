@@ -80,7 +80,7 @@ describe("geminiService", () => {
 
       expect(mockGenerateContent).toHaveBeenCalledTimes(1);
       const call = mockGenerateContent.mock.calls[0][0];
-      expect(call.model).toBe("gemini-2.5-flash");
+      expect(call.model).toBe("gemini-3-flash-preview");
       expect(call.config.responseMimeType).toBe("application/json");
       expect(call.config.systemInstruction).toContain("Grade 10");
       expect(call.config.systemInstruction.toLowerCase()).toContain("structured");
