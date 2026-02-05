@@ -8,7 +8,7 @@
 
 ### AI Studio (input & processing)
 
-You feed content into Leko in three ways: **paste a URL**, **paste text or notes**, or **upload/scan a photo** (e.g. a notebook or textbook page). Leko then generates a **study plan** that includes:
+You feed content into Leko in several ways: **paste a URL**, **paste text or notes**, **upload/scan a photo** (e.g. a notebook or textbook page), or **upload a video**. Leko then generates a **study plan** that includes:
 
 - A **summary** and **structured outline**
 - **Flashcards**
@@ -56,7 +56,7 @@ The **Community** section (inside the Notebook) lets you **browse notes shared b
 ## How it works
 
 1. **Set your profile** in **Settings**: name and email. Teachers set the **class grade** when creating a class, which drives how Leko adapts learning materials.
-2. **Create study material** in **AI Studio** (Generator): paste a URL or text, or upload/scan an image. Leko uses **Google Gemini** to produce the outline, flashcards, quiz, and activities.
+2. **Create study material** in **AI Studio** (Generator): paste a URL or text, upload/scan an image, or upload a video. Leko uses **Google Gemini** to produce the outline, flashcards, quiz, and activities.
 3. **Use the Toolkit** to study: flashcards, mind map, quiz, activities, and summary. Download PDFs or open the **Presentation** view (teens and older).
 4. **Plan your week** in the **Planner** and use the **Pomodoro** timer in the sidebar to stay focused.
 5. **Take your own notes** in the **Notebook** (text, draw, photos, voice) and optionally share them in **Community**.

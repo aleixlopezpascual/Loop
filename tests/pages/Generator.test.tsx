@@ -119,7 +119,8 @@ describe("Generator", () => {
         "User Notes:\nMy notes",
         undefined,
         LearningStyle.VISUAL,
-        undefined
+        undefined,
+        { videoBase64: undefined, videoMimeType: undefined }
       );
     });
     expect(mockSetIsGenerating).toHaveBeenCalledWith(true);

@@ -173,6 +173,8 @@ type GenerationOptions = {
   evaluationAttachmentName?: string;
   attachments?: Array<{ mimeType: string; data: string }>;
   imageMimeType?: string;
+  videoBase64?: string;
+  videoMimeType?: string;
 };
 
 const buildSystemInstruction = (
@@ -219,9 +221,12 @@ export const generateStudyMaterial = async (
     options?.evaluationCriteria
   );
 
-  const promptSections = [
-    `Transform the following content (which may include text, URL, or images) into a structured study guide: \n\n${content}`,
-  ];
+  const isVideoOnly =
+    !content.trim() && options?.videoBase64 && !options?.attachments?.length && !imageBase64;
+  const mainPromptLine = isVideoOnly
+    ? "Analyze the attached video and extract key educational concepts. Use them to build a structured study guide."
+    : `Transform the following content (which may include text, URL, images, or video) into a structured study guide: \n\n${content}`;
+  const promptSections = [mainPromptLine];
 
   if (options?.concept?.trim()) {
     promptSections.push(
@@ -257,6 +262,14 @@ export const generateStudyMaterial = async (
         inlineData: {
           mimeType: options?.imageMimeType ?? "image/jpeg",
           data: imageBase64,
+        },
+      });
+    }
+    if (options?.videoBase64) {
+      attachmentParts.push({
+        inlineData: {
+          mimeType: options.videoMimeType ?? "video/mp4",
+          data: options.videoBase64,
         },
       });
     }

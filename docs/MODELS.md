@@ -6,7 +6,7 @@ Leko uses **Google Gemini** for all AI features. This document describes which m
 
 ## 1. Text / multimodal model
 
-Used for study material generation, translation, grading, class insights, student interventions, summaries, revisions, and **Ask Leko text mode** (chat Q&A with mission context).
+Used for study material generation, translation, grading, class insights, student interventions, summaries, revisions, and **Ask Leko text mode** (chat Q&A with mission context). Study material generation accepts **video input** in addition to text, URL, and images: teachers can add video in **Mission Builder**, and users can upload video in **Generator**. Video is sent as inline data; supported formats include `video/mp4` and `video/webm`. Very large videos may need the Gemini Files API or URL-based input in the future (inline limits are on the order of tens of MB).
 
 | Setting      | Default                  | Override (env)      |
 | ------------ | ------------------------ | ------------------- |

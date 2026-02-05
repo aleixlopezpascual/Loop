@@ -47,6 +47,7 @@ const MissionBuilder: React.FC = () => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const evaluationFileInputRef = useRef<HTMLInputElement>(null);
   const reviewRef = useRef<HTMLDivElement>(null);
+  const videoPreviewUrlRef = useRef<string | null>(null);
 
   const hasMaterial =
     Boolean(textInput.trim()) ||
@@ -101,15 +102,33 @@ const MissionBuilder: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [result, currentStep]);
 
+  useEffect(() => {
+    return () => {
+      if (videoPreviewUrlRef.current) URL.revokeObjectURL(videoPreviewUrlRef.current);
+    };
+  }, []);
+
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     if (event.target.files && event.target.files[0]) {
       const file = event.target.files[0];
       setSelectedFile(file);
       if (file.type.startsWith("image/")) {
+        if (videoPreviewUrlRef.current) {
+          URL.revokeObjectURL(videoPreviewUrlRef.current);
+          videoPreviewUrlRef.current = null;
+        }
         const reader = new FileReader();
         reader.onloadend = () => setPreviewUrl(reader.result as string);
         reader.readAsDataURL(file);
+      } else if (file.type.startsWith("video/")) {
+        if (videoPreviewUrlRef.current) URL.revokeObjectURL(videoPreviewUrlRef.current);
+        videoPreviewUrlRef.current = URL.createObjectURL(file);
+        setPreviewUrl(videoPreviewUrlRef.current);
       } else {
+        if (videoPreviewUrlRef.current) {
+          URL.revokeObjectURL(videoPreviewUrlRef.current);
+          videoPreviewUrlRef.current = null;
+        }
         setPreviewUrl(null);
       }
     }
@@ -141,8 +160,13 @@ const MissionBuilder: React.FC = () => {
     setAssignError("");
     try {
       let imageBase64: string | undefined;
+      let videoBase64: string | undefined;
+      let videoMimeType: string | undefined;
       if (selectedFile && selectedFile.type.startsWith("image/")) {
         imageBase64 = await fileToBase64(selectedFile);
+      } else if (selectedFile && selectedFile.type.startsWith("video/")) {
+        videoBase64 = await fileToBase64(selectedFile);
+        videoMimeType = selectedFile.type || "video/mp4";
       }
       let evaluationAttachment: { mimeType: string; data: string } | undefined;
       if (evaluationFile) {
@@ -155,7 +179,11 @@ const MissionBuilder: React.FC = () => {
       let content = "";
       if (urlInput.trim()) content += `Source URL: ${urlInput.trim()}\n\n`;
       if (textInput.trim()) content += `Teacher Notes:\n${textInput.trim()}`;
-      if (selectedFile && !selectedFile.type.startsWith("image/")) {
+      if (
+        selectedFile &&
+        !selectedFile.type.startsWith("image/") &&
+        !selectedFile.type.startsWith("video/")
+      ) {
         content += `${content ? "\n\n" : ""}Attached file: ${selectedFile.name}`;
       }
       if (!content && imageBase64) {
@@ -175,7 +203,9 @@ const MissionBuilder: React.FC = () => {
           evaluationCriteria: evaluationCriteria.trim() || undefined,
           evaluationAttachmentName: evaluationFile?.name,
           attachments: evaluationAttachment ? [evaluationAttachment] : undefined,
-          imageMimeType: selectedFile?.type || undefined,
+          imageMimeType: selectedFile?.type?.startsWith("image/") ? selectedFile.type : undefined,
+          videoBase64,
+          videoMimeType,
         }
       );
       setResult(response);
@@ -418,7 +448,7 @@ const MissionBuilder: React.FC = () => {
             </div>
             <div>
               <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5">
-                Upload a photo or PDF page
+                Upload a photo, PDF, or video
               </label>
               <button
                 type="button"
@@ -430,7 +460,7 @@ const MissionBuilder: React.FC = () => {
               <input
                 type="file"
                 ref={fileInputRef}
-                accept="image/*,application/pdf"
+                accept="image/*,application/pdf,video/mp4,video/webm"
                 className="hidden"
                 onChange={handleFileChange}
               />
@@ -439,7 +469,18 @@ const MissionBuilder: React.FC = () => {
                   Supabase Storage isn’t configured. Files won’t be saved to the class.
                 </p>
               )}
-              {previewUrl && (
+              {previewUrl && selectedFile?.type.startsWith("video/") && (
+                <div className="mt-3 rounded-xl border border-[#3e2723]/10 bg-white p-2">
+                  <video
+                    src={previewUrl}
+                    controls
+                    className="max-h-40 w-full rounded-lg object-contain"
+                    preload="metadata"
+                  />
+                  <p className="mt-1 text-xs text-[#3e2723]/60">{selectedFile.name}</p>
+                </div>
+              )}
+              {previewUrl && selectedFile?.type.startsWith("image/") && (
                 <div className="mt-3 rounded-xl border border-[#3e2723]/10 bg-white p-2">
                   <img src={previewUrl} alt="Preview" className="max-h-40 w-full object-contain" />
                 </div>

@@ -86,9 +86,49 @@ describe("geminiService", () => {
       expect(call.config.systemInstruction.toLowerCase()).toContain("structured");
       expect(call.contents.parts).toEqual([
         {
-          text: "Transform the following content (which may include text, URL, or images) into a structured study guide: \n\nUser notes here",
+          text: "Transform the following content (which may include text, URL, images, or video) into a structured study guide: \n\nUser notes here",
         },
       ]);
+    });
+
+    it("includes video part when options.videoBase64 and videoMimeType are provided", async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify(validLekoJson),
+      });
+
+      await generateStudyMaterial(
+        "Notes about the video",
+        "Grade 6",
+        LearningStyle.VISUAL,
+        undefined,
+        { videoBase64: "videoBase64Data", videoMimeType: "video/mp4" }
+      );
+
+      const call = mockGenerateContent.mock.calls[0][0];
+      expect(call.contents.parts).toHaveLength(2);
+      expect(call.contents.parts[0]).toEqual({
+        inlineData: { mimeType: "video/mp4", data: "videoBase64Data" },
+      });
+      expect(call.contents.parts[1].text).toContain("Notes about the video");
+    });
+
+    it("uses video-only prompt when content is empty and only video is provided", async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify(validLekoJson),
+      });
+
+      await generateStudyMaterial("", "Grade 5", LearningStyle.PLAYFUL, undefined, {
+        videoBase64: "videoData",
+        videoMimeType: "video/webm",
+      });
+
+      const call = mockGenerateContent.mock.calls[0][0];
+      expect(call.contents.parts).toHaveLength(2);
+      expect(call.contents.parts[0]).toEqual({
+        inlineData: { mimeType: "video/webm", data: "videoData" },
+      });
+      expect(call.contents.parts[1].text).toContain("Analyze the attached video");
+      expect(call.contents.parts[1].text).toContain("structured study guide");
     });
 
     it("includes image part when imageBase64 is provided", async () => {

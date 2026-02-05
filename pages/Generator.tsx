@@ -1,4 +1,4 @@
-import React, { useState, useContext, useRef } from "react";
+import React, { useState, useContext, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppContext } from "../App";
 import { generateStudyMaterial } from "../services/geminiService";
@@ -14,8 +14,15 @@ const Generator: React.FC = () => {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
   const cameraInputRef = useRef<HTMLInputElement>(null);
+  const videoPreviewUrlRef = useRef<string | null>(null);
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    return () => {
+      if (videoPreviewUrlRef.current) URL.revokeObjectURL(videoPreviewUrlRef.current);
+    };
+  }, []);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
@@ -25,11 +32,21 @@ const Generator: React.FC = () => {
 
   const processFile = (file: File) => {
     setSelectedFile(file);
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setPreviewUrl(reader.result as string);
-    };
-    reader.readAsDataURL(file);
+    if (file.type.startsWith("video/")) {
+      if (videoPreviewUrlRef.current) URL.revokeObjectURL(videoPreviewUrlRef.current);
+      videoPreviewUrlRef.current = URL.createObjectURL(file);
+      setPreviewUrl(videoPreviewUrlRef.current);
+    } else {
+      if (videoPreviewUrlRef.current) {
+        URL.revokeObjectURL(videoPreviewUrlRef.current);
+        videoPreviewUrlRef.current = null;
+      }
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPreviewUrl(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
   };
 
   const fileToBase64 = (file: File): Promise<string> => {
@@ -51,8 +68,15 @@ const Generator: React.FC = () => {
     setIsGenerating(true);
     try {
       let imageBase64: string | undefined = undefined;
+      let videoBase64: string | undefined = undefined;
+      let videoMimeType: string | undefined = undefined;
       if (selectedFile) {
-        imageBase64 = await fileToBase64(selectedFile);
+        if (selectedFile.type.startsWith("image/")) {
+          imageBase64 = await fileToBase64(selectedFile);
+        } else if (selectedFile.type.startsWith("video/")) {
+          videoBase64 = await fileToBase64(selectedFile);
+          videoMimeType = selectedFile.type || "video/mp4";
+        }
       }
 
       let content = "";
@@ -67,7 +91,8 @@ const Generator: React.FC = () => {
         content,
         undefined,
         state.learningStyle,
-        imageBase64
+        imageBase64,
+        { videoBase64, videoMimeType }
       );
 
       // Assign an ID for history
@@ -201,10 +226,12 @@ const Generator: React.FC = () => {
                 <div className="p-3 bg-[#001d3d]/5 rounded-full text-[#001d3d] mb-3 group-hover:scale-110 transition-transform">
                   <Upload size={24} />
                 </div>
-                <p className="text-[#3e2723] font-bold font-display text-sm">Upload Image</p>
+                <p className="text-[#3e2723] font-bold font-display text-sm">
+                  Upload photo or video
+                </p>
                 <input
                   type="file"
-                  accept="image/*"
+                  accept="image/*,video/mp4,video/webm"
                   ref={fileInputRef}
                   className="hidden"
                   onChange={handleFileChange}
@@ -231,7 +258,29 @@ const Generator: React.FC = () => {
               </div>
             </div>
 
-            {previewUrl && (
+            {previewUrl && selectedFile?.type.startsWith("video/") && (
+              <div className="mt-4 relative w-full h-48 bg-white rounded-xl border border-[#3e2723]/10 p-2">
+                <video
+                  src={previewUrl}
+                  controls
+                  className="w-full h-full object-contain rounded-lg"
+                  preload="metadata"
+                />
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    if (videoPreviewUrlRef.current) URL.revokeObjectURL(videoPreviewUrlRef.current);
+                    videoPreviewUrlRef.current = null;
+                    setPreviewUrl(null);
+                    setSelectedFile(null);
+                  }}
+                  className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 hover:bg-red-600"
+                >
+                  <Loader2 className="opacity-0" size={4} /> X
+                </button>
+              </div>
+            )}
+            {previewUrl && selectedFile && !selectedFile.type.startsWith("video/") && (
               <div className="mt-4 relative w-full h-48 bg-white rounded-xl border border-[#3e2723]/10 p-2">
                 <img
                   src={previewUrl}
