@@ -38,7 +38,7 @@ Besides AI-generated content, Leko has a **notebook** where you can:
 - **Add photos** (camera or upload)
 - **Record your voice** so the browser transcribes it into the note (when supported)
 
-Notes can be saved, exported as PDF, or (in the Community tab) shared with others.
+Notes **auto-save** after 2 seconds of no typing when you’re logged in and Supabase is configured (title, body, or attachments). You can also save manually, export as PDF, or (in the Community tab) share with others.
 
 ### Organization & focus
 

@@ -1,5 +1,11 @@
 import { GoogleGenAI, Type } from "@google/genai";
-import { ClassInsights, LearningStyle, LekoResponse, StudentInterventions } from "../types";
+import {
+  ClassInsights,
+  LearningStyle,
+  LekoResponse,
+  QuizQuestion,
+  StudentInterventions,
+} from "../types";
 
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
@@ -92,6 +98,11 @@ const RESPONSE_SCHEMA = {
             type: Type.STRING,
             description: "A short concept label for analytics (e.g., 'Orbit', 'Photosynthesis')",
           },
+          explanation: {
+            type: Type.STRING,
+            description:
+              "One short sentence explaining why the correct answer is correct, so students can learn from results.",
+          },
         },
         required: ["question", "options", "correctAnswer", "conceptTag"],
       },
@@ -113,6 +124,19 @@ const ACTIVITY_GRADE_SCHEMA = {
     },
   },
   required: ["score", "feedback"],
+};
+
+const QUIZ_EXPLANATIONS_SCHEMA = {
+  type: Type.OBJECT,
+  properties: {
+    explanations: {
+      type: Type.ARRAY,
+      items: { type: Type.STRING },
+      description:
+        "One brief explanation per quiz question: why the correct answer is correct and what to remember.",
+    },
+  },
+  required: ["explanations"],
 };
 
 const CLASS_INSIGHTS_SCHEMA = {
@@ -191,7 +215,7 @@ const buildSystemInstruction = (
   }
 
   systemInstruction += ` The learning style is ${learningStyle}.`;
-  systemInstruction += ` For every quiz question, include a concise 'conceptTag' representing the key concept being tested. `;
+  systemInstruction += ` For every quiz question, include a concise 'conceptTag' representing the key concept being tested, and an 'explanation' (one short sentence) explaining why the correct answer is correct so students can learn from their results. `;
   systemInstruction += ` For every activity, include an 'expectedOutput' that states exactly what the student must submit so it can be evaluated. `;
   systemInstruction += ` Activities must require a text response only (no drawings, uploads, or physical materials). `;
   systemInstruction += ` Always generate at least 2 activities and at least 5 quiz questions. `;
@@ -403,6 +427,58 @@ Student response: ${params.studentResponse}`,
     return parsed;
   } catch (error) {
     console.error("Gemini Activity Grading Error:", error);
+    throw error;
+  }
+};
+
+/**
+ * Uses Gemini to generate brief explanations for each quiz question after the student completes the quiz.
+ * One explanation per question: why the correct answer is correct (and optionally reference the student's choice if wrong).
+ */
+export const explainQuizResults = async (
+  questions: QuizQuestion[],
+  userAnswers: (number | null)[]
+): Promise<string[]> => {
+  if (questions.length === 0) return [];
+
+  const systemInstruction = `You are Leko, an AI Educational Assistant. For each quiz question, write one brief explanation (1-2 sentences) that helps the student learn: explain why the correct answer is correct. If the student chose a wrong answer, you may briefly mention why that choice was incorrect. Keep explanations clear and educational. Return exactly one explanation per question, in the same order as the questions.`;
+
+  const promptParts = questions.map((q, i) => {
+    const correctText = q.options[q.correctAnswer];
+    const chosenIdx = userAnswers[i] ?? null;
+    const chosenText = chosenIdx !== null ? q.options[chosenIdx] : null;
+    const wasCorrect = chosenIdx === q.correctAnswer;
+    return `Question ${i + 1}: ${q.question}
+Options: ${q.options.join(" | ")}
+Correct answer: ${correctText}${chosenText != null && !wasCorrect ? `\nStudent chose: ${chosenText} (incorrect)` : ""}`;
+  });
+
+  const prompt = `Explain each answer briefly for the student.\n\n${promptParts.join("\n\n")}`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: TEXT_MODEL,
+      contents: {
+        role: "user",
+        parts: [{ text: prompt }],
+      },
+      config: {
+        systemInstruction,
+        responseMimeType: "application/json",
+        responseSchema: QUIZ_EXPLANATIONS_SCHEMA,
+        temperature: 0.4,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    });
+
+    const parsed = JSON.parse(response.text || "{}") as { explanations?: string[] };
+    const explanations = parsed.explanations ?? [];
+    if (!Array.isArray(explanations) || explanations.length < questions.length) {
+      return questions.map((_, i) => explanations[i] ?? "Review the material for this topic.");
+    }
+    return explanations.slice(0, questions.length);
+  } catch (error) {
+    console.error("Gemini Quiz Explanations Error:", error);
     throw error;
   }
 };

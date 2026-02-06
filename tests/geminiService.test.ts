@@ -12,6 +12,7 @@ vi.mock("@google/genai", () => ({
 }));
 
 import {
+  explainQuizResults,
   generateStudyMaterial,
   reviseStudyMaterial,
   translateStudyMaterial,
@@ -37,6 +38,7 @@ const validLekoJson = {
       options: ["A", "B", "C", "D"],
       correctAnswer: 0,
       conceptTag: "Test Concept",
+      explanation: "A is correct because it matches the definition.",
     },
   ],
 };
@@ -260,6 +262,74 @@ describe("geminiService", () => {
       const call = mockGenerateContent.mock.calls[0][0];
       expect(call.contents.parts[0].text).toContain("Simplify the summary");
       expect(call.contents.parts[0].text).toContain("Test Title");
+    });
+  });
+
+  describe("explainQuizResults", () => {
+    const questions = [
+      {
+        question: "What is the capital of France?",
+        options: ["London", "Paris", "Berlin", "Madrid"],
+        correctAnswer: 1,
+        conceptTag: "Geography",
+      },
+      {
+        question: "Which planet is closest to the Sun?",
+        options: ["Venus", "Mercury", "Earth", "Mars"],
+        correctAnswer: 1,
+        conceptTag: "Science",
+      },
+    ];
+
+    it("returns explanations array when API returns valid JSON", async () => {
+      const userAnswers: (number | null)[] = [1, 0]; // Paris correct, second question wrong (chose Venus)
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify({
+          explanations: [
+            "Paris is the capital of France and has been since the 10th century.",
+            "Mercury is the closest planet to the Sun; Venus is the second.",
+          ],
+        }),
+      });
+
+      const result = await explainQuizResults(questions, userAnswers);
+
+      expect(result).toHaveLength(2);
+      expect(result[0]).toContain("Paris");
+      expect(result[1]).toContain("Mercury");
+      expect(mockGenerateContent).toHaveBeenCalledTimes(1);
+      const call = mockGenerateContent.mock.calls[0][0];
+      expect(call.model).toBe("gemini-3-flash-preview");
+      expect(call.config.responseMimeType).toBe("application/json");
+      expect(call.contents.parts[0].text).toContain("What is the capital of France?");
+      expect(call.contents.parts[0].text).toContain("Student chose: Venus");
+    });
+
+    it("returns empty array when questions array is empty", async () => {
+      const result = await explainQuizResults([], []);
+
+      expect(result).toEqual([]);
+      expect(mockGenerateContent).not.toHaveBeenCalled();
+    });
+
+    it("returns fallback for missing explanations when API returns fewer than questions", async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify({
+          explanations: ["Only one explanation returned."],
+        }),
+      });
+
+      const result = await explainQuizResults(questions, [1, 1]);
+
+      expect(result).toHaveLength(2);
+      expect(result[0]).toBe("Only one explanation returned.");
+      expect(result[1]).toBe("Review the material for this topic.");
+    });
+
+    it("throws when API throws", async () => {
+      mockGenerateContent.mockRejectedValueOnce(new Error("Network error"));
+
+      await expect(explainQuizResults(questions, [1, 1])).rejects.toThrow("Network error");
     });
   });
 });

@@ -4,12 +4,19 @@ import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { MemoryRouter, Routes, Route } from "react-router-dom";
 import Generator from "../../pages/Generator";
 import { AppContext } from "../../App";
+import { AuthContext } from "../../context/AuthContext";
 import type { AppContextType } from "../../types";
 import { LearningStyle, LekoResponse } from "../../types";
 
 const mockGenerateStudyMaterial = vi.fn();
 vi.mock("../../services/geminiService", () => ({
   generateStudyMaterial: (...args: unknown[]) => mockGenerateStudyMaterial(...args),
+}));
+
+const mockDeleteStudyGuide = vi.fn();
+vi.mock("../../services/notebookService", () => ({
+  saveStudyGuide: vi.fn(),
+  deleteStudyGuide: (...args: unknown[]) => mockDeleteStudyGuide(...args),
 }));
 
 const mockSetResult = vi.fn();
@@ -37,14 +44,17 @@ const defaultState = {
   pomodoro: { timeLeft: 25 * 60, isActive: false, mode: "FOCUS" as const, completedCount: 0 },
 };
 
+const mockDeleteAiResult = vi.fn();
 const mockContextValue = {
   state: defaultState,
   setResult: mockSetResult,
   setIsGenerating: mockSetIsGenerating,
   setActiveMission: vi.fn(),
-  deleteAiResult: vi.fn(),
+  deleteAiResult: mockDeleteAiResult,
   setUserProfile: vi.fn(),
   setLearningStyle: vi.fn(),
+  setNotebookHistory: vi.fn(),
+  setAiHistory: vi.fn(),
   addNote: vi.fn(),
   deleteNote: vi.fn(),
   deleteFlashcardDeck: vi.fn(),
@@ -61,16 +71,35 @@ const mockContextValue = {
   switchPomodoroMode: vi.fn(),
 };
 
-function renderGenerator(initialEntry = "/generator") {
+function renderGenerator(
+  initialEntry = "/generator",
+  overrides?: { state?: typeof defaultState; authUser?: { id: string } | null }
+) {
+  const state = overrides?.state ?? defaultState;
+  const authUser = overrides?.authUser !== undefined ? overrides.authUser : null;
+  const value = { ...mockContextValue, state } as AppContextType;
+  const authValue = {
+    user: authUser,
+    profile: null,
+    role: "STUDENT" as const,
+    loading: false,
+    signUp: vi.fn(),
+    signIn: vi.fn(),
+    signOutUser: vi.fn(),
+    updateProfile: vi.fn(),
+    updatePassword: vi.fn(),
+  };
   return render(
-    <AppContext.Provider value={mockContextValue as AppContextType}>
-      <MemoryRouter initialEntries={[initialEntry]}>
-        <Routes>
-          <Route path="/generator" element={<Generator />} />
-          <Route path="/results" element={<div data-testid="results-page">Results</div>} />
-        </Routes>
-      </MemoryRouter>
-    </AppContext.Provider>
+    <AuthContext.Provider value={authValue as never}>
+      <AppContext.Provider value={value}>
+        <MemoryRouter initialEntries={[initialEntry]}>
+          <Routes>
+            <Route path="/generator" element={<Generator />} />
+            <Route path="/toolkit" element={<div data-testid="toolkit-page">Toolkit</div>} />
+          </Routes>
+        </MemoryRouter>
+      </AppContext.Provider>
+    </AuthContext.Provider>
   );
 }
 
@@ -156,5 +185,40 @@ describe("Generator", () => {
     expect(mockSetResult).not.toHaveBeenCalled();
     expect(alertSpy).toHaveBeenCalledWith("Something went wrong with Leko! Please try again.");
     alertSpy.mockRestore();
+  });
+
+  it("clicking delete on a history item calls deleteStudyGuide when user is logged in and deleteAiResult", async () => {
+    const historyItem: LekoResponse = {
+      id: "guide-1",
+      title: "To Delete",
+      summary: "S",
+      outline: [],
+      flashcards: [],
+      studyPlan: [],
+      activities: [],
+      quiz: [],
+      timestamp: 1,
+    };
+    const stateWithHistory = {
+      ...defaultState,
+      aiHistory: [historyItem],
+    };
+    mockDeleteStudyGuide.mockResolvedValueOnce(undefined);
+
+    renderGenerator("/generator", {
+      state: stateWithHistory,
+      authUser: { id: "user-1" },
+    });
+
+    const itemCard = screen.getByText("To Delete").closest("div.flex");
+    expect(itemCard).toBeInTheDocument();
+    const deleteBtn = itemCard!.querySelector("button");
+    expect(deleteBtn).toBeInTheDocument();
+    fireEvent.click(deleteBtn!);
+
+    await waitFor(() => {
+      expect(mockDeleteStudyGuide).toHaveBeenCalledWith("user-1", "guide-1");
+    });
+    expect(mockDeleteAiResult).toHaveBeenCalledWith("guide-1");
   });
 });

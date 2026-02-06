@@ -75,7 +75,7 @@ describe("AppContext", () => {
   it("provides initial state from localStorage (empty)", async () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
-    expect(screen.getByTestId("notebook-count").textContent).toBe("2"); // INITIAL_NOTES length
+    expect(screen.getByTestId("notebook-count").textContent).toBe("0");
     expect(screen.getByTestId("pomodoro-mode").textContent).toBe("FOCUS");
   });
 
@@ -104,11 +104,27 @@ describe("AppContext", () => {
     act(() => {
       actionRef.current?.addNote(note);
     });
-    await waitFor(() => expect(screen.getByTestId("notebook-count").textContent).toBe("3"));
+    await waitFor(() => expect(screen.getByTestId("notebook-count").textContent).toBe("1"));
     act(() => {
       actionRef.current?.deleteNote("new-1");
     });
-    await waitFor(() => expect(screen.getByTestId("notebook-count").textContent).toBe("2"));
+    await waitFor(() => expect(screen.getByTestId("notebook-count").textContent).toBe("0"));
+  });
+
+  it("setAiHistory replaces aiHistory with given guides", async () => {
+    render(<TestApp actionRef={actionRef} />);
+    await waitFor(() => expect(actionRef.current).toBeTruthy());
+    const guides: LekoResponse[] = [
+      mockLekoResult,
+      { ...mockLekoResult, id: "result-2", title: "Second Guide", timestamp: 456 },
+    ];
+    act(() => {
+      actionRef.current?.setAiHistory(guides);
+    });
+    await waitFor(() => expect(screen.getByTestId("ai-history-count").textContent).toBe("2"));
+    expect(actionRef.current?.state.aiHistory).toHaveLength(2);
+    expect(actionRef.current?.state.aiHistory[0].title).toBe("Test Study Guide");
+    expect(actionRef.current?.state.aiHistory[1].title).toBe("Second Guide");
   });
 
   it("deleteAiResult removes from aiHistory and clears currentResult when matching", async () => {

@@ -67,6 +67,7 @@ export interface QuizQuestion {
   options: string[];
   correctAnswer: number;
   conceptTag?: string;
+  explanation?: string;
 }
 
 export interface LekoResponse {
@@ -118,6 +119,20 @@ export interface CommunityPost {
   likes: number;
   tags: string[];
   description: string;
+}
+
+/** DB-backed community note with author, like count, and current user's like status. */
+export interface CommunityNote {
+  id: string;
+  notebookId: string;
+  userId: string;
+  authorName: string;
+  title: string;
+  description: string;
+  tags: string[];
+  createdAt: number;
+  likeCount: number;
+  userLiked: boolean;
 }
 
 // GAMIFICATION TYPES
@@ -361,6 +376,8 @@ export type AppContextType = {
   setActiveMission: (mission: Mission | null) => void;
 
   // Actions
+  setNotebookHistory: (notes: Note[]) => void;
+  setAiHistory: (guides: LekoResponse[]) => void;
   addNote: (note: Note) => void;
   deleteNote: (id: string) => void;
   deleteFlashcardDeck: (id: string) => void;

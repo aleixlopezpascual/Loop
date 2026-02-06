@@ -17,10 +17,12 @@ import {
   FileText,
   MessageCircle,
   Loader2,
+  BookOpen,
 } from "lucide-react";
 import { AppContext } from "../App";
 import Pet from "./Pet";
 import { useAuth } from "../hooks/useAuth";
+import { getStudyGuides } from "../services/notebookService";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -46,6 +48,21 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   const togglePomodoro = app?.togglePomodoro ?? (() => {});
   const resetPomodoro = app?.resetPomodoro ?? (() => {});
 
+  const lastLoadedUserIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (!user?.id) {
+      lastLoadedUserIdRef.current = null;
+      return;
+    }
+    if (!app?.setAiHistory) return;
+    if (lastLoadedUserIdRef.current === user.id) return;
+    lastLoadedUserIdRef.current = user.id;
+    getStudyGuides(user.id)
+      .then((guides) => app.setAiHistory(guides))
+      .catch(console.error);
+  }, [user?.id, app?.setAiHistory]);
+
   // Define Nav Items (treat "still loading" as unauthenticated to avoid flash of wrong tabs on first load)
   const navItems = (() => {
     if (authLoading || !user) {
@@ -59,6 +76,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         { to: "/teacher", icon: Users, label: "Command Center" },
         { to: "/teacher/reports", icon: FileText, label: "Student reports" },
         { to: "/teacher/chat", icon: MessageCircle, label: "Chat with parents" },
+        { to: "/notebook", icon: BookOpen, label: "Community" },
         { to: "/study-plan", icon: Calendar, label: "Planner" },
         { to: "/settings", icon: Settings, label: "Settings" },
       ];
@@ -67,6 +85,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       return [
         { to: "/parent", icon: Home, label: "My Children" },
         { to: "/parent/chat", icon: MessageCircle, label: "Chat with teachers" },
+        { to: "/notebook", icon: BookOpen, label: "Community" },
         { to: "/study-plan", icon: Calendar, label: "Planner" },
         { to: "/settings", icon: Settings, label: "Settings" },
       ];

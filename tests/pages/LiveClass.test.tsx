@@ -64,6 +64,8 @@ const mockContextValue: AppContextType = {
   deleteAiResult: vi.fn(),
   setUserProfile: vi.fn(),
   setLearningStyle: vi.fn(),
+  setNotebookHistory: vi.fn(),
+  setAiHistory: vi.fn(),
   addNote: vi.fn(),
   deleteNote: vi.fn(),
   deleteFlashcardDeck: vi.fn(),

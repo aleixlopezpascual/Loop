@@ -44,23 +44,6 @@ import {
 } from "./types";
 
 // Mock Data for Initial State
-const INITIAL_NOTES: Note[] = [
-  {
-    id: "1",
-    title: "Biology Class - Cells",
-    date: "Oct 24",
-    content: "The mitochondria is the powerhouse of the cell.",
-    attachments: [],
-  },
-  {
-    id: "2",
-    title: "History Project Ideas",
-    date: "Oct 22",
-    content: "Focus on the Roman Empire architecture.",
-    attachments: [],
-  },
-];
-
 const INITIAL_DECKS: FlashcardDeck[] = [
   {
     id: "1",
@@ -105,7 +88,7 @@ const initialState: AppState = {
 
   // History States
   aiHistory: [],
-  notebookHistory: INITIAL_NOTES,
+  notebookHistory: [],
   flashcardsHistory: INITIAL_DECKS,
   studyPlan: INITIAL_TASKS,
   subjects: INITIAL_SUBJECTS,
@@ -184,6 +167,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setState((prev) => ({ ...prev, activeMission: mission }));
 
   // Actions
+  const setNotebookHistory = (notes: Note[]) =>
+    setState((prev) => ({ ...prev, notebookHistory: notes }));
+  const setAiHistory = (guides: LekoResponse[]) =>
+    setState((prev) => ({ ...prev, aiHistory: guides }));
   const addNote = (note: Note) =>
     setState((prev) => ({ ...prev, notebookHistory: [note, ...prev.notebookHistory] }));
   const deleteNote = (id: string) =>
@@ -321,6 +308,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setResult,
     setIsGenerating,
     setActiveMission,
+    setNotebookHistory,
+    setAiHistory,
     addNote,
     deleteNote,
     deleteFlashcardDeck,

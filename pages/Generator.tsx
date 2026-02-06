@@ -1,10 +1,13 @@
 import React, { useState, useContext, useRef, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppContext } from "../App";
+import { AuthContext } from "../context/AuthContext";
 import { generateStudyMaterial } from "../services/geminiService";
+import { saveStudyGuide, deleteStudyGuide } from "../services/notebookService";
 import { Upload, Loader2, FileText, Link as LinkIcon, Camera, History, Trash2 } from "lucide-react";
 
 const Generator: React.FC = () => {
+  const { user } = useContext(AuthContext);
   const { state, setResult, setIsGenerating, deleteAiResult } = useContext(AppContext);
   const { aiHistory } = state;
   const [textInput, setTextInput] = useState("");
@@ -98,7 +101,12 @@ const Generator: React.FC = () => {
       // Assign an ID for history
       const resultWithId = { ...result, id: Date.now().toString(), timestamp: Date.now() };
       setResult(resultWithId);
-      navigate("/results");
+      if (user) {
+        saveStudyGuide(user.id, resultWithId).catch((err) =>
+          console.error("Failed to save study guide", err)
+        );
+      }
+      navigate("/toolkit");
     } catch {
       alert("Something went wrong with Leko! Please try again.");
     } finally {
@@ -128,7 +136,7 @@ const Generator: React.FC = () => {
                 className="min-w-0 flex-1 cursor-pointer"
                 onClick={() => {
                   setResult(item);
-                  navigate("/results");
+                  navigate("/toolkit");
                 }}
               >
                 <p className="text-sm font-bold text-[#3e2723] truncate">{item.title}</p>
@@ -139,6 +147,9 @@ const Generator: React.FC = () => {
               <button
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (user?.id) {
+                    deleteStudyGuide(user.id, item.id).catch(console.error);
+                  }
                   deleteAiResult(item.id);
                 }}
                 className="p-1.5 text-red-300 hover:text-red-500 hover:bg-red-50 rounded opacity-0 group-hover:opacity-100 transition-opacity"

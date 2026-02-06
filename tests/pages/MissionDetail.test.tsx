@@ -60,6 +60,8 @@ const mockContextValue = {
   },
   setResult: mockSetResult,
   setActiveMission: mockSetActiveMission,
+  setNotebookHistory: vi.fn(),
+  setAiHistory: vi.fn(),
 } as unknown as AppContextType;
 
 describe("MissionDetail", () => {

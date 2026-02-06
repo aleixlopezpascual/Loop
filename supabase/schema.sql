@@ -176,6 +176,51 @@ create table if not exists public.parent_teacher_messages (
 );
 create index if not exists idx_parent_teacher_messages_thread on public.parent_teacher_messages(thread_id);
 
+-- Notebooks: per-user notes (title, content, attachments)
+create table if not exists public.notebooks (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.users(id) on delete cascade,
+  title text not null,
+  date text not null,
+  content text not null default '',
+  attachments jsonb not null default '[]',
+  created_at bigint not null
+);
+create index if not exists idx_notebooks_user_id on public.notebooks(user_id);
+
+-- Study guides: persisted LekoResponse from notebook or generator
+create table if not exists public.study_guides (
+  id text primary key,
+  user_id uuid not null references public.users(id) on delete cascade,
+  content jsonb not null,
+  source_notebook_id uuid references public.notebooks(id) on delete set null,
+  created_at bigint not null
+);
+create index if not exists idx_study_guides_user_id on public.study_guides(user_id);
+create index if not exists idx_study_guides_source_notebook on public.study_guides(source_notebook_id) where source_notebook_id is not null;
+
+-- Community: shared notebook entries (students share from My Notes)
+create table if not exists public.community_notes (
+  id uuid primary key default gen_random_uuid(),
+  notebook_id uuid not null references public.notebooks(id) on delete cascade,
+  user_id uuid not null references public.users(id) on delete cascade,
+  title text not null,
+  description text not null default '',
+  tags text[] not null default '{}',
+  created_at bigint not null
+);
+create index if not exists idx_community_notes_created_at on public.community_notes(created_at desc);
+create index if not exists idx_community_notes_user_id on public.community_notes(user_id);
+
+-- One like per user per community note
+create table if not exists public.community_note_likes (
+  user_id uuid not null references public.users(id) on delete cascade,
+  community_note_id uuid not null references public.community_notes(id) on delete cascade,
+  created_at bigint not null,
+  primary key (user_id, community_note_id)
+);
+create index if not exists idx_community_note_likes_note_id on public.community_note_likes(community_note_id);
+
 alter table public.users enable row level security;
 alter table public.classes enable row level security;
 alter table public.class_members enable row level security;
@@ -189,6 +234,10 @@ alter table public.parent_invites enable row level security;
 alter table public.parent_teacher_threads enable row level security;
 alter table public.parent_teacher_messages enable row level security;
 alter table public.planner_events enable row level security;
+alter table public.notebooks enable row level security;
+alter table public.study_guides enable row level security;
+alter table public.community_notes enable row level security;
+alter table public.community_note_likes enable row level security;
 
 -- Helpers to avoid RLS recursion (SECURITY DEFINER = no RLS on subqueries)
 create or replace function public.parent_can_see_class(p_parent_id uuid, p_class_id uuid)
@@ -399,6 +448,55 @@ create policy "Users manage own live sessions"
   on public.live_sessions for all
   using (user_id = auth.uid())
   with check (user_id = auth.uid());
+
+-- Notebooks: users manage own notebooks
+create policy "Users manage own notebooks"
+  on public.notebooks for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- Notebooks: anyone authenticated can read a notebook that is shared to community
+create policy "Authenticated users can read shared community notebooks"
+  on public.notebooks for select
+  using (
+    auth.uid() is not null
+    and exists (
+      select 1 from public.community_notes cn
+      where cn.notebook_id = notebooks.id
+    )
+  );
+
+-- Study guides: users manage own study guides
+create policy "Users manage own study guides"
+  on public.study_guides for all
+  using (user_id = auth.uid())
+  with check (user_id = auth.uid());
+
+-- Community notes: anyone authenticated can read; only author can insert/delete
+create policy "Authenticated users can read community notes"
+  on public.community_notes for select
+  using (auth.uid() is not null);
+
+create policy "Authors can insert own community notes"
+  on public.community_notes for insert
+  with check (user_id = auth.uid());
+
+create policy "Authors can delete own community notes"
+  on public.community_notes for delete
+  using (user_id = auth.uid());
+
+-- Community note likes: anyone authenticated can read; users manage own likes
+create policy "Authenticated users can read community note likes"
+  on public.community_note_likes for select
+  using (auth.uid() is not null);
+
+create policy "Users can insert own likes"
+  on public.community_note_likes for insert
+  with check (user_id = auth.uid());
+
+create policy "Users can delete own likes"
+  on public.community_note_likes for delete
+  using (user_id = auth.uid());
 
 -- Parent students: parents manage own links
 create policy "Parents manage own parent_students"

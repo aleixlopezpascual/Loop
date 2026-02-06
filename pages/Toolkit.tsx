@@ -8,6 +8,9 @@ import {
   BrainCircuit,
   FileText,
   CheckSquare,
+  CheckCircle,
+  XCircle,
+  Loader2,
   Volume2,
   PauseCircle,
   Activity as ActivityIcon,
@@ -32,7 +35,7 @@ import {
   submitActivityResponse,
   submitMission,
 } from "../services/classroomService";
-import { gradeActivityResponse } from "../services/geminiService";
+import { explainQuizResults, gradeActivityResponse } from "../services/geminiService";
 
 type ViewMode = "CARDS" | "MINDMAP" | "TEST" | "SUMMARY" | "ACTIVITIES";
 
@@ -59,6 +62,9 @@ const Toolkit: React.FC = () => {
   const [quizConceptStats, setQuizConceptStats] = useState<
     Record<string, { correct: number; total: number }>
   >({});
+  const [quizUserAnswers, setQuizUserAnswers] = useState<(number | null)[]>([]);
+  const [quizAiExplanations, setQuizAiExplanations] = useState<string[] | null>(null);
+  const [loadingQuizExplanations, setLoadingQuizExplanations] = useState(false);
 
   // Active Item for History
   const [activeItem, setActiveItem] = useState<LekoResponse | null>(currentResult);
@@ -90,6 +96,32 @@ const Toolkit: React.FC = () => {
   useEffect(() => {
     if (currentResult) setActiveItem(currentResult);
   }, [currentResult]);
+
+  // Reset quiz state when switching to a different topic
+  useEffect(() => {
+    setQuizQuestionIdx(0);
+    setQuizScore(0);
+    setShowQuizScore(false);
+    setQuizUserAnswers([]);
+    setQuizConceptStats({});
+    setQuizAiExplanations(null);
+    setLoadingQuizExplanations(false);
+  }, [activeItem?.id]);
+
+  // Fetch AI explanations when quiz is completed (Gemini 3)
+  useEffect(() => {
+    if (
+      !showQuizScore ||
+      !activeItem?.quiz?.length ||
+      quizUserAnswers.length !== activeItem.quiz.length
+    )
+      return;
+    setLoadingQuizExplanations(true);
+    explainQuizResults(activeItem.quiz, quizUserAnswers)
+      .then(setQuizAiExplanations)
+      .catch(() => setQuizAiExplanations([]))
+      .finally(() => setLoadingQuizExplanations(false));
+  }, [showQuizScore, activeItem?.quiz, activeItem?.id, quizUserAnswers.length]);
 
   // If no item and no history, we don't redirect anymore, we show placeholder.
   const hasContent = !!activeItem;
@@ -149,6 +181,7 @@ const Toolkit: React.FC = () => {
   // Quiz Logic
   const handleQuizNext = async () => {
     if (!activeItem?.quiz || quizSelected === null) return;
+    setQuizUserAnswers((prev) => [...prev, quizSelected]);
     const question = activeItem.quiz[quizQuestionIdx];
     const isCorrect = quizSelected === question.correctAnswer;
     const newScore = isCorrect ? quizScore + 1 : quizScore;
@@ -852,20 +885,28 @@ const Toolkit: React.FC = () => {
               {/* Actions Group (Live Class, Share & Download) */}
               <div className="flex items-center gap-2 flex-shrink-0">
                 <button
-                  onClick={() =>
-                    activeMission &&
-                    navigate("/live", {
-                      state: {
-                        missionId: activeMission.id,
-                        classId: activeMission.classId,
-                        missionTitle: activeMission.title,
-                        missionSummary: activeMission.content.summary,
-                      },
-                    })
-                  }
-                  disabled={!activeMission}
+                  onClick={() => {
+                    if (activeMission) {
+                      navigate("/live", {
+                        state: {
+                          missionId: activeMission.id,
+                          classId: activeMission.classId,
+                          missionTitle: activeMission.title,
+                          missionSummary: activeMission.content.summary,
+                        },
+                      });
+                    } else if (activeItem) {
+                      navigate("/live", {
+                        state: {
+                          missionTitle: activeItem.title,
+                          missionSummary: activeItem.summary ?? "",
+                        },
+                      });
+                    }
+                  }}
+                  disabled={!activeMission && !activeItem}
                   className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold text-sm transition-all shadow-sm ${
-                    activeMission
+                    activeMission || activeItem
                       ? "bg-[#3e2723] text-white hover:bg-[#4a2f2a]"
                       : "bg-[#3e2723]/10 text-[#3e2723]/50 cursor-not-allowed"
                   }`}
@@ -1028,28 +1069,86 @@ const Toolkit: React.FC = () => {
 
               {/* 3. TEST / QUIZ */}
               {viewMode === "TEST" && (
-                <div className="max-w-2xl mx-auto h-full flex items-center">
+                <div
+                  className={`max-w-2xl mx-auto w-full ${showQuizScore ? "overflow-auto py-8" : "h-full flex items-center"}`}
+                >
                   {!activeItem!.quiz || activeItem!.quiz.length === 0 ? (
                     <div className="text-center w-full">
                       <p>No quiz generated for this topic.</p>
                     </div>
                   ) : showQuizScore ? (
-                    <div className="bg-white rounded-2xl shadow-lg border border-[#3e2723]/20 p-8 md:p-12 text-center space-y-6 w-full">
-                      <h2 className="text-2xl font-bold text-[#3e2723]">Test Complete!</h2>
-                      <div className="text-6xl font-black text-[#001d3d] font-display">
-                        {quizScore} / {activeItem!.quiz.length}
+                    <div className="max-w-2xl mx-auto w-full space-y-8">
+                      <div className="bg-white rounded-2xl shadow-lg border border-[#3e2723]/20 p-8 md:p-12 text-center space-y-6 w-full">
+                        <h2 className="text-2xl font-bold text-[#3e2723]">Test Complete!</h2>
+                        <div className="text-6xl font-black text-[#001d3d] font-display">
+                          {quizScore} / {activeItem!.quiz.length}
+                        </div>
+                        <button
+                          onClick={() => {
+                            setShowQuizScore(false);
+                            setQuizScore(0);
+                            setQuizQuestionIdx(0);
+                            setQuizConceptStats({});
+                            setQuizUserAnswers([]);
+                            setQuizAiExplanations(null);
+                            setLoadingQuizExplanations(false);
+                          }}
+                          className="px-6 py-3 bg-[#001d3d] text-white rounded-xl font-bold"
+                        >
+                          Retry
+                        </button>
                       </div>
-                      <button
-                        onClick={() => {
-                          setShowQuizScore(false);
-                          setQuizScore(0);
-                          setQuizQuestionIdx(0);
-                          setQuizConceptStats({});
-                        }}
-                        className="px-6 py-3 bg-[#001d3d] text-white rounded-xl font-bold"
-                      >
-                        Retry
-                      </button>
+                      <div className="bg-white rounded-2xl shadow-lg border border-[#3e2723]/20 overflow-hidden w-full">
+                        <div className="bg-[#3e2723]/5 border-b border-[#3e2723]/10 px-6 py-4">
+                          <h3 className="text-xl font-extrabold text-[#3e2723] font-display">
+                            Review your answers
+                          </h3>
+                        </div>
+                        {loadingQuizExplanations ? (
+                          <div className="p-8 flex items-center justify-center gap-3 text-[#3e2723]/70">
+                            <Loader2 className="w-6 h-6 animate-spin" />
+                            <span>Getting brief explanations for each answer...</span>
+                          </div>
+                        ) : (
+                          <div className="divide-y divide-[#3e2723]/10">
+                            {activeItem!.quiz.map((q, i) => {
+                              const chosen = quizUserAnswers[i] ?? null;
+                              const isCorrect = chosen === q.correctAnswer;
+                              const explanation =
+                                quizAiExplanations?.[i] ??
+                                q.explanation ??
+                                "Review the material for this topic.";
+                              return (
+                                <div key={i} className="p-6 text-left">
+                                  <div className="flex items-start gap-3 mb-2">
+                                    {isCorrect ? (
+                                      <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
+                                    ) : (
+                                      <XCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
+                                    )}
+                                    <div className="min-w-0 flex-1">
+                                      <p className="font-bold text-[#3e2723] mb-1">
+                                        Question {i + 1}: {q.question}
+                                      </p>
+                                      <p className="text-[#3e2723]/80 text-sm">
+                                        Correct answer: {q.options[q.correctAnswer]}
+                                      </p>
+                                      {chosen !== null && !isCorrect && (
+                                        <p className="text-red-600/90 text-sm mt-0.5">
+                                          Your answer: {q.options[chosen]}
+                                        </p>
+                                      )}
+                                      <p className="text-[#3e2723]/70 text-sm mt-2">
+                                        {explanation}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                              );
+                            })}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   ) : (
                     <div className="bg-white rounded-2xl shadow-lg border border-[#3e2723]/20 overflow-hidden w-full">

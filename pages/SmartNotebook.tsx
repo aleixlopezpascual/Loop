@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useContext } from "react";
+import { useNavigate } from "react-router-dom";
 import {
   Save,
   Mic,
@@ -24,61 +25,134 @@ import {
   Minimize,
   Maximize2,
   Menu,
-  Upload,
-  ExternalLink,
+  Loader2,
+  Share2,
 } from "lucide-react";
 import { AppContext } from "../App";
-import { Note } from "../types";
-import { jsPDF } from "jspdf";
+import { AuthContext } from "../context/AuthContext";
+import { Note, CommunityNote } from "../types";
+import { generateStudyMaterial } from "../services/geminiService";
+import { isSupabaseConfigured } from "../services/supabase";
+import {
+  getNotebooks,
+  createNotebook,
+  updateNotebook,
+  deleteNotebook,
+  saveStudyGuide,
+  getStudyGuideByNotebookId,
+} from "../services/notebookService";
+import {
+  getCommunityNotes,
+  shareNotebookToCommunity,
+  likeCommunityNote,
+  unlikeCommunityNote,
+  getNotebookByCommunityNoteId,
+} from "../services/communityService";
+import { useAuth } from "../hooks/useAuth";
 
-// Mock Community Data
-const MOCK_POSTS = [
-  {
-    id: "1",
-    title: "Biology - Cell Structure Notes",
-    author: "Sarah J.",
-    likes: 124,
-    tags: ["Science", "Biology", "Grade 8"],
-    description: "Detailed notes on animal vs plant cells with diagrams.",
-  },
-  {
-    id: "2",
-    title: "Calculus I - Limits Cheat Sheet",
-    author: "Mike T.",
-    likes: 89,
-    tags: ["Math", "University", "Calculus"],
-    description: "Quick reference for limits and continuity theorems.",
-  },
-  {
-    id: "3",
-    title: "Ancient Rome History",
-    author: "Emma W.",
-    likes: 210,
-    tags: ["History", "Rome", "Grade 5"],
-    description: "Fun facts about gladiators and emperors!",
-  },
-  {
-    id: "4",
-    title: "Python Programming Basics",
-    author: "Dev A.",
-    likes: 156,
-    tags: ["CS", "Coding", "Beginner"],
-    description: "Variables, loops, and functions explained simply.",
-  },
-];
+/** Parse a data URL (e.g. from canvas or file) into mimeType and raw base64 data for Gemini. */
+function dataUrlToAttachment(dataUrl: string): { mimeType: string; data: string } | null {
+  const match = dataUrl.match(/^data:([^;]+);base64,(.+)$/);
+  if (!match) return null;
+  return { mimeType: match[1], data: match[2] };
+}
 
 const SmartNotebook: React.FC = () => {
-  const { state, addNote, deleteNote } = useContext(AppContext);
-  const { notebookHistory } = state;
+  const { user } = useContext(AuthContext);
+  const { role } = useAuth();
+  const { state, addNote, deleteNote, setNotebookHistory, setResult, setIsGenerating } =
+    useContext(AppContext);
+  const { notebookHistory, learningStyle, isGenerating } = state;
+  const navigate = useNavigate();
 
+  const isStudent = role === "STUDENT";
   const [activeTab, setActiveTab] = useState<"PERSONAL" | "COMMUNITY">("PERSONAL");
 
   // --- PERSONAL NOTEBOOK STATE ---
   const [noteContent, setNoteContent] = useState("");
   const [title, setTitle] = useState("");
   const [attachments, setAttachments] = useState<string[]>([]);
+  const [currentNoteId, setCurrentNoteId] = useState<string | null>(null); // for auto-save when editing
+  const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [isListening, setIsListening] = useState(false);
   const [showCanvas, setShowCanvas] = useState(false);
+
+  // Load notebooks from DB when user and Supabase are available
+  useEffect(() => {
+    if (!user || !isSupabaseConfigured) return;
+    getNotebooks(user.id)
+      .then((notes) => setNotebookHistory(notes))
+      .catch((err) => console.error("Failed to load notebooks", err));
+  }, [user?.id, setNotebookHistory]);
+
+  // Keep a ref to latest notebookHistory so auto-save can merge without stale closure
+  const notebookHistoryRef = useRef(notebookHistory);
+  notebookHistoryRef.current = notebookHistory;
+
+  const hasContent = title.trim() || noteContent.trim() || attachments.length > 0;
+
+  // Auto-save: create new note or update existing (debounced 2s). Only when user + Supabase.
+  useEffect(() => {
+    if (!user || !isSupabaseConfigured || !hasContent) return;
+
+    const dateStr = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    const existing = currentNoteId
+      ? notebookHistoryRef.current.find((n) => n.id === currentNoteId)
+      : null;
+    const payload = {
+      title: title || "Untitled Note",
+      date: existing?.date ?? dateStr,
+      content: noteContent,
+      attachments,
+    };
+
+    const t = setTimeout(() => {
+      setAutoSaveStatus("saving");
+      const onSaved = () => {
+        setAutoSaveStatus("saved");
+        setTimeout(() => setAutoSaveStatus("idle"), 2000);
+      };
+      if (currentNoteId) {
+        // Update existing note; if it doesn't exist in DB (e.g. old in-memory note), create instead
+        updateNotebook(user.id, currentNoteId, payload)
+          .then((updated) => {
+            const next = notebookHistoryRef.current.map((n) =>
+              n.id === currentNoteId ? updated : n
+            );
+            setNotebookHistory(next);
+            onSaved();
+          })
+          .catch(() => {
+            // Note may not exist in DB (e.g. from before persistence) — create as new and track it
+            createNotebook(user.id, payload)
+              .then((saved) => {
+                addNote(saved);
+                setCurrentNoteId(saved.id);
+                onSaved();
+              })
+              .catch((err) => {
+                console.error("Auto-save failed", err);
+                setAutoSaveStatus("idle");
+              });
+          });
+      } else {
+        // Create new note and track it so future edits auto-update
+        createNotebook(user.id, payload)
+          .then((saved) => {
+            addNote(saved);
+            setCurrentNoteId(saved.id);
+            onSaved();
+          })
+          .catch((err) => {
+            console.error("Auto-save create failed", err);
+            setAutoSaveStatus("idle");
+          });
+      }
+    }, 2000);
+
+    return () => clearTimeout(t);
+    // Omit setNotebookHistory/addNote so the 2s timer isn't reset on every parent re-render (they get new refs each time)
+  }, [currentNoteId, title, noteContent, attachments, user?.id, hasContent]);
 
   // Layout State
   const [isLargeView, setIsLargeView] = useState(false);
@@ -86,11 +160,22 @@ const SmartNotebook: React.FC = () => {
   const [viewingImage, setViewingImage] = useState<string | null>(null);
   const [showMobileHistory, setShowMobileHistory] = useState(false);
 
-  // Community State
-  const [communityPosts, setCommunityPosts] = useState(MOCK_POSTS);
-  const [showUploadModal, setShowUploadModal] = useState(false);
-  const [newPostTitle, setNewPostTitle] = useState("");
-  const [newPostDesc, setNewPostDesc] = useState("");
+  // Community State (DB-backed)
+  const [communityNotes, setCommunityNotes] = useState<CommunityNote[]>([]);
+  const [communitySearch, setCommunitySearch] = useState("");
+  const [communityLoading, setCommunityLoading] = useState(false);
+  const [communityError, setCommunityError] = useState<string | null>(null);
+  const [selectedCommunityNote, setSelectedCommunityNote] = useState<CommunityNote | null>(null);
+  const [viewedNoteContent, setViewedNoteContent] = useState<Note | null>(null);
+  const [loadingViewedNote, setLoadingViewedNote] = useState(false);
+  const [generatingGuideFromViewed, setGeneratingGuideFromViewed] = useState(false);
+  const [viewingCommunityImage, setViewingCommunityImage] = useState<string | null>(null);
+
+  // Share to Community modal (My Notes)
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [shareDescription, setShareDescription] = useState("");
+  const [shareTags, setShareTags] = useState("");
+  const [shareSubmitting, setShareSubmitting] = useState(false);
 
   const cameraInputRef = useRef<HTMLInputElement>(null);
   type SpeechRecognitionResultLike = {
@@ -217,124 +302,190 @@ const SmartNotebook: React.FC = () => {
     };
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!title && !noteContent && attachments.length === 0) return;
-    const newNote: Note = {
-      id: Date.now().toString(),
-      title: title || "Untitled Note",
-      date: new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }),
-      content: noteContent,
-      attachments: attachments,
-    };
-    addNote(newNote);
-    // Clear form
-    setTitle("");
-    setNoteContent("");
-    setAttachments([]);
+    const dateStr = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    if (user && isSupabaseConfigured) {
+      try {
+        const saved = await createNotebook(user.id, {
+          title: title || "Untitled Note",
+          date: dateStr,
+          content: noteContent,
+          attachments,
+        });
+        addNote(saved);
+        setCurrentNoteId(null);
+        setTitle("");
+        setNoteContent("");
+        setAttachments([]);
+      } catch {
+        alert("Failed to save note. Please try again.");
+      }
+    } else {
+      const newNote: Note = {
+        id: Date.now().toString(),
+        title: title || "Untitled Note",
+        date: dateStr,
+        content: noteContent,
+        attachments,
+      };
+      addNote(newNote);
+      setCurrentNoteId(null);
+      setTitle("");
+      setNoteContent("");
+      setAttachments([]);
+    }
   };
 
   const loadNote = (note: Note) => {
     setActiveTab("PERSONAL");
+    setCurrentNoteId(note.id);
     setTitle(note.title);
     setNoteContent(note.content);
     setAttachments(note.attachments);
     setShowMobileHistory(false);
   };
 
-  const handleDownloadPDF = () => {
-    if (state.userProfile.email) {
-      alert(`Sending a copy to ${state.userProfile.email} and downloading PDF...`);
-    } else {
-      alert(`Downloading PDF... (No email set in Settings)`);
-    }
-
-    const doc = new jsPDF();
-    doc.setFontSize(22);
-    doc.text(title || "Untitled Note", 10, 15);
-    doc.setFontSize(10);
-    doc.text(`Date: ${new Date().toLocaleDateString()}`, 10, 22);
-
-    let yPos = 35;
-
-    // 1. IMAGES FIRST (Matching UI Order)
-    if (attachments.length > 0) {
-      doc.setFontSize(14);
-      doc.text("Attachments", 10, yPos);
-      yPos += 10;
-
-      attachments.forEach((imgData, index) => {
-        // Add new page if not enough space (A4 height is ~297mm)
-        if (yPos > 240) {
-          doc.addPage();
-          yPos = 20;
-        }
-
-        try {
-          const imgProps = doc.getImageProperties(imgData);
-          // Scale to fit width (max 190mm)
-          const pdfWidth = 150;
-          const pdfHeight = (imgProps.height * pdfWidth) / imgProps.width;
-
-          // Check if image height fits
-          if (yPos + pdfHeight > 280) {
-            doc.addPage();
-            yPos = 20;
-          }
-
-          doc.addImage(imgData, "JPEG", 10, yPos, pdfWidth, pdfHeight);
-          yPos += pdfHeight + 10;
-        } catch (e) {
-          console.error("Error adding image to PDF", e);
-          doc.text(`[Image ${index + 1} could not be loaded]`, 10, yPos);
-          yPos += 10;
-        }
-      });
-
-      yPos += 10; // Spacer after images
-    }
-
-    // 2. TEXT CONTENT
-    if (noteContent) {
-      doc.setFontSize(14);
-      if (yPos > 270) {
-        doc.addPage();
-        yPos = 20;
+  const handleDeleteNote = async (note: Note) => {
+    if (user && isSupabaseConfigured) {
+      try {
+        await deleteNotebook(user.id, note.id);
+        deleteNote(note.id);
+      } catch {
+        alert("Failed to delete note. Please try again.");
       }
-      doc.text("Notes", 10, yPos);
-      yPos += 10;
-      doc.setFontSize(12);
-
-      const splitText = doc.splitTextToSize(noteContent, 180);
-
-      splitText.forEach((line: string) => {
-        if (yPos > 280) {
-          doc.addPage();
-          yPos = 20;
-        }
-        doc.text(line, 10, yPos);
-        yPos += 7; // Line height
-      });
+    } else {
+      deleteNote(note.id);
     }
-
-    doc.save(`${title || "Leko_Note"}.pdf`);
   };
 
-  const handleShareNote = () => {
-    if (!newPostTitle || !newPostDesc) return;
+  const loadCommunityFeed = React.useCallback(() => {
+    setCommunityLoading(true);
+    setCommunityError(null);
+    getCommunityNotes(user?.id ?? null)
+      .then(setCommunityNotes)
+      .catch((err) => {
+        console.error("Failed to load community notes", err);
+        setCommunityError("Failed to load community notes.");
+      })
+      .finally(() => setCommunityLoading(false));
+  }, [user?.id]);
 
-    const newPost = {
-      id: Date.now().toString(),
-      title: newPostTitle,
-      author: state.userProfile.name || "Student",
-      likes: 0,
-      tags: ["Community", "Shared"],
-      description: newPostDesc,
-    };
+  useEffect(() => {
+    if (activeTab === "COMMUNITY" || !isStudent) {
+      loadCommunityFeed();
+    }
+  }, [activeTab, isStudent, loadCommunityFeed]);
 
-    setCommunityPosts([newPost, ...communityPosts]);
-    setShowUploadModal(false);
-    setNewPostTitle("");
-    setNewPostDesc("");
+  const handleShareToCommunity = async () => {
+    const description = shareDescription.trim();
+    if (!currentNoteId || !user || !description) return;
+    setShareSubmitting(true);
+    try {
+      const tags = shareTags
+        .split(",")
+        .map((t) => t.trim())
+        .filter(Boolean);
+      await shareNotebookToCommunity(user.id, currentNoteId, {
+        title: title || "Untitled Note",
+        description,
+        tags,
+      });
+      setShowShareModal(false);
+      setShareDescription("");
+      setShareTags("");
+      loadCommunityFeed();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : "Failed to share to community.");
+    } finally {
+      setShareSubmitting(false);
+    }
+  };
+
+  const handleLikeToggle = async (note: CommunityNote) => {
+    if (!user) return;
+    try {
+      if (note.userLiked) {
+        await unlikeCommunityNote(user.id, note.id);
+      } else {
+        await likeCommunityNote(user.id, note.id);
+      }
+      loadCommunityFeed();
+    } catch {
+      // ignore
+    }
+  };
+
+  const openCommunityNoteViewer = (note: CommunityNote) => {
+    setSelectedCommunityNote(note);
+    setViewedNoteContent(null);
+    setLoadingViewedNote(true);
+  };
+
+  const closeCommunityNoteViewer = () => {
+    setSelectedCommunityNote(null);
+    setViewedNoteContent(null);
+    setLoadingViewedNote(false);
+    setViewingCommunityImage(null);
+  };
+
+  useEffect(() => {
+    if (!selectedCommunityNote) return;
+    getNotebookByCommunityNoteId(selectedCommunityNote.id)
+      .then((note) => setViewedNoteContent(note))
+      .catch(() => setViewedNoteContent(null))
+      .finally(() => setLoadingViewedNote(false));
+  }, [selectedCommunityNote?.id]);
+
+  const handleGenerateStudyGuideFromViewed = async () => {
+    if (!viewedNoteContent) return;
+    setGeneratingGuideFromViewed(true);
+    try {
+      if (user?.id) {
+        const existing = await getStudyGuideByNotebookId(user.id, viewedNoteContent.id);
+        if (existing) {
+          setResult(existing);
+          closeCommunityNoteViewer();
+          navigate("/toolkit");
+          return;
+        }
+      }
+      let content = "";
+      if (viewedNoteContent.title.trim()) content += `${viewedNoteContent.title.trim()}\n\n`;
+      if (viewedNoteContent.content.trim()) content += viewedNoteContent.content.trim();
+      if (!content.trim() && viewedNoteContent.attachments.length > 0) {
+        content =
+          "Analyze this image (which might be a photo of a notebook page or textbook) and extract key educational concepts.";
+      }
+      const attachmentParts = viewedNoteContent.attachments
+        .map(dataUrlToAttachment)
+        .filter((a): a is { mimeType: string; data: string } => a !== null);
+      let imageBase64: string | undefined;
+      let imageMimeType: string | undefined;
+      const restAttachments: Array<{ mimeType: string; data: string }> = [];
+      if (attachmentParts.length > 0) {
+        imageBase64 = attachmentParts[0].data;
+        imageMimeType = attachmentParts[0].mimeType;
+        for (let i = 1; i < attachmentParts.length; i++) restAttachments.push(attachmentParts[i]);
+      }
+      const result = await generateStudyMaterial(content, undefined, learningStyle, imageBase64, {
+        imageMimeType,
+        attachments: restAttachments.length > 0 ? restAttachments : undefined,
+      });
+      const resultWithId = { ...result, id: Date.now().toString(), timestamp: Date.now() };
+      setResult(resultWithId);
+      if (user) {
+        saveStudyGuide(user.id, resultWithId, viewedNoteContent.id).catch((err) =>
+          console.error("Failed to save study guide", err)
+        );
+      }
+      closeCommunityNoteViewer();
+      navigate("/toolkit");
+    } catch {
+      alert("Something went wrong generating the study guide. Please try again.");
+    } finally {
+      setGeneratingGuideFromViewed(false);
+    }
   };
 
   // --- CANVAS FUNCTIONS ---
@@ -479,8 +630,79 @@ const SmartNotebook: React.FC = () => {
     "#ffffff",
   ];
 
-  // --- COMMUNITY LOGIC ---
-  const filteredPosts = communityPosts;
+  const canTurnIntoStudyGuide =
+    title.trim().length > 0 || noteContent.trim().length > 0 || attachments.length > 0;
+
+  const handleTurnIntoStudyGuide = async () => {
+    if (!canTurnIntoStudyGuide) return;
+
+    setIsGenerating(true);
+    try {
+      // If this note already has a study guide in the DB, reuse it instead of regenerating
+      if (user?.id && currentNoteId) {
+        const existing = await getStudyGuideByNotebookId(user.id, currentNoteId);
+        if (existing) {
+          setResult(existing);
+          navigate("/toolkit");
+          return;
+        }
+      }
+
+      let content = "";
+      if (title.trim()) content += `${title.trim()}\n\n`;
+      if (noteContent.trim()) content += noteContent.trim();
+
+      if (!content.trim() && attachments.length > 0) {
+        content =
+          "Analyze this image (which might be a photo of a notebook page or textbook) and extract key educational concepts.";
+      }
+
+      const attachmentParts = attachments
+        .map(dataUrlToAttachment)
+        .filter((a): a is { mimeType: string; data: string } => a !== null);
+
+      let imageBase64: string | undefined;
+      let imageMimeType: string | undefined;
+      const restAttachments: Array<{ mimeType: string; data: string }> = [];
+      if (attachmentParts.length > 0) {
+        imageBase64 = attachmentParts[0].data;
+        imageMimeType = attachmentParts[0].mimeType;
+        for (let i = 1; i < attachmentParts.length; i++) {
+          restAttachments.push(attachmentParts[i]);
+        }
+      }
+
+      const result = await generateStudyMaterial(content, undefined, learningStyle, imageBase64, {
+        imageMimeType,
+        attachments: restAttachments.length > 0 ? restAttachments : undefined,
+      });
+      const resultWithId = { ...result, id: Date.now().toString(), timestamp: Date.now() };
+      setResult(resultWithId);
+      if (user) {
+        saveStudyGuide(user.id, resultWithId, currentNoteId ?? null).catch((err) =>
+          console.error("Failed to save study guide", err)
+        );
+      }
+      navigate("/toolkit");
+    } catch {
+      alert("Something went wrong with Leko! Please try again.");
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  const searchLower = communitySearch.trim().toLowerCase();
+  const filteredCommunityNotes = searchLower
+    ? communityNotes.filter(
+        (n) =>
+          n.title.toLowerCase().includes(searchLower) ||
+          n.description.toLowerCase().includes(searchLower) ||
+          n.tags.some((t) => t.toLowerCase().includes(searchLower))
+      )
+    : communityNotes;
+
+  const showPersonalView = isStudent && activeTab === "PERSONAL";
+  const showCommunityView = !isStudent || activeTab === "COMMUNITY";
 
   return (
     <div className="flex flex-col h-[calc(100vh-120px)] space-y-4">
@@ -495,25 +717,27 @@ const SmartNotebook: React.FC = () => {
         }
       `}</style>
 
-      {/* Top Navigation Tabs - No border */}
-      <div className="flex items-center gap-4 bg-white p-2 rounded-2xl w-fit shadow-sm mx-auto md:mx-0">
-        <button
-          onClick={() => setActiveTab("PERSONAL")}
-          className={`flex items-center gap-2 px-6 py-2 rounded-xl font-bold transition-all ${activeTab === "PERSONAL" ? "bg-blue-600 text-white shadow-md" : "text-[#3e2723]/60 hover:bg-slate-50"}`}
-        >
-          <PenTool size={18} /> My Notes
-        </button>
-        <button
-          onClick={() => setActiveTab("COMMUNITY")}
-          className={`flex items-center gap-2 px-6 py-2 rounded-xl font-bold transition-all ${activeTab === "COMMUNITY" ? "bg-blue-600 text-white shadow-md" : "text-[#3e2723]/60 hover:bg-slate-50"}`}
-        >
-          <Users size={18} /> Community
-        </button>
-      </div>
+      {/* Top Navigation Tabs - Only for students */}
+      {isStudent && (
+        <div className="flex items-center gap-4 bg-white p-2 rounded-2xl w-fit shadow-sm mx-auto md:mx-0">
+          <button
+            onClick={() => setActiveTab("PERSONAL")}
+            className={`flex items-center gap-2 px-6 py-2 rounded-xl font-bold transition-all ${activeTab === "PERSONAL" ? "bg-blue-600 text-white shadow-md" : "text-[#3e2723]/60 hover:bg-slate-50"}`}
+          >
+            <PenTool size={18} /> My Notes
+          </button>
+          <button
+            onClick={() => setActiveTab("COMMUNITY")}
+            className={`flex items-center gap-2 px-6 py-2 rounded-xl font-bold transition-all ${activeTab === "COMMUNITY" ? "bg-blue-600 text-white shadow-md" : "text-[#3e2723]/60 hover:bg-slate-50"}`}
+          >
+            <Users size={18} /> Community
+          </button>
+        </div>
+      )}
 
       <div className="flex flex-1 gap-6 p-4 rounded-3xl bg-white text-[#3e2723] overflow-hidden">
-        {/* Desktop Sidebar (Only relevant for Personal Notebook history) */}
-        {activeTab === "PERSONAL" && (
+        {/* Desktop Sidebar (Only for students, Personal tab) */}
+        {showPersonalView && (
           <div className="hidden md:flex flex-col w-64 bg-[#f0f2f5] border border-[#3e2723]/10 rounded-2xl overflow-hidden flex-shrink-0">
             <div className="p-4 bg-[#001d3d]/5 border-b border-[#3e2723]/10 flex justify-between items-center">
               <h3 className="font-bold text-[#3e2723] font-display flex items-center gap-2">
@@ -521,6 +745,7 @@ const SmartNotebook: React.FC = () => {
               </h3>
               <button
                 onClick={() => {
+                  setCurrentNoteId(null);
                   setTitle("");
                   setNoteContent("");
                   setAttachments([]);
@@ -546,7 +771,7 @@ const SmartNotebook: React.FC = () => {
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
-                      deleteNote(note.id);
+                      handleDeleteNote(note);
                     }}
                     className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-md opacity-0 group-hover:opacity-100 transition-all"
                   >
@@ -559,7 +784,7 @@ const SmartNotebook: React.FC = () => {
         )}
 
         {/* Mobile History Sidebar (Drawer) */}
-        {showMobileHistory && activeTab === "PERSONAL" && (
+        {showMobileHistory && showPersonalView && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-end md:hidden">
             <div className="w-80 h-full bg-white shadow-2xl p-4 animate-fade-in flex flex-col">
               <div className="flex justify-between items-center mb-6 border-b border-[#3e2723]/10 pb-4">
@@ -573,6 +798,7 @@ const SmartNotebook: React.FC = () => {
               </div>
               <button
                 onClick={() => {
+                  setCurrentNoteId(null);
                   setTitle("");
                   setNoteContent("");
                   setAttachments([]);
@@ -596,7 +822,7 @@ const SmartNotebook: React.FC = () => {
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        deleteNote(note.id);
+                        handleDeleteNote(note);
                       }}
                       className="p-1.5 text-red-400"
                     >
@@ -611,75 +837,106 @@ const SmartNotebook: React.FC = () => {
 
         {/* Main Content Area */}
         <div className="flex-1 flex flex-col space-y-4 min-w-0 relative">
-          {/* PERSONAL NOTEBOOK VIEW */}
-          {activeTab === "PERSONAL" && (
+          {/* PERSONAL NOTEBOOK VIEW (students only) */}
+          {showPersonalView && (
             <>
-              <div className="flex justify-between items-center">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <h1 className="text-3xl md:text-4xl font-extrabold text-[#3e2723] font-display">
+              <div className="flex flex-col gap-4 sm:gap-6">
+                <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+                  <div>
+                    <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#3e2723] font-display">
                       Smart <span className="text-[#001d3d]">Notebook</span>
                     </h1>
+                    <p className="text-[#3e2723]/60 font-display mt-1.5 text-sm md:text-base">
+                      Write, draw, or speak your ideas.
+                    </p>
                   </div>
-                  <p className="text-[#3e2723]/60 font-display mt-1 text-sm md:text-base">
-                    Write, draw, or speak your ideas.
-                  </p>
-                </div>
 
-                <div className="flex gap-2">
-                  {/* Mobile History Button */}
-                  <button
-                    onClick={() => setShowMobileHistory(true)}
-                    className="md:hidden flex items-center justify-center bg-[#f0f2f5] text-[#3e2723] p-3 rounded-xl hover:bg-[#e5e7eb] transition-all"
-                  >
-                    <Menu size={20} />
-                  </button>
-
-                  <button
-                    onClick={handleDownloadPDF}
-                    className="flex items-center gap-2 bg-[#f0f2f5] text-[#3e2723] px-4 py-3 rounded-xl font-bold hover:bg-[#e5e7eb] transition-all"
-                    title="Download PDF & Email"
-                  >
-                    <Download size={20} /> <span className="hidden lg:inline">PDF</span>
-                  </button>
-                  {/* Blue Save Button */}
-                  <button
-                    onClick={handleSave}
-                    className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-xl font-bold shadow-lg hover:bg-blue-700 transition-all"
-                  >
-                    <Save size={20} /> <span className="hidden sm:inline">Save</span>
-                  </button>
+                  <div className="flex flex-nowrap items-center gap-2 shrink-0">
+                    <button
+                      onClick={() => setShowMobileHistory(true)}
+                      className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg bg-[#f0f2f5] text-[#3e2723] hover:bg-[#e5e7eb] transition-colors shrink-0"
+                      aria-label="Open notes"
+                    >
+                      <Menu size={18} />
+                    </button>
+                    <button
+                      onClick={handleTurnIntoStudyGuide}
+                      disabled={!canTurnIntoStudyGuide || isGenerating}
+                      title={
+                        !canTurnIntoStudyGuide
+                          ? "Add some notes or a picture first."
+                          : "Turn into study guide"
+                      }
+                      className="flex items-center gap-1.5 h-9 px-3 rounded-lg font-bold text-sm bg-[#001d3d] text-white shadow-md hover:bg-[#002855] transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                    >
+                      {isGenerating ? (
+                        <Loader2 size={18} className="animate-spin shrink-0" />
+                      ) : (
+                        <BookOpen size={18} className="shrink-0" />
+                      )}
+                      <span className="whitespace-nowrap">
+                        {isGenerating ? "…" : "Study guide"}
+                      </span>
+                    </button>
+                    <button
+                      onClick={() => setShowShareModal(true)}
+                      disabled={!currentNoteId || !hasContent}
+                      title={
+                        !currentNoteId ? "Save your note first to share." : "Share to Community"
+                      }
+                      className="flex items-center gap-1.5 h-9 px-3 rounded-lg font-bold text-sm border border-[#3e2723]/20 bg-white text-[#3e2723] hover:bg-[#f8f9fa] transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                    >
+                      <Share2 size={18} className="shrink-0" />
+                      <span className="whitespace-nowrap">Share</span>
+                    </button>
+                    <button
+                      onClick={handleSave}
+                      title="Save note"
+                      className="flex items-center gap-1.5 h-9 px-3 rounded-lg font-bold text-sm bg-blue-600 text-white shadow-md hover:bg-blue-700 transition-all shrink-0"
+                    >
+                      <Save size={18} className="shrink-0" />
+                      <span className="whitespace-nowrap">
+                        {autoSaveStatus === "saving"
+                          ? "…"
+                          : autoSaveStatus === "saved"
+                            ? "Saved"
+                            : "Save"}
+                      </span>
+                    </button>
+                  </div>
                 </div>
               </div>
 
-              {/* Notebook Interface - No Border - Reduced Shadow - Hidden Scrollbar */}
-              <div className="flex-1 bg-white rounded-2xl shadow-sm overflow-hidden flex flex-col relative min-h-0">
-                {/* Toolbar - No Border */}
-                <div className="bg-[#f0f2f5] p-3 flex gap-2 pl-4 overflow-x-auto items-center no-scrollbar">
+              {/* Notebook Interface */}
+              <div className="flex-1 bg-[#fafafa] rounded-2xl border border-[#3e2723]/8 shadow-sm overflow-hidden flex flex-col relative min-h-0">
+                {/* Toolbar */}
+                <div className="bg-[#f0f2f5] px-4 py-3 flex gap-2 overflow-x-auto items-center no-scrollbar border-b border-[#3e2723]/8">
                   <button
                     onClick={toggleListening}
-                    className={`p-2 rounded-lg transition-colors flex items-center gap-2 ${isListening ? "bg-red-100 text-red-600" : "hover:bg-white text-[#3e2723]"}`}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${isListening ? "bg-red-100 text-red-600" : "text-[#3e2723] hover:bg-white"}`}
                   >
-                    {isListening ? <MicOff size={20} /> : <Mic size={20} />}
+                    {isListening ? <MicOff size={18} /> : <Mic size={18} />}
                     {isListening && (
-                      <span className="text-xs font-bold animate-pulse">Recording...</span>
+                      <span className="text-xs font-bold animate-pulse">Recording</span>
                     )}
                   </button>
 
-                  <div className="w-px bg-[#3e2723]/10 mx-2 h-6"></div>
+                  <div className="w-px h-6 bg-[#3e2723]/15" aria-hidden />
 
                   <button
                     onClick={() => setShowCanvas(true)}
-                    className={`p-2 rounded-lg transition-colors flex items-center gap-2 ${showCanvas ? "bg-[#001d3d] text-white" : "hover:bg-white text-[#3e2723]"}`}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${showCanvas ? "bg-[#001d3d] text-white" : "text-[#3e2723] hover:bg-white"}`}
                   >
-                    <Palette size={20} /> <span className="inline text-xs font-bold">Draw</span>
+                    <Palette size={18} />
+                    <span className="text-xs font-bold">Draw</span>
                   </button>
 
                   <button
                     onClick={() => cameraInputRef.current?.click()}
-                    className="p-2 hover:bg-white rounded-lg text-[#3e2723] transition-colors flex items-center gap-2"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-[#3e2723] hover:bg-white transition-colors"
+                    aria-label="Add photo"
                   >
-                    <Camera size={20} />
+                    <Camera size={18} />
                   </button>
 
                   <div className="flex-1"></div>
@@ -898,28 +1155,17 @@ const SmartNotebook: React.FC = () => {
             </>
           )}
 
-          {/* COMMUNITY VIEW */}
-          {activeTab === "COMMUNITY" && (
+          {/* COMMUNITY VIEW (students on Community tab, or teachers/parents) */}
+          {showCommunityView && (
             <div className="flex flex-col h-full overflow-hidden">
               <div className="flex flex-col gap-4 mb-4">
-                <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4">
-                  <div>
-                    <h1 className="text-4xl font-extrabold text-[#3e2723] font-display">
-                      <span className="text-[#001d3d]">Community</span> Feed
-                    </h1>
-                    <p className="text-[#3e2723]/60">See what other students are sharing.</p>
-                  </div>
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => setShowUploadModal(true)}
-                      className="bg-[#001d3d] text-white px-4 py-2 rounded-xl font-bold font-display shadow-md hover:bg-[#002855] flex items-center gap-2"
-                    >
-                      <Upload size={18} /> Share Notes
-                    </button>
-                  </div>
+                <div>
+                  <h1 className="text-4xl font-extrabold text-[#3e2723] font-display">
+                    <span className="text-[#001d3d]">Community</span> Feed
+                  </h1>
+                  <p className="text-[#3e2723]/60">See what other students are sharing.</p>
                 </div>
 
-                {/* Search Bar - No focus ring */}
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <Search className="text-[#3e2723]/40" size={20} />
@@ -927,18 +1173,33 @@ const SmartNotebook: React.FC = () => {
                   <input
                     type="text"
                     placeholder="Search topics..."
+                    value={communitySearch}
+                    onChange={(e) => setCommunitySearch(e.target.value)}
                     className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#f0f2f5] focus:bg-white focus:outline-none focus:ring-0 transition-all"
                   />
                 </div>
               </div>
 
               <div className="flex-1 overflow-y-auto pr-2 no-scrollbar">
-                {filteredPosts.length > 0 ? (
+                {communityError && (
+                  <div className="mb-4 rounded-xl bg-red-50 border border-red-100 text-red-700 text-sm px-4 py-2">
+                    {communityError}
+                  </div>
+                )}
+                {communityLoading ? (
+                  <div className="flex items-center justify-center py-12 gap-2 text-[#3e2723]/60">
+                    <Loader2 size={24} className="animate-spin" /> Loading…
+                  </div>
+                ) : filteredCommunityNotes.length > 0 ? (
                   <div className="grid md:grid-cols-2 gap-4">
-                    {filteredPosts.map((post) => (
+                    {filteredCommunityNotes.map((note) => (
                       <div
-                        key={post.id}
-                        className="bg-white rounded-2xl shadow-sm border border-[#3e2723]/10 p-6 hover:shadow-md transition-shadow cursor-pointer group"
+                        key={note.id}
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => openCommunityNoteViewer(note)}
+                        onKeyDown={(e) => e.key === "Enter" && openCommunityNoteViewer(note)}
+                        className="bg-white rounded-2xl shadow-sm border border-[#3e2723]/10 p-6 hover:shadow-md transition-shadow group cursor-pointer"
                       >
                         <div className="flex justify-between items-start mb-4">
                           <div className="bg-[#001d3d]/5 p-3 rounded-xl text-[#001d3d] group-hover:scale-110 transition-transform">
@@ -947,14 +1208,14 @@ const SmartNotebook: React.FC = () => {
                         </div>
 
                         <h3 className="text-xl font-bold text-[#3e2723] font-display mb-2">
-                          {post.title}
+                          {note.title}
                         </h3>
                         <p className="text-[#3e2723]/70 mb-4 line-clamp-2 text-sm">
-                          {post.description}
+                          {note.description}
                         </p>
 
                         <div className="flex flex-wrap gap-2 mb-6">
-                          {post.tags.map((tag) => (
+                          {note.tags.map((tag) => (
                             <span
                               key={tag}
                               className="flex items-center gap-1 text-xs font-bold text-[#001d3d] bg-[#001d3d]/10 px-2 py-1 rounded-md"
@@ -966,75 +1227,210 @@ const SmartNotebook: React.FC = () => {
 
                         <div className="flex items-center justify-between border-t border-[#3e2723]/10 pt-4">
                           <span className="text-sm font-medium text-[#3e2723]/60">
-                            by {post.author}
+                            by {note.authorName}
                           </span>
-                          <div className="flex items-center gap-1 text-red-500 font-bold text-sm">
-                            <Heart size={16} className="fill-current" /> {post.likes}
-                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleLikeToggle(note);
+                            }}
+                            disabled={!user}
+                            className="flex items-center gap-1 text-red-500 font-bold text-sm hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed"
+                          >
+                            <Heart size={16} className={note.userLiked ? "fill-current" : ""} />{" "}
+                            {note.likeCount}
+                          </button>
                         </div>
                       </div>
                     ))}
                   </div>
                 ) : (
                   <div className="text-center py-12 bg-gray-50 rounded-2xl border-2 border-dashed border-[#3e2723]/10">
-                    <p className="text-[#3e2723]/60 font-display">No posts found yet.</p>
+                    <p className="text-[#3e2723]/60 font-display">
+                      {communitySearch.trim() ? "No matching notes." : "No posts found yet."}
+                    </p>
                   </div>
                 )}
               </div>
-
-              {/* Upload Modal */}
-              {showUploadModal && (
-                <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4">
-                  <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl animate-fade-in">
-                    <h3 className="text-2xl font-bold text-[#3e2723] mb-4 font-display">
-                      Share Your Notes
-                    </h3>
-                    <div className="space-y-4">
-                      <div>
-                        <label className="block text-sm font-bold text-[#3e2723] mb-1">
-                          Topic Title
-                        </label>
-                        <input
-                          type="text"
-                          className="w-full p-3 border rounded-xl"
-                          placeholder="e.g. History Summary"
-                          value={newPostTitle}
-                          onChange={(e) => setNewPostTitle(e.target.value)}
-                        />
-                      </div>
-                      <div>
-                        <label className="block text-sm font-bold text-[#3e2723] mb-1">
-                          Description
-                        </label>
-                        <textarea
-                          className="w-full p-3 border rounded-xl h-24 resize-none"
-                          placeholder="Describe what's in your notes..."
-                          value={newPostDesc}
-                          onChange={(e) => setNewPostDesc(e.target.value)}
-                        />
-                      </div>
-                      <div className="flex justify-end gap-2 mt-4">
-                        <button
-                          onClick={() => setShowUploadModal(false)}
-                          className="px-4 py-2 text-[#3e2723] hover:bg-gray-100 rounded-lg font-bold"
-                        >
-                          Cancel
-                        </button>
-                        <button
-                          onClick={handleShareNote}
-                          className="px-6 py-2 bg-[#001d3d] text-white rounded-lg font-bold hover:bg-[#002855]"
-                        >
-                          Post
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              )}
             </div>
           )}
         </div>
       </div>
+
+      {/* Share to Community modal (My Notes) */}
+      {showShareModal && (
+        <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl animate-fade-in">
+            <h3 className="text-2xl font-bold text-[#3e2723] mb-4 font-display">
+              Share to Community
+            </h3>
+            <p className="text-sm text-[#3e2723]/70 mb-2">
+              Title: <strong>{title || "Untitled Note"}</strong>
+            </p>
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-bold text-[#3e2723] mb-1">
+                  Description (required)
+                </label>
+                <textarea
+                  className="w-full p-3 border rounded-xl h-24 resize-none"
+                  placeholder="Describe what's in your notes..."
+                  value={shareDescription}
+                  onChange={(e) => setShareDescription(e.target.value)}
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-bold text-[#3e2723] mb-1">
+                  Tags (optional, comma-separated)
+                </label>
+                <input
+                  type="text"
+                  className="w-full p-3 border rounded-xl"
+                  placeholder="e.g. Science, Grade 8"
+                  value={shareTags}
+                  onChange={(e) => setShareTags(e.target.value)}
+                />
+              </div>
+              <div className="flex justify-end gap-2 mt-4">
+                <button
+                  onClick={() => {
+                    setShowShareModal(false);
+                    setShareDescription("");
+                    setShareTags("");
+                  }}
+                  disabled={shareSubmitting}
+                  className="px-4 py-2 text-[#3e2723] hover:bg-gray-100 rounded-lg font-bold"
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={handleShareToCommunity}
+                  disabled={!shareDescription.trim() || shareSubmitting}
+                  className="px-6 py-2 bg-[#001d3d] text-white rounded-lg font-bold hover:bg-[#002855] disabled:opacity-50"
+                >
+                  {shareSubmitting ? "Sharing…" : "Share"}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Community note viewer modal (read-only) */}
+      {selectedCommunityNote && (
+        <div
+          className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4"
+          onClick={closeCommunityNoteViewer}
+        >
+          <div
+            className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col animate-fade-in"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between p-4 border-b border-[#3e2723]/10 shrink-0">
+              <h3 className="text-xl font-bold text-[#3e2723] font-display truncate pr-4">
+                {selectedCommunityNote.title}
+              </h3>
+              <button
+                type="button"
+                onClick={closeCommunityNoteViewer}
+                className="p-2 rounded-lg hover:bg-[#f0f2f5] text-[#3e2723]"
+                aria-label="Close"
+              >
+                <X size={24} />
+              </button>
+            </div>
+            <div className="p-4 overflow-y-auto flex-1 min-h-0">
+              {loadingViewedNote ? (
+                <div className="flex items-center justify-center py-12 gap-2 text-[#3e2723]/60">
+                  <Loader2 size={24} className="animate-spin" /> Loading note…
+                </div>
+              ) : viewedNoteContent ? (
+                <div className="space-y-4">
+                  <p className="text-sm text-[#3e2723]/60">
+                    by {selectedCommunityNote.authorName} · {viewedNoteContent.date}
+                  </p>
+                  {selectedCommunityNote.description && (
+                    <p className="text-[#3e2723] text-base leading-relaxed">
+                      {selectedCommunityNote.description}
+                    </p>
+                  )}
+                  {viewedNoteContent.attachments.length > 0 && (
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                      {viewedNoteContent.attachments.map((src, i) => (
+                        <button
+                          key={i}
+                          type="button"
+                          onClick={() => setViewingCommunityImage(src)}
+                          className="rounded-lg overflow-hidden w-full aspect-square bg-[#f0f2f5] p-0 border-0 cursor-pointer focus:ring-2 focus:ring-[#001d3d] focus:ring-offset-2"
+                        >
+                          <img src={src} alt="" className="w-full h-full object-cover" />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {viewingCommunityImage && (
+                    <div
+                      className="fixed inset-0 z-[70] bg-black/95 flex items-center justify-center animate-fade-in"
+                      onClick={() => setViewingCommunityImage(null)}
+                    >
+                      <button
+                        type="button"
+                        className="absolute top-4 right-4 text-white/70 hover:text-white z-10 p-2 rounded-full hover:bg-white/10 transition-colors"
+                        onClick={() => setViewingCommunityImage(null)}
+                        aria-label="Close"
+                      >
+                        <X size={32} />
+                      </button>
+                      <img
+                        src={viewingCommunityImage}
+                        alt="Expanded view"
+                        className="max-w-[100vw] max-h-[100vh] object-contain shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                      />
+                    </div>
+                  )}
+                  {viewedNoteContent.content ? (
+                    <pre className="whitespace-pre-wrap font-sans text-[#3e2723] text-base leading-relaxed bg-[#f8f9fa] rounded-xl p-4">
+                      {viewedNoteContent.content}
+                    </pre>
+                  ) : (
+                    !viewedNoteContent.attachments.length && (
+                      <p className="text-[#3e2723]/50 italic">No text content.</p>
+                    )
+                  )}
+                  <div className="pt-4 border-t border-[#3e2723]/10">
+                    <button
+                      type="button"
+                      onClick={handleGenerateStudyGuideFromViewed}
+                      disabled={
+                        generatingGuideFromViewed ||
+                        (!viewedNoteContent.content.trim() &&
+                          viewedNoteContent.attachments.length === 0)
+                      }
+                      className="flex items-center gap-2 w-full sm:w-auto justify-center bg-[#001d3d] text-white px-4 py-3 rounded-xl font-bold shadow-md hover:bg-[#002855] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                    >
+                      {generatingGuideFromViewed ? (
+                        <>
+                          <Loader2 size={20} className="animate-spin shrink-0" />
+                          Generating study guide…
+                        </>
+                      ) : (
+                        <>
+                          <BookOpen size={20} className="shrink-0" />
+                          Generate study guide from this note
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <p className="text-[#3e2723]/60">Could not load this note.</p>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
