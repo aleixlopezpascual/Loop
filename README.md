@@ -37,6 +37,7 @@ Besides AI-generated content, Leko has a **notebook** where you can:
 - **Draw** (canvas with colors and brush sizes, then insert into the note)
 - **Add photos** (camera or upload)
 - **Record your voice** so the browser transcribes it into the note (when supported)
+- **Move and resize** images and drawings in the note (drag to reposition, resize from the corners)
 
 Notes **auto-save** after 2 seconds of no typing when you’re logged in and Supabase is configured (title, body, or attachments). You can also save manually, export as PDF, or (in the Community tab) share with others.
 
@@ -105,5 +106,6 @@ To put Leko online quickly: use **Firebase Hosting** (recommended for Google hac
 For developers and contributors: **architecture, routes, state, AI integration**, and conventions are documented in the **[docs](docs/)** folder.
 
 - **[docs/CODEBASE.md](docs/CODEBASE.md)** – Architecture, routes, state, conventions (start here).
+- **[docs/SMART-NOTEBOOK.md](docs/SMART-NOTEBOOK.md)** – Smart Notebook data model (Note, AttachmentItem), drag/resize of images and drawings, auto-save, and Community/study guide integration.
 - **[docs/MODELS.md](docs/MODELS.md)** – Gemini models used (text and Live), env overrides, and fallback order.
 - **[docs/LIVE-CLASS.md](docs/LIVE-CLASS.md)** – Ask Leko (voice and text) behavior and barge-in (interruption) handling.

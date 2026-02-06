@@ -82,12 +82,21 @@ export interface LekoResponse {
   timestamp: number;
 }
 
+/** Single attachment (image/drawing) with optional position and size for editor. */
+export interface AttachmentItem {
+  src: string;
+  width?: number;
+  height?: number;
+  x?: number;
+  y?: number;
+}
+
 export interface Note {
   id: string;
   title: string;
   date: string;
   content: string;
-  attachments: string[];
+  attachments: AttachmentItem[];
 }
 
 export interface FlashcardDeck {

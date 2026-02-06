@@ -1,5 +1,10 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
-import type { CommunityNote, Note } from "../types";
+import type { CommunityNote, Note, AttachmentItem } from "../types";
+
+function normalizeAttachment(item: string | AttachmentItem): AttachmentItem {
+  if (typeof item === "string") return { src: item };
+  return item?.src != null ? item : { src: "" };
+}
 
 type CommunityNoteRow = {
   id: string;
@@ -175,13 +180,15 @@ export async function getNotebookByCommunityNoteId(communityNoteId: string): Pro
     title: string;
     date: string;
     content: string;
-    attachments: string[];
+    attachments: (string | AttachmentItem)[];
   };
+  const raw = Array.isArray(r.attachments) ? r.attachments : [];
+  const attachments = raw.map(normalizeAttachment).filter((a) => a.src.length > 0);
   return {
     id: r.id,
     title: r.title,
     date: r.date,
     content: r.content ?? "",
-    attachments: Array.isArray(r.attachments) ? r.attachments : [],
+    attachments,
   };
 }

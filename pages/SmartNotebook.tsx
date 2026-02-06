@@ -28,9 +28,10 @@ import {
   Loader2,
   Share2,
 } from "lucide-react";
+import { Rnd } from "react-rnd";
 import { AppContext } from "../App";
 import { AuthContext } from "../context/AuthContext";
-import { Note, CommunityNote } from "../types";
+import { Note, CommunityNote, AttachmentItem } from "../types";
 import { generateStudyMaterial } from "../services/geminiService";
 import { isSupabaseConfigured } from "../services/supabase";
 import {
@@ -71,7 +72,7 @@ const SmartNotebook: React.FC = () => {
   // --- PERSONAL NOTEBOOK STATE ---
   const [noteContent, setNoteContent] = useState("");
   const [title, setTitle] = useState("");
-  const [attachments, setAttachments] = useState<string[]>([]);
+  const [attachments, setAttachments] = useState<AttachmentItem[]>([]);
   const [currentNoteId, setCurrentNoteId] = useState<string | null>(null); // for auto-save when editing
   const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [isListening, setIsListening] = useState(false);
@@ -263,12 +264,28 @@ const SmartNotebook: React.FC = () => {
     }
   };
 
+  const DEFAULT_ATTACHMENT_SIZE = 200;
+  const DEFAULT_ATTACHMENT_GAP = 220;
+
+  const getDefaultPosition = (index: number) => ({
+    x: (index % 3) * DEFAULT_ATTACHMENT_GAP,
+    y: Math.floor(index / 3) * DEFAULT_ATTACHMENT_GAP,
+  });
+
   const handleCameraCapture = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (e.target.files && e.target.files[0]) {
       const reader = new FileReader();
       reader.onload = () => {
         if (reader.result) {
-          setAttachments((prev) => [...prev, reader.result as string]);
+          const src = reader.result as string;
+          setAttachments((prev) => {
+            const index = prev.length;
+            const { x, y } = getDefaultPosition(index);
+            return [
+              ...prev,
+              { src, width: DEFAULT_ATTACHMENT_SIZE, height: DEFAULT_ATTACHMENT_SIZE, x, y },
+            ];
+          });
         }
       };
       reader.readAsDataURL(e.target.files[0]);
@@ -281,12 +298,12 @@ const SmartNotebook: React.FC = () => {
 
   // Permanently rotate image 90 deg and update state
   const rotateImage = (index: number) => {
-    const src = attachments[index];
+    const item = attachments[index];
+    if (!item) return;
     const img = new Image();
-    img.src = src;
+    img.src = item.src;
     img.onload = () => {
       const canvas = document.createElement("canvas");
-      // Swap dimensions
       canvas.width = img.height;
       canvas.height = img.width;
       const ctx = canvas.getContext("2d");
@@ -294,10 +311,8 @@ const SmartNotebook: React.FC = () => {
         ctx.translate(canvas.width / 2, canvas.height / 2);
         ctx.rotate((90 * Math.PI) / 180);
         ctx.drawImage(img, -img.width / 2, -img.height / 2);
-        const newBase64 = canvas.toDataURL();
-        const newAttachments = [...attachments];
-        newAttachments[index] = newBase64;
-        setAttachments(newAttachments);
+        const newSrc = canvas.toDataURL();
+        setAttachments((prev) => prev.map((a, i) => (i === index ? { ...a, src: newSrc } : a)));
       }
     };
   };
@@ -458,6 +473,7 @@ const SmartNotebook: React.FC = () => {
           "Analyze this image (which might be a photo of a notebook page or textbook) and extract key educational concepts.";
       }
       const attachmentParts = viewedNoteContent.attachments
+        .map((a) => a.src)
         .map(dataUrlToAttachment)
         .filter((a): a is { mimeType: string; data: string } => a !== null);
       let imageBase64: string | undefined;
@@ -614,7 +630,20 @@ const SmartNotebook: React.FC = () => {
     const canvas = canvasRef.current;
     if (canvas) {
       const dataUrl = canvas.toDataURL();
-      setAttachments((prev) => [...prev, dataUrl]);
+      setAttachments((prev) => {
+        const index = prev.length;
+        const { x, y } = getDefaultPosition(index);
+        return [
+          ...prev,
+          {
+            src: dataUrl,
+            width: DEFAULT_ATTACHMENT_SIZE,
+            height: DEFAULT_ATTACHMENT_SIZE,
+            x,
+            y,
+          },
+        ];
+      });
       closeCanvas();
     }
   };
@@ -658,6 +687,7 @@ const SmartNotebook: React.FC = () => {
       }
 
       const attachmentParts = attachments
+        .map((a) => a.src)
         .map(dataUrlToAttachment)
         .filter((a): a is { mimeType: string; data: string } => a !== null);
 
@@ -963,53 +993,102 @@ const SmartNotebook: React.FC = () => {
                       className="w-full text-3xl font-bold bg-transparent border-none focus:ring-0 focus:outline-none appearance-none placeholder-[#3e2723]/30 text-[#3e2723] mb-4 font-display"
                     />
 
-                    {/* Embedded Attachments (Drawings/Images) */}
-                    {attachments.length > 0 && (
-                      <div
-                        className={`grid gap-4 mb-6 transition-all ${isLargeView ? "grid-cols-1" : "grid-cols-3 sm:grid-cols-4 md:grid-cols-6"}`}
-                      >
-                        {attachments.map((src, index) => (
+                    {/* Embedded Attachments (Drawings/Images) – draggable and resizable */}
+                    {attachments.length > 0 &&
+                      (() => {
+                        const positions = attachments.map((item, index) => {
+                          const x = item.x ?? getDefaultPosition(index).x;
+                          const y = item.y ?? getDefaultPosition(index).y;
+                          const w = item.width ?? DEFAULT_ATTACHMENT_SIZE;
+                          const h = item.height ?? DEFAULT_ATTACHMENT_SIZE;
+                          return { x, y, w, h };
+                        });
+                        const contentHeight = Math.max(...positions.map((p) => p.y + p.h), 0);
+                        const containerHeight = contentHeight + 16;
+                        return (
                           <div
-                            key={index}
-                            className={`relative group bg-white rounded-lg overflow-hidden shadow-sm cursor-pointer ${isLargeView ? "w-full" : "aspect-square"}`}
-                            onClick={() => setViewingImage(src)}
+                            className="relative mb-4"
+                            style={{ minWidth: "100%", height: containerHeight }}
                           >
-                            <img
-                              src={src}
-                              alt="Attachment"
-                              className={`w-full object-contain ${isLargeView ? "" : "h-full object-cover"}`}
-                            />
-
-                            {/* Hover Overlay */}
-                            <div className="absolute inset-0 flex items-center justify-center bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity">
-                              <Maximize2 className="text-white drop-shadow-md" size={24} />
-                            </div>
-
-                            <div className="absolute top-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  rotateImage(index);
-                                }}
-                                className="bg-white/80 hover:bg-white text-[#001d3d] rounded-full p-1.5 shadow-sm"
-                                title="Rotate 90°"
-                              >
-                                <RotateCw size={14} />
-                              </button>
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  removeAttachment(index);
-                                }}
-                                className="bg-red-500 hover:bg-red-600 text-white rounded-full p-1.5 shadow-sm"
-                              >
-                                <X size={14} />
-                              </button>
-                            </div>
+                            {attachments.map((item, index) => {
+                              const { x, y, w, h } = positions[index];
+                              return (
+                                <Rnd
+                                  key={index}
+                                  position={{ x, y }}
+                                  size={{ width: w, height: h }}
+                                  bounds="parent"
+                                  minWidth={80}
+                                  minHeight={80}
+                                  maxWidth={600}
+                                  maxHeight={400}
+                                  onDragStop={(_e, d) => {
+                                    setAttachments((prev) =>
+                                      prev.map((a, i) =>
+                                        i === index ? { ...a, x: d.x, y: d.y } : a
+                                      )
+                                    );
+                                  }}
+                                  onResizeStop={(_e, _dir, ref, _delta, position) => {
+                                    setAttachments((prev) =>
+                                      prev.map((a, i) =>
+                                        i === index
+                                          ? {
+                                              ...a,
+                                              width: ref.offsetWidth,
+                                              height: ref.offsetHeight,
+                                              x: position.x,
+                                              y: position.y,
+                                            }
+                                          : a
+                                      )
+                                    );
+                                  }}
+                                  className="group bg-white rounded-lg overflow-hidden shadow-sm cursor-move border border-[#3e2723]/10"
+                                  dragGrid={[10, 10]}
+                                  resizeGrid={[10, 10]}
+                                >
+                                  <div
+                                    className="w-full h-full flex items-center justify-center cursor-pointer"
+                                    onClick={() => setViewingImage(item.src)}
+                                  >
+                                    <img
+                                      src={item.src}
+                                      alt="Attachment"
+                                      className="max-w-full max-h-full w-auto h-auto object-contain pointer-events-none"
+                                      draggable={false}
+                                    />
+                                  </div>
+                                  <div className="absolute inset-0 flex items-center justify-center bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
+                                    <Maximize2 className="text-white drop-shadow-md" size={24} />
+                                  </div>
+                                  <div className="absolute top-1 right-1 flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity z-10">
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        rotateImage(index);
+                                      }}
+                                      className="bg-white/80 hover:bg-white text-[#001d3d] rounded-full p-1.5 shadow-sm"
+                                      title="Rotate 90°"
+                                    >
+                                      <RotateCw size={14} />
+                                    </button>
+                                    <button
+                                      onClick={(e) => {
+                                        e.stopPropagation();
+                                        removeAttachment(index);
+                                      }}
+                                      className="bg-red-500 hover:bg-red-600 text-white rounded-full p-1.5 shadow-sm"
+                                    >
+                                      <X size={14} />
+                                    </button>
+                                  </div>
+                                </Rnd>
+                              );
+                            })}
                           </div>
-                        ))}
-                      </div>
-                    )}
+                        );
+                      })()}
 
                     <textarea
                       value={noteContent}
@@ -1359,14 +1438,14 @@ const SmartNotebook: React.FC = () => {
                   )}
                   {viewedNoteContent.attachments.length > 0 && (
                     <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-                      {viewedNoteContent.attachments.map((src, i) => (
+                      {viewedNoteContent.attachments.map((item, i) => (
                         <button
                           key={i}
                           type="button"
-                          onClick={() => setViewingCommunityImage(src)}
+                          onClick={() => setViewingCommunityImage(item.src)}
                           className="rounded-lg overflow-hidden w-full aspect-square bg-[#f0f2f5] p-0 border-0 cursor-pointer focus:ring-2 focus:ring-[#001d3d] focus:ring-offset-2"
                         >
-                          <img src={src} alt="" className="w-full h-full object-cover" />
+                          <img src={item.src} alt="" className="w-full h-full object-cover" />
                         </button>
                       ))}
                     </div>

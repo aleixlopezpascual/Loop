@@ -1,5 +1,5 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
-import type { Note } from "../types";
+import type { Note, AttachmentItem } from "../types";
 import type { LekoResponse } from "../types";
 
 type NotebookRow = {
@@ -8,17 +8,24 @@ type NotebookRow = {
   title: string;
   date: string;
   content: string;
-  attachments: string[];
+  attachments: (string | AttachmentItem)[];
   created_at: number;
 };
 
+function normalizeAttachment(item: string | AttachmentItem): AttachmentItem {
+  if (typeof item === "string") return { src: item };
+  return item?.src != null ? item : { src: "" };
+}
+
 function rowToNote(row: NotebookRow): Note {
+  const raw = Array.isArray(row.attachments) ? row.attachments : [];
+  const attachments = raw.map(normalizeAttachment).filter((a) => a.src.length > 0);
   return {
     id: row.id,
     title: row.title,
     date: row.date,
     content: row.content ?? "",
-    attachments: Array.isArray(row.attachments) ? row.attachments : [],
+    attachments,
   };
 }
 
@@ -35,7 +42,7 @@ export async function getNotebooks(userId: string): Promise<Note[]> {
 
 export async function createNotebook(
   userId: string,
-  note: { title: string; date: string; content: string; attachments: string[] }
+  note: { title: string; date: string; content: string; attachments: AttachmentItem[] }
 ): Promise<Note> {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error("Supabase is not configured.");
@@ -60,7 +67,7 @@ export async function createNotebook(
 export async function updateNotebook(
   userId: string,
   id: string,
-  note: { title: string; date: string; content: string; attachments: string[] }
+  note: { title: string; date: string; content: string; attachments: AttachmentItem[] }
 ): Promise<Note> {
   if (!isSupabaseConfigured || !supabase) {
     throw new Error("Supabase is not configured.");
