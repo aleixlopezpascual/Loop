@@ -106,6 +106,7 @@ To put Leko online quickly: use **Firebase Hosting** (recommended for Google hac
 For developers and contributors: **architecture, routes, state, AI integration**, and conventions are documented in the **[docs](docs/)** folder.
 
 - **[docs/CODEBASE.md](docs/CODEBASE.md)** – Architecture, routes, state, conventions (start here).
+- **[docs/PARENT-TEACHER-CHAT.md](docs/PARENT-TEACHER-CHAT.md)** – Parent–teacher chat: threads, messages, delete conversation (same UI as My Notes), service API, and tests.
 - **[docs/SMART-NOTEBOOK.md](docs/SMART-NOTEBOOK.md)** – Smart Notebook data model (Note, AttachmentItem), drag/resize of images and drawings, auto-save, and Community/study guide integration.
 - **[docs/MODELS.md](docs/MODELS.md)** – Gemini models used (text and Live), env overrides, and fallback order.
 - **[docs/LIVE-CLASS.md](docs/LIVE-CLASS.md)** – Ask Leko (voice and text) behavior and barge-in (interruption) handling.

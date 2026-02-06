@@ -11,11 +11,16 @@ import {
   Send,
   Loader2,
   StopCircle,
+  Trash2,
 } from "lucide-react";
 import Pet from "../components/Pet";
 import { LiveSession } from "../types";
 import { useAuth } from "../hooks/useAuth";
-import { createLiveSession, getLiveSessionsByUser } from "../services/classroomService";
+import {
+  createLiveSession,
+  deleteLiveSessionById,
+  getLiveSessionsByUser,
+} from "../services/classroomService";
 import { summarizeLiveSession, askLekoText } from "../services/geminiService";
 
 type SpeechRecognitionResultLike = {
@@ -57,6 +62,9 @@ const LiveClass: React.FC = () => {
     Array<{ role: "student" | "leko"; text: string }>
   >([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
+  const [confirmDeleteSessionId, setConfirmDeleteSessionId] = useState<string | null>(null);
+  const [isDeletingSessionId, setIsDeletingSessionId] = useState<string | null>(null);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   const [mode, setMode] = useState<"voice" | "text">("voice");
   const [textMessages, setTextMessages] = useState<Array<{ role: "user" | "model"; text: string }>>(
@@ -630,6 +638,29 @@ const LiveClass: React.FC = () => {
 
   const selectedSession = liveSessions.find((session) => session.id === selectedSessionId) ?? null;
   const isDetailView = Boolean(sessionIdParam);
+  const sessionToConfirmDelete = liveSessions.find((s) => s.id === confirmDeleteSessionId) ?? null;
+
+  const handleConfirmDelete = async () => {
+    if (!confirmDeleteSessionId || isDeletingSessionId) return;
+    setDeleteError(null);
+    setIsDeletingSessionId(confirmDeleteSessionId);
+    try {
+      await deleteLiveSessionById(confirmDeleteSessionId);
+      setLiveSessions((prev) => prev.filter((s) => s.id !== confirmDeleteSessionId));
+      setConfirmDeleteSessionId(null);
+      setSelectedSessionId(null);
+      navigate("/live");
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : "Could not delete this class.");
+    } finally {
+      setIsDeletingSessionId(null);
+    }
+  };
+
+  const handleCancelDelete = () => {
+    setConfirmDeleteSessionId(null);
+    setDeleteError(null);
+  };
 
   const handleSendText = async () => {
     const trimmed = textInput.trim();
@@ -798,7 +829,7 @@ const LiveClass: React.FC = () => {
                   : "border-[#3e2723]/5 hover:border-[#001d3d]/20"
               }`}
             >
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="text-sm font-bold text-[#3e2723] truncate">{session.topic}</p>
                 <div className="flex items-center gap-2 text-[10px] text-[#3e2723]/60">
                   <span className="flex items-center gap-1">
@@ -814,6 +845,17 @@ const LiveClass: React.FC = () => {
                   </p>
                 )}
               </div>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setConfirmDeleteSessionId(session.id);
+                }}
+                className="p-1.5 rounded-md text-red-500 hover:text-red-600 hover:bg-red-50 flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                aria-label="Delete class"
+              >
+                <Trash2 size={14} />
+              </button>
             </div>
           ))}
         </div>
@@ -821,7 +863,44 @@ const LiveClass: React.FC = () => {
 
       {/* Main Live Class Area */}
       <div className="flex-1 bg-white rounded-2xl border border-[#3e2723]/10 relative px-6 py-8">
-        {isDetailView ? (
+        {confirmDeleteSessionId ? (
+          <div className="w-full min-w-0 max-w-3xl mx-auto flex flex-col gap-6 text-left">
+            <p className="text-sm font-semibold text-[#3e2723]">
+              Are you sure you want to delete this live class? This cannot be undone.
+            </p>
+            {sessionToConfirmDelete && (
+              <p className="text-base font-bold text-[#3e2723] break-words">
+                {sessionToConfirmDelete.topic}
+              </p>
+            )}
+            {deleteError && (
+              <p className="text-sm text-red-600" role="alert">
+                {deleteError}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={handleConfirmDelete}
+                disabled={!!isDeletingSessionId}
+                className="px-4 py-2 rounded-xl font-bold text-sm bg-red-600 text-white hover:bg-red-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2"
+              >
+                {isDeletingSessionId === confirmDeleteSessionId ? (
+                  <Loader2 size={16} className="animate-spin" />
+                ) : null}
+                Confirm delete
+              </button>
+              <button
+                type="button"
+                onClick={handleCancelDelete}
+                disabled={!!isDeletingSessionId}
+                className="px-4 py-2 rounded-xl font-bold text-sm border border-[#3e2723]/20 text-[#3e2723] hover:bg-[#f0f2f5] disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : isDetailView ? (
           <div className="w-full min-w-0 max-w-3xl mx-auto flex flex-col gap-6 text-left">
             <button
               onClick={() => navigate("/live")}

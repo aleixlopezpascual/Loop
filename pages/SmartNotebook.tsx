@@ -77,6 +77,8 @@ const SmartNotebook: React.FC = () => {
   const [autoSaveStatus, setAutoSaveStatus] = useState<"idle" | "saving" | "saved">("idle");
   const [isListening, setIsListening] = useState(false);
   const [showCanvas, setShowCanvas] = useState(false);
+  const [pendingDeleteNoteId, setPendingDeleteNoteId] = useState<string | null>(null);
+  const [deletingNoteId, setDeletingNoteId] = useState<string | null>(null);
 
   // Load notebooks from DB when user and Supabase are available
   useEffect(() => {
@@ -362,15 +364,28 @@ const SmartNotebook: React.FC = () => {
   };
 
   const handleDeleteNote = async (note: Note) => {
-    if (user && isSupabaseConfigured) {
-      try {
-        await deleteNotebook(user.id, note.id);
+    setPendingDeleteNoteId(null);
+    setDeletingNoteId(note.id);
+    try {
+      if (user && isSupabaseConfigured) {
+        try {
+          await deleteNotebook(user.id, note.id);
+          deleteNote(note.id);
+        } catch {
+          alert("Failed to delete note. Please try again.");
+        }
+      } else {
         deleteNote(note.id);
-      } catch {
-        alert("Failed to delete note. Please try again.");
       }
-    } else {
-      deleteNote(note.id);
+      if (currentNoteId === note.id) {
+        setCurrentNoteId(null);
+        setTitle("");
+        setNoteContent("");
+        setAttachments([]);
+        setShowMobileHistory(false);
+      }
+    } finally {
+      setDeletingNoteId(null);
     }
   };
 
@@ -790,23 +805,60 @@ const SmartNotebook: React.FC = () => {
                 <div
                   key={note.id}
                   onClick={() => loadNote(note)}
-                  className="p-3 hover:bg-white rounded-lg cursor-pointer group transition-colors flex justify-between items-center"
+                  className="p-3 hover:bg-white rounded-lg cursor-pointer group transition-colors flex flex-col gap-2"
                 >
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm font-bold text-[#3e2723] group-hover:text-[#001d3d] truncate">
-                      {note.title}
-                    </p>
-                    <p className="text-xs text-[#3e2723]/60">{note.date}</p>
+                  <div className="flex justify-between items-center">
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-bold text-[#3e2723] group-hover:text-[#001d3d] truncate">
+                        {note.title}
+                      </p>
+                      <p className="text-xs text-[#3e2723]/60">{note.date}</p>
+                    </div>
+                    {pendingDeleteNoteId !== note.id ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPendingDeleteNoteId(note.id);
+                        }}
+                        className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-md opacity-0 group-hover:opacity-100 transition-all"
+                        aria-label="Delete note"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    ) : null}
                   </div>
-                  <button
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      handleDeleteNote(note);
-                    }}
-                    className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-md opacity-0 group-hover:opacity-100 transition-all"
-                  >
-                    <Trash2 size={14} />
-                  </button>
+                  {pendingDeleteNoteId === note.id && (
+                    <div
+                      className="flex flex-nowrap items-center gap-1.5 text-[11px] font-semibold text-[#3e2723]/70 mr-3"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <span className="shrink-0 rounded-full bg-red-50 text-red-600 px-1.5 py-0.5 whitespace-nowrap">
+                        Confirm delete?
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteNote(note);
+                        }}
+                        className="shrink-0 px-1.5 py-0.5 rounded-full bg-red-600 text-white hover:bg-red-700 whitespace-nowrap text-[11px]"
+                        disabled={deletingNoteId === note.id}
+                      >
+                        Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPendingDeleteNoteId(null);
+                        }}
+                        className="shrink-0 px-1.5 py-0.5 rounded-full border border-[#3e2723]/20 text-[#3e2723] hover:bg-[#f0f2f5] whitespace-nowrap text-[11px]"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -843,21 +895,58 @@ const SmartNotebook: React.FC = () => {
                   <div
                     key={note.id}
                     onClick={() => loadNote(note)}
-                    className="p-3 bg-slate-50 rounded-lg cursor-pointer flex justify-between items-center"
+                    className="p-3 bg-slate-50 rounded-lg cursor-pointer flex flex-col gap-2"
                   >
-                    <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-[#3e2723] truncate">{note.title}</p>
-                      <p className="text-xs text-[#3e2723]/60">{note.date}</p>
+                    <div className="flex justify-between items-center">
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm font-bold text-[#3e2723] truncate">{note.title}</p>
+                        <p className="text-xs text-[#3e2723]/60">{note.date}</p>
+                      </div>
+                      {pendingDeleteNoteId !== note.id ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPendingDeleteNoteId(note.id);
+                          }}
+                          className="p-1.5 text-red-400 hover:text-red-600"
+                          aria-label="Delete note"
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      ) : null}
                     </div>
-                    <button
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        handleDeleteNote(note);
-                      }}
-                      className="p-1.5 text-red-400"
-                    >
-                      <Trash2 size={14} />
-                    </button>
+                    {pendingDeleteNoteId === note.id && (
+                      <div
+                        className="flex flex-nowrap items-center gap-1.5 text-[11px] font-semibold text-[#3e2723]/70 mr-3"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <span className="shrink-0 rounded-full bg-red-50 text-red-600 px-1.5 py-0.5 whitespace-nowrap">
+                          Confirm delete?
+                        </span>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteNote(note);
+                          }}
+                          className="shrink-0 px-1.5 py-0.5 rounded-full bg-red-600 text-white hover:bg-red-700 whitespace-nowrap text-[11px]"
+                          disabled={deletingNoteId === note.id}
+                        >
+                          Delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setPendingDeleteNoteId(null);
+                          }}
+                          className="shrink-0 px-1.5 py-0.5 rounded-full border border-[#3e2723]/20 text-[#3e2723] hover:bg-[#f0f2f5] whitespace-nowrap text-[11px]"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ))}
               </div>

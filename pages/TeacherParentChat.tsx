@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { Loader2, MessageCircle, Send, UserPlus } from "lucide-react";
+import { Loader2, MessageCircle, Send, Trash2, UserPlus } from "lucide-react";
 import { useAuth } from "../hooks/useAuth";
 import { ParentTeacherThreadWithNames } from "../types";
 import { getParentsForTeacher } from "../services/classroomService";
 import {
+  deleteThread,
   getMessages,
   getOrCreateThread,
   getThreadsForTeacher,
@@ -25,6 +26,8 @@ const TeacherParentChat: React.FC = () => {
   const [isSending, setIsSending] = useState(false);
   const [showNewChat, setShowNewChat] = useState(false);
   const [error, setError] = useState("");
+  const [pendingDeleteThreadId, setPendingDeleteThreadId] = useState<string | null>(null);
+  const [deletingThreadId, setDeletingThreadId] = useState<string | null>(null);
 
   const loadThreads = useCallback(async () => {
     if (!user) return;
@@ -101,6 +104,23 @@ const TeacherParentChat: React.FC = () => {
 
   const currentThread = threads.find((t) => t.id === threadId);
 
+  const handleDeleteThread = async (t: ParentTeacherThreadWithNames) => {
+    setPendingDeleteThreadId(null);
+    setDeletingThreadId(t.id);
+    try {
+      await deleteThread(t.id);
+      setThreads((prev) => prev.filter((th) => th.id !== t.id));
+      if (threadId === t.id) {
+        setSearchParams({});
+        setMessages([]);
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to delete conversation.");
+    } finally {
+      setDeletingThreadId(null);
+    }
+  };
+
   return (
     <div className="space-y-6 pb-10">
       <div>
@@ -153,21 +173,70 @@ const TeacherParentChat: React.FC = () => {
           ) : (
             <div className="space-y-1">
               {threads.map((t) => (
-                <button
+                <div
                   key={t.id}
-                  type="button"
                   onClick={() => setSearchParams({ thread: t.id })}
-                  className={`w-full text-left rounded-xl px-3 py-2 text-sm transition-colors ${
+                  className={`rounded-xl px-3 py-2 text-sm transition-colors cursor-pointer flex flex-col gap-2 group ${
                     threadId === t.id
                       ? "bg-[#001d3d]/10 border border-[#001d3d]/20"
                       : "border border-transparent hover:bg-[#f0f2f5]"
                   }`}
                 >
-                  <p className="font-semibold text-[#3e2723]">{t.parentName ?? "Parent"}</p>
-                  {t.studentName && (
-                    <p className="text-xs text-[#3e2723]/60">re: {t.studentName}</p>
+                  <div className="flex justify-between items-center">
+                    <div className="flex-1 min-w-0">
+                      <p className="font-semibold text-[#3e2723] truncate">
+                        {t.parentName ?? "Parent"}
+                      </p>
+                      {t.studentName && (
+                        <p className="text-xs text-[#3e2723]/60">re: {t.studentName}</p>
+                      )}
+                    </div>
+                    {pendingDeleteThreadId !== t.id ? (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPendingDeleteThreadId(t.id);
+                        }}
+                        className="p-1.5 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-md shrink-0 opacity-0 group-hover:opacity-100 transition-all"
+                        aria-label="Delete conversation"
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    ) : null}
+                  </div>
+                  {pendingDeleteThreadId === t.id && (
+                    <div
+                      className="flex flex-nowrap items-center gap-1.5 text-[11px] font-semibold text-[#3e2723]/70"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <span className="shrink-0 rounded-full bg-red-50 text-red-600 px-1.5 py-0.5 whitespace-nowrap">
+                        Confirm delete?
+                      </span>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteThread(t);
+                        }}
+                        className="shrink-0 px-1.5 py-0.5 rounded-full bg-red-600 text-white hover:bg-red-700 whitespace-nowrap text-[11px]"
+                        disabled={deletingThreadId === t.id}
+                      >
+                        Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setPendingDeleteThreadId(null);
+                        }}
+                        className="shrink-0 px-1.5 py-0.5 rounded-full border border-[#3e2723]/20 text-[#3e2723] hover:bg-[#f0f2f5] whitespace-nowrap text-[11px]"
+                      >
+                        Cancel
+                      </button>
+                    </div>
                   )}
-                </button>
+                </div>
               ))}
             </div>
           )}

@@ -161,3 +161,9 @@ export const sendMessage = async (params: {
   await client.from("parent_teacher_threads").update({ updated_at: now }).eq("id", params.threadId);
   return mapMessage(msg);
 };
+
+export const deleteThread = async (threadId: string): Promise<void> => {
+  const client = requireSupabase();
+  const { error } = await client.from("parent_teacher_threads").delete().eq("id", threadId);
+  if (error) throw error;
+};

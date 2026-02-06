@@ -206,6 +206,7 @@ const MissionBuilder: React.FC = () => {
           imageMimeType: selectedFile?.type?.startsWith("image/") ? selectedFile.type : undefined,
           videoBase64,
           videoMimeType,
+          useThinking: true,
         }
       );
       setResult(response);

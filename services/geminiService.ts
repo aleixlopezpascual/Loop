@@ -12,6 +12,9 @@ const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 /** Gemini 3 model for text/multimodal generation (hackathon requirement). Override via GEMINI_TEXT_MODEL. */
 const TEXT_MODEL = process.env.GEMINI_TEXT_MODEL || "gemini-3-flash-preview";
 
+/** Small thinking budget (tokens) for mission generation and student interventions. */
+const THINKING_BUDGET_SMALL = 1024;
+
 const RESPONSE_SCHEMA = {
   type: Type.OBJECT,
   properties: {
@@ -199,6 +202,7 @@ type GenerationOptions = {
   imageMimeType?: string;
   videoBase64?: string;
   videoMimeType?: string;
+  useThinking?: boolean;
 };
 
 const buildSystemInstruction = (
@@ -314,7 +318,9 @@ export const generateStudyMaterial = async (
         responseMimeType: "application/json",
         responseSchema: RESPONSE_SCHEMA,
         temperature: 0.7,
-        thinkingConfig: { thinkingBudget: 0 },
+        thinkingConfig: {
+          thinkingBudget: options?.useThinking ? THINKING_BUDGET_SMALL : 0,
+        },
       },
     });
 
@@ -551,7 +557,7 @@ export const generateStudentInterventions = async (params: {
         responseMimeType: "application/json",
         responseSchema: STUDENT_INTERVENTIONS_SCHEMA,
         temperature: 0.4,
-        thinkingConfig: { thinkingBudget: 0 },
+        thinkingConfig: { thinkingBudget: THINKING_BUDGET_SMALL },
       },
     });
     const text = response.text;

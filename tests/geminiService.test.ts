@@ -177,6 +177,20 @@ describe("geminiService", () => {
         generateStudyMaterial("content", "College", LearningStyle.VISUAL)
       ).rejects.toThrow("Network error");
     });
+
+    it("uses thinking budget when useThinking: true is passed in options", async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: JSON.stringify(validLekoJson),
+      });
+
+      await generateStudyMaterial("content", "Grade 8", LearningStyle.VISUAL, undefined, {
+        useThinking: true,
+      });
+
+      expect(mockGenerateContent).toHaveBeenCalledTimes(1);
+      const call = mockGenerateContent.mock.calls[0][0];
+      expect(call.config.thinkingConfig).toEqual({ thinkingBudget: 1024 });
+    });
   });
 
   describe("translateStudyMaterial", () => {

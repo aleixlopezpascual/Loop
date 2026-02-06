@@ -41,7 +41,22 @@ If the first model fails to connect (e.g. not available in your region or for yo
 
 ---
 
-## 3. Environment variables summary
+## 3. Gemini 3 thinking
+
+**Gemini 3** supports extended “thinking” (reasoning) via a token budget. Leko enables a **small thinking budget** only for two flows where deeper reasoning improves quality:
+
+| Flow                             | Where                                                                 | Budget      |
+| -------------------------------- | --------------------------------------------------------------------- | ----------- |
+| **Teacher creates mission**      | Mission Builder → `generateStudyMaterial(..., { useThinking: true })` | 1024 tokens |
+| **Student report interventions** | Teacher/Parent report detail → `generateStudentInterventions(...)`    | 1024 tokens |
+
+- **Constant:** `THINKING_BUDGET_SMALL = 1024` in `services/geminiService.ts`. All other `generateContent` calls use `thinkingBudget: 0` (thinking disabled).
+- **Study material:** Thinking is enabled only when the **teacher** creates a mission in Mission Builder. The standalone Generator and SmartNotebook “Turn into study guide” do not pass `useThinking`, so they keep fast, non-thinking behavior.
+- **Student interventions:** Personalized trend summary and intervention suggestions for a student always use the thinking budget so the model can reason over the report data.
+
+---
+
+## 4. Environment variables summary
 
 | Variable               | Purpose                                                            | Required |
 | ---------------------- | ------------------------------------------------------------------ | -------- |
@@ -53,7 +68,7 @@ See `.env.example` for a minimal template.
 
 ---
 
-## 4. References
+## 5. References
 
 - **Text model usage:** `services/geminiService.ts` (constant `TEXT_MODEL`, all `ai.models.generateContent` calls).
 - **Live model list and connection:** `pages/LiveClass.tsx` (`getLiveModelCandidates`, `connectWithModel`, `ai.live.connect`).
