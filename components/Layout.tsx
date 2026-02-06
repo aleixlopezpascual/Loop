@@ -135,6 +135,8 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     }
   }, [location.pathname]);
 
+  const isFullWidthRoute = location.pathname === "/" || location.pathname === "/auth";
+
   return (
     <div className="flex h-screen bg-white overflow-hidden flex-col md:flex-row">
       {/* MOBILE HEADER: Logo & Pomodoro Widget (Hidden on MD+) */}
@@ -194,111 +196,27 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         )}
       </div>
 
-      {/* Sidebar (Visible on Tablet/Desktop MD+) */}
-      <aside className="w-64 bg-[#f0f2f5] border-r border-[#3e2723]/10 hidden md:flex flex-col flex-shrink-0 overflow-y-auto h-full">
-        <div className="p-6 flex items-center gap-3">
-          {/* Increased Size Here */}
-          <div className="w-20 h-20 hover:scale-105 transition-transform">
-            <Pet size="sm" />
-          </div>
-          <span className="text-3xl font-bold text-[#3e2723] tracking-tight font-display">
-            Leko
-          </span>
-        </div>
-
-        {authLoading && (
-          <div className="px-4 pb-2 flex items-center gap-2 text-[#3e2723]/70 text-sm">
-            <Loader2 size={16} className="animate-spin flex-shrink-0" />
-            <span>Restoring session…</span>
-          </div>
-        )}
-
-        <nav className="flex-1 px-4 py-4 space-y-1">
-          {navItems.map((item) => {
-            const isActive = location.pathname === item.to;
-
-            return (
-              <NavLink
-                key={item.label}
-                to={item.to}
-                className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-medium font-display ${
-                  isActive
-                    ? "bg-white text-[#001d3d] shadow-sm ring-1 ring-[#001d3d]/5"
-                    : "hover:bg-white/50 text-[#3e2723]/80"
-                }`}
-              >
-                <item.icon size={20} className="text-[#001d3d]" />
-                <span className={isActive ? "text-[#001d3d]" : "text-[#3e2723]"}>{item.label}</span>
-              </NavLink>
-            );
-          })}
-        </nav>
-
-        {/* Pomodoro Widget */}
-        <div className="p-4 border-t border-[#3e2723]/10">
-          <div className="bg-[#001d3d] rounded-xl p-4 text-white shadow-lg shadow-blue-900/20 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-16 h-16 bg-white/10 rounded-full -mr-6 -mt-6 blur-lg"></div>
-
-            <div className="flex items-center justify-between mb-2">
-              {/* Mode Label - Not Clickable */}
-              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-80 z-10 cursor-default">
-                <Clock size={12} /> {pomodoro.mode}
-              </div>
-              <div
-                className="flex items-center gap-1 text-xs font-bold text-green-400"
-                title="Completed Today"
-              >
-                <CheckCircle size={12} /> {pomodoro.completedCount}
-              </div>
+      {/* Sidebar (Visible on Tablet/Desktop MD+; hidden on Home and Auth) */}
+      {!isFullWidthRoute && (
+        <aside className="w-64 bg-[#f0f2f5] border-r border-[#3e2723]/10 hidden md:flex flex-col flex-shrink-0 overflow-y-auto h-full">
+          <div className="p-6 flex items-center gap-3">
+            {/* Increased Size Here */}
+            <div className="w-20 h-20 hover:scale-105 transition-transform">
+              <Pet size="sm" />
             </div>
+            <span className="text-3xl font-bold text-[#3e2723] tracking-tight font-display">
+              Leko
+            </span>
+          </div>
 
-            <div className="flex items-end justify-between">
-              <div
-                onClick={resetPomodoro}
-                title="Click to Restart Timer"
-                className="text-3xl font-black font-mono tracking-wider cursor-pointer hover:opacity-80 transition-opacity"
-              >
-                {formatTime(pomodoro.timeLeft)}
-              </div>
-              <button
-                onClick={togglePomodoro}
-                title={pomodoro.isActive ? "Pause Timer" : "Start Timer"}
-                className="bg-white/20 p-2 rounded-full hover:bg-white/30 transition-colors z-10"
-              >
-                {pomodoro.isActive ? (
-                  <Pause size={16} fill="currentColor" />
-                ) : (
-                  <Play size={16} fill="currentColor" />
-                )}
-              </button>
+          {authLoading && (
+            <div className="px-4 pb-2 flex items-center gap-2 text-[#3e2723]/70 text-sm">
+              <Loader2 size={16} className="animate-spin flex-shrink-0" />
+              <span>Restoring session…</span>
             </div>
-          </div>
-        </div>
+          )}
 
-        {!authLoading && user && (
-          <div className="px-4 pb-6">
-            <button
-              onClick={handleSignOut}
-              className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#3e2723]/10 bg-white px-4 py-2 text-sm font-bold text-[#3e2723] hover:bg-[#fef2f2] hover:text-red-600 transition-colors"
-            >
-              <LogOut size={16} /> Sign out
-            </button>
-            {signOutError && (
-              <div className="mt-3 rounded-xl bg-red-50 border border-red-100 text-red-700 text-xs font-semibold px-3 py-2">
-                {signOutError}
-              </div>
-            )}
-          </div>
-        )}
-      </aside>
-
-      {/* Mobile LIQUID GLASS DOCK (Hidden on MD+) */}
-      <nav className="md:hidden fixed bottom-6 left-4 right-4 z-50 animate-fade-in-up">
-        <div className="bg-[#001d3d]/90 backdrop-blur-xl border border-white/10 text-white rounded-[2rem] shadow-2xl overflow-hidden h-20">
-          <div
-            ref={scrollRef}
-            className="flex items-center overflow-x-auto snap-x snap-mandatory px-4 gap-2 no-scrollbar scroll-smooth h-full"
-          >
+          <nav className="flex-1 px-4 py-4 space-y-1">
             {navItems.map((item) => {
               const isActive = location.pathname === item.to;
 
@@ -306,45 +224,137 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <NavLink
                   key={item.label}
                   to={item.to}
-                  className={({ isActive: linkActive }) => {
-                    const active = isActive || linkActive;
-                    // Clean look without heavy scaling/vibration effects
-                    return `flex-shrink-0 flex items-center justify-center transition-all duration-300 snap-center ${
-                      active
-                        ? "w-14 h-14 text-white transform -translate-y-1 active-nav-item"
-                        : "w-12 h-12 text-white/50 hover:text-white rounded-full"
-                    }`;
-                  }}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 font-medium font-display ${
+                    isActive
+                      ? "bg-white text-[#001d3d] shadow-sm ring-1 ring-[#001d3d]/5"
+                      : "hover:bg-white/50 text-[#3e2723]/80"
+                  }`}
                 >
-                  {({ isActive: linkActive }) => {
-                    const active = isActive || linkActive;
-                    return (
-                      <div className="flex flex-col items-center justify-center">
-                        <div
-                          className={`transition-transform duration-300 ${active ? "mb-1" : ""}`}
-                        >
-                          <item.icon
-                            size={active ? 24 : 20}
-                            className={active ? "fill-white/10" : ""}
-                          />
-                        </div>
-                        <span
-                          className={`text-[8px] font-bold mt-0.5 uppercase ${active ? "text-white opacity-100" : "text-white/50 opacity-60"}`}
-                        >
-                          {item.label}
-                        </span>
-                      </div>
-                    );
-                  }}
+                  <item.icon size={20} className="text-[#001d3d]" />
+                  <span className={isActive ? "text-[#001d3d]" : "text-[#3e2723]"}>
+                    {item.label}
+                  </span>
                 </NavLink>
               );
             })}
+          </nav>
+
+          {/* Pomodoro Widget */}
+          <div className="p-4 border-t border-[#3e2723]/10">
+            <div className="bg-[#001d3d] rounded-xl p-4 text-white shadow-lg shadow-blue-900/20 relative overflow-hidden">
+              <div className="absolute top-0 right-0 w-16 h-16 bg-white/10 rounded-full -mr-6 -mt-6 blur-lg"></div>
+
+              <div className="flex items-center justify-between mb-2">
+                {/* Mode Label - Not Clickable */}
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider opacity-80 z-10 cursor-default">
+                  <Clock size={12} /> {pomodoro.mode}
+                </div>
+                <div
+                  className="flex items-center gap-1 text-xs font-bold text-green-400"
+                  title="Completed Today"
+                >
+                  <CheckCircle size={12} /> {pomodoro.completedCount}
+                </div>
+              </div>
+
+              <div className="flex items-end justify-between">
+                <div
+                  onClick={resetPomodoro}
+                  title="Click to Restart Timer"
+                  className="text-3xl font-black font-mono tracking-wider cursor-pointer hover:opacity-80 transition-opacity"
+                >
+                  {formatTime(pomodoro.timeLeft)}
+                </div>
+                <button
+                  onClick={togglePomodoro}
+                  title={pomodoro.isActive ? "Pause Timer" : "Start Timer"}
+                  className="bg-white/20 p-2 rounded-full hover:bg-white/30 transition-colors z-10"
+                >
+                  {pomodoro.isActive ? (
+                    <Pause size={16} fill="currentColor" />
+                  ) : (
+                    <Play size={16} fill="currentColor" />
+                  )}
+                </button>
+              </div>
+            </div>
           </div>
-        </div>
-      </nav>
+
+          {!authLoading && user && (
+            <div className="px-4 pb-6">
+              <button
+                onClick={handleSignOut}
+                className="w-full flex items-center justify-center gap-2 rounded-xl border border-[#3e2723]/10 bg-white px-4 py-2 text-sm font-bold text-[#3e2723] hover:bg-[#fef2f2] hover:text-red-600 transition-colors"
+              >
+                <LogOut size={16} /> Sign out
+              </button>
+              {signOutError && (
+                <div className="mt-3 rounded-xl bg-red-50 border border-red-100 text-red-700 text-xs font-semibold px-3 py-2">
+                  {signOutError}
+                </div>
+              )}
+            </div>
+          )}
+        </aside>
+      )}
+
+      {/* Mobile LIQUID GLASS DOCK (Hidden on MD+ and on Home/Auth) */}
+      {!isFullWidthRoute && (
+        <nav className="md:hidden fixed bottom-6 left-4 right-4 z-50 animate-fade-in-up">
+          <div className="bg-[#001d3d]/90 backdrop-blur-xl border border-white/10 text-white rounded-[2rem] shadow-2xl overflow-hidden h-20">
+            <div
+              ref={scrollRef}
+              className="flex items-center overflow-x-auto snap-x snap-mandatory px-4 gap-2 no-scrollbar scroll-smooth h-full"
+            >
+              {navItems.map((item) => {
+                const isActive = location.pathname === item.to;
+
+                return (
+                  <NavLink
+                    key={item.label}
+                    to={item.to}
+                    className={({ isActive: linkActive }) => {
+                      const active = isActive || linkActive;
+                      // Clean look without heavy scaling/vibration effects
+                      return `flex-shrink-0 flex items-center justify-center transition-all duration-300 snap-center ${
+                        active
+                          ? "w-14 h-14 text-white transform -translate-y-1 active-nav-item"
+                          : "w-12 h-12 text-white/50 hover:text-white rounded-full"
+                      }`;
+                    }}
+                  >
+                    {({ isActive: linkActive }) => {
+                      const active = isActive || linkActive;
+                      return (
+                        <div className="flex flex-col items-center justify-center">
+                          <div
+                            className={`transition-transform duration-300 ${active ? "mb-1" : ""}`}
+                          >
+                            <item.icon
+                              size={active ? 24 : 20}
+                              className={active ? "fill-white/10" : ""}
+                            />
+                          </div>
+                          <span
+                            className={`text-[8px] font-bold mt-0.5 uppercase ${active ? "text-white opacity-100" : "text-white/50 opacity-60"}`}
+                          >
+                            {item.label}
+                          </span>
+                        </div>
+                      );
+                    }}
+                  </NavLink>
+                );
+              })}
+            </div>
+          </div>
+        </nav>
+      )}
 
       {/* Main Content */}
-      <main className="flex-1 overflow-y-auto relative bg-white pb-32 md:pb-0 h-full scroll-smooth">
+      <main
+        className={`flex-1 overflow-y-auto relative bg-white h-full scroll-smooth ${isFullWidthRoute ? "pb-0" : "pb-32 md:pb-0"}`}
+      >
         <div className="max-w-6xl mx-auto p-4 md:p-8">{children}</div>
       </main>
 

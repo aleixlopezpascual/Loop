@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Navigate, useSearchParams, useNavigate } from "react-router-dom";
+import { Navigate, useSearchParams, useNavigate, Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 import { UserRole } from "../types";
 import { getParentInviteByToken, linkParentAfterInvite } from "../services/classroomService";
@@ -121,6 +121,12 @@ const Auth: React.FC = () => {
   const [invite, setInvite] = useState<ParentInvite | null>(null);
   const [inviteLoading, setInviteLoading] = useState(!!inviteToken);
   const [inviteError, setInviteError] = useState("");
+
+  useEffect(() => {
+    if (searchParams.get("signup") === "1") {
+      setIsSignUp(true);
+    }
+  }, [searchParams]);
 
   useEffect(() => {
     if (!inviteToken) {
@@ -278,6 +284,12 @@ const Auth: React.FC = () => {
   if (inviteLoading) {
     return (
       <div className="max-w-3xl mx-auto py-10">
+        <Link
+          to="/"
+          className="inline-block text-[#001d3d] font-display font-medium hover:underline mb-6"
+        >
+          ← Back to Home
+        </Link>
         <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-8 text-center text-[#3e2723]/70">
           Loading invite...
         </div>
@@ -288,15 +300,21 @@ const Auth: React.FC = () => {
   if (inviteToken && inviteError) {
     return (
       <div className="max-w-3xl mx-auto py-10">
+        <Link
+          to="/"
+          className="inline-block text-[#001d3d] font-display font-medium hover:underline mb-6"
+        >
+          ← Back to Home
+        </Link>
         <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-8">
           <div className="text-center mb-4">
             <h1 className="text-3xl font-extrabold text-[#3e2723] font-display">Leko Classroom</h1>
             <p className="text-[#3e2723]/70 font-display mt-2">{inviteError}</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <a href="#/auth" className="text-center font-bold text-[#001d3d] hover:underline">
+            <Link to="/auth" className="text-center font-bold text-[#001d3d] hover:underline">
               Back to sign in
-            </a>
+            </Link>
             {user && role === "PARENT" && (
               <button
                 type="button"
@@ -314,6 +332,12 @@ const Auth: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto py-10">
+      <Link
+        to="/"
+        className="inline-block text-[#001d3d] font-display font-medium hover:underline mb-6"
+      >
+        ← Back to Home
+      </Link>
       <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-8">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-extrabold text-[#3e2723] font-display">Leko Classroom</h1>
