@@ -1,112 +1,127 @@
-![Leko – Study smarter across tablet, phone, and desktop](assets/leko-hero.png)
-
 # Leko
 
-**Leko** is an AI-powered study application that **turns messy notes, photos, and textbooks into organized study plans** and clear, simple explanations. The app is built to be **personalized**: classroom content and explanations are **adapted to the class grade**, which the teacher sets when creating the class.
+**Leko** is an AI-powered study app built with the **Google Gemini 3 API**. It turns notes, links, photos, and video into **grade-adapted study plans**—outlines, mind maps, flashcards, quizzes, and activities—and gives students a **voice and text live tutor** with their mission content. Built for the [Gemini 3 Hackathon](https://gemini3.devpost.com).
 
-## What Leko can do
+## Built with Gemini 3
 
-### AI Studio (input & processing)
+Leko is powered by the **Gemini 3 API** end to end:
 
-You feed content into Leko in several ways: **paste a URL**, **paste text or notes**, **upload/scan a photo** (e.g. a notebook or textbook page), or **upload a video**. Leko then generates a **study plan** that includes:
+| Feature                       | Gemini 3 usage                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Study material generation** | **Gemini 3 Flash** (`gemini-3-flash-preview`) **in thinking mode (1024-token budget)**: text, URL, image, or video → structured study guide (outline, mind map, flashcards, quiz, activities). Automatically adjusts content based on grade level, learning style, and specific rubrics. You can modify the material easily by telling Gemini what to change—revise any part you don’t like in plain language. Suggest buttons for AI generated mission title and evaluation criteria to speed up content creation. |
+| **Quiz explanations**         | **Gemini 3 Flash**: after each quiz, generates per-question explanations (why the correct answer is right; what to remember if the student was wrong).                                                                                                                                                                                                                                                                                                                                                              |
+| **Activity grading**          | **Gemini 3 Flash**: scores student activity responses and returns feedback (and optional evaluation against criteria).                                                                                                                                                                                                                                                                                                                                                                                              |
+| **Ask Leko**                  | **Gemini Live** for real-time **voice** Q&A; **Gemini 3 Flash** for **text** chat. Both use the current mission context.                                                                                                                                                                                                                                                                                                                                                                                            |
+| **Student interventions**     | **Gemini 3 Flash thinking**: reasons over multiple data points (scores, activity, trends) and pedagogy to suggest personalized interventions—thinking improves quality when weighing patterns and tailoring pedagogically sound advice to each student.                                                                                                                                                                                                                                                             |
+| **Class insights**            | **Gemini 3 Flash**: class-level overview for teachers, suggested next steps, and early detection of students who may need extra support.                                                                                                                                                                                                                                                                                                                                                                            |
+| **Smart Notebook**            | **Gemini 3 Flash**: "Turn into study guide" builds a full study plan from your note (text, drawings, photos).                                                                                                                                                                                                                                                                                                                                                                                                       |
 
-- A **summary** and **structured outline**
-- **Flashcards**
-- **Mind map** (from the outline)
-- **Practice quiz**
-- **Activities** (hands-on tasks)
-- Option to view the outline as a **presentation** (slide-by-slide)
+See **[docs/MODELS.md](docs/MODELS.md)** for model IDs, env overrides, and thinking budget details.
 
-All of this is tailored to the class grade (for classroom missions) and the chosen learning style.
+## What Leko does
 
-### Study & customization tools
+### Mission Builder & Classrooms
 
-From the **Results** and **Toolkit** screens you can:
+Create classes with a **class grade** so content is age-appropriate. In **Mission Builder**, add concept, URL, notes, files, or video → **Gemini 3** generates the mission pack (with **thinking** for quality). The mission includes summary, outline, flashcards, mind map, practice quiz, and activities. Suggest mission name and evaluation criteria with one click; assign to class. View analytics and **class insights** (Gemini 3). Students join by code, open missions, study in Toolkit or Ask Leko.
 
-- **Translate** study material into another language
-- **Share** (copy link) or **save for offline** use
-- **Download** materials as PDFs: summary, flashcards, quiz, mind map, activities, or a **full guide** in one PDF
-- For younger users: **Read aloud** (text-to-speech) for the summary
-- Use the **Toolkit** to flip through flashcards, run the quiz, complete activities, or re-read the summary
+### Toolkit
 
-### Smart Notebook
-
-Besides AI-generated content, Leko has a **notebook** where you can:
-
-- **Type** notes
-- **Draw** (canvas with colors and brush sizes, then insert into the note)
-- **Add photos** (camera or upload)
-- **Record your voice** so the browser transcribes it into the note (when supported)
-- **Move and resize** images and drawings in the note (drag to reposition, resize from the corners)
-
-Notes **auto-save** after 2 seconds of no typing when you’re logged in and Supabase is configured (title, body, or attachments). You can also save manually, export as PDF, or (in the Community tab) share with others.
-
-### Organization & focus
-
-- **Weekly schedule (Planner):** Create **color-coded tasks** by subject and time. View by **day**, **week**, **month**, or **year**. **Drag and drop** tasks to reschedule (week view). Add and edit **subjects** (e.g. Math, Science) with custom colors.
-- **Pomodoro timer:** Built into the layout (sidebar on desktop, header on mobile). Focus and break intervals; completed sessions are counted per day and can reward XP.
-
-### Community
-
-The **Community** section (inside the Notebook) lets you **browse notes shared by others**. You can share your own notes with a title and description (stored locally in this prototype).
+Study from the mission content: **flashcards**, **mind map**, **quiz** (with **Gemini 3–generated explanations** after you finish), **activities**, and **summary**. **Download PDFs** (summary, cards, quiz, full guide), **read aloud** (younger users), share or save.
 
 ### Ask Leko
 
-**Ask Leko** is **voice or text Q&A** with Leko. In the **Voice** tab you ask questions out loud and get spoken answers (real-time with the Gemini Live API). In the **Text** tab you type questions and get replies from Gemini 3 Flash. Both use the current mission context. Voice sessions longer than 10 seconds are saved in your **Past Classes** history.
+**Voice:** Real-time two-way voice with **Gemini Live**—ask out loud, get spoken answers. **Text:** Chat-style Q&A with **Gemini 3 Flash**. Both use the current mission context. Same screen; switch between Voice and Text. Voice sessions longer than 10 seconds are saved in Past Classes.
 
-## How it works
+### Student reports
 
-1. **Set your profile** in **Settings**: name and email. Teachers set the **class grade** when creating a class, which drives how Leko adapts learning materials.
-2. **Create study material** in **AI Studio** (Generator): paste a URL or text, upload/scan an image, or upload a video. Leko uses **Google Gemini** to produce the outline, flashcards, quiz, and activities.
-3. **Use the Toolkit** to study: flashcards, mind map, quiz, activities, and summary. Download PDFs or open the **Presentation** view (teens and older).
-4. **Plan your week** in the **Planner** and use the **Pomodoro** timer in the sidebar to stay focused.
-5. **Take your own notes** in the **Notebook** (text, draw, photos, voice) and optionally share them in **Community**.
-6. **Talk to Leko** in **Ask Leko** for voice or text Q&A.
+**Teachers** and **parents** get detailed per-student reports: classes, missions, quiz and activity results. **Gemini 3 thinking** generates a trend summary and personalized **intervention suggestions** so teachers and parents can see how a student is doing and what to focus on. Reports can be exported as PDF for sharing or records.
+
+### Smart Notebook
+
+Type, **draw**, add **photos**, **voice** (browser transcription when supported). Drag and resize images and drawings. **Auto-save** when logged in (Supabase). **Turn into study guide** → **Gemini 3** builds a study plan from the note. Export PDF; share to Community.
+
+### Community
+
+Browse **shared notes** (DB-backed). Open, like, or generate a study guide from a shared note.
+
+### Planner
+
+Weekly schedule with **color-coded tasks** by subject; **day / week / month / year** views; **drag-and-drop** in week view. Custom subjects (e.g. Math, Science).
+
+### Pomodoro
+
+Built into the layout (sidebar on desktop, header on mobile). Focus and break intervals; completed sessions reward points.
+
+### Parent–teacher chat
+
+Parents and teachers message each other (threads, delete conversation). Same UI patterns as the rest of the app.
+
+### Sign-up & parent–child linking
+
+**Sign-up:** Users create an account and choose a role—**Teacher**, **Student**, or **Parent**—then get access to the dashboard for that role.
+
+**Linking parents to children:** A parent links a child from the parent dashboard by adding the child’s email (and name). The app creates an **invite** and a unique link (e.g. `/#/auth?invite=<token>`). The parent shares this link with the child. The child opens the link, signs up (or logs in) as a **Student**; on success, the child’s account is **linked** to that parent in the database (`parent_students`). Only children who complete this flow appear in the parent’s “My children” list.
+
+**Data isolation:** Parents **only see data for their linked children**—reports, planner events, and settings for those accounts. Teachers see all students in their classes; parents never see other students. The app and database (e.g. Supabase RLS) enforce this so parent views and APIs are scoped to the parent’s linked children only.
+
+### Settings
+
+Manage your **profile**: name, email, and password. **Parents** also **manage their children’s accounts**: for each linked child, change display name, email, or password. All account data is stored in the app database (Supabase); parents have a single place to manage their own profile and their children’s login details.
 
 ## Run locally
 
 **Prerequisites:** Node.js
 
-1. **Install dependencies:**  
-   `npm install`
+1. **Install:** `npm install`
 
-2. **Set up Supabase (required for auth + database + storage):**
-   - Create a Supabase project
-   - Enable Email/Password auth and disable email confirmation
-   - Create a public Storage bucket named `missions`
-   - Run the schema in `supabase/schema.sql` from the SQL editor
-   - Add Supabase env vars (see `.env.example`)
+2. **Supabase (auth, DB, storage):**
+   - Create a project; enable Email/Password auth (email confirmation off).
+   - Create a public Storage bucket named `missions`.
+   - Run `supabase/schema.sql` in the SQL editor.
+   - Add URL, anon key, and bucket to `.env.local` (see `.env.example`).
 
-3. **Set your Gemini API key:**  
-   Copy [.env.example](.env.example) to `.env.local` and add your key:
+3. **Gemini API key:**  
+   Copy `.env.example` to `.env.local` and set:
 
    ```bash
    GEMINI_API_KEY=your_key_here
-   # Optional (if you prefer Vite-exposed env vars)
-   VITE_GEMINI_API_KEY=
-   # Optional override for the Live model
-   GEMINI_LIVE_MODEL_ID=
-   VITE_SUPABASE_URL=your_supabase_url
-   VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
+   VITE_SUPABASE_URL=...
+   VITE_SUPABASE_ANON_KEY=...
    VITE_SUPABASE_STORAGE_BUCKET=missions
    ```
 
-   Get a Gemini key at [Google AI Studio](https://aistudio.google.com/apikey) or, as an alternative, at [Google Cloud Console](https://console.cloud.google.com/) (enable Generative Language API, then create an API key).
+   Get a key from [Google AI Studio](https://aistudio.google.com/apikey) or [Google Cloud](https://console.cloud.google.com/) (enable Generative Language API → Credentials → API key).
 
-4. **Start the app:**  
-   `npm run dev`  
-   Open [http://localhost:3000](http://localhost:3000).
+4. **Start:** `npm run dev` → [http://localhost:3000](http://localhost:3000)
 
-## Deploy for a demo
+## Deploy (hackathon demo)
 
-To put Leko online quickly: use **Firebase Hosting** (recommended for Google hackathons), or **Vercel** / **Netlify**. Set `GEMINI_API_KEY` and Supabase env vars (for Firebase: build locally with `.env.local` then `firebase deploy`; for Vercel/Netlify: in the host's dashboard). Get a Gemini key from [Google AI Studio](https://aistudio.google.com/apikey) or [Google Cloud](https://console.cloud.google.com/) (Generative Language API → Credentials → API key). Full steps: **[docs/HACKATHON-DEPLOY.md](docs/HACKATHON-DEPLOY.md)**.
+Use **Firebase Hosting**, **Vercel**, or **Netlify**. Set `GEMINI_API_KEY` and Supabase env vars at build time (Vite bakes them in). Full steps: **[docs/HACKATHON-DEPLOY.md](docs/HACKATHON-DEPLOY.md)**.
+
+## Submitting to the Gemini 3 Hackathon
+
+Use **[docs/HACKATHON-SUBMISSION.md](docs/HACKATHON-SUBMISSION.md)** for:
+
+- **Devpost write-up** (~200 words) on Gemini integration and which Gemini 3 features are used.
+- **Architecture diagram** (Mermaid) for submission or README.
+- **Submission checklist** (public link, repo, video, testing instructions).
+- **Judging tips** and demo video outline.
+
+## Tech stack
+
+- **Frontend:** React 19, TypeScript, Vite 6, React Router 7, Tailwind.
+- **AI:** **Google Gemini 3 API** — `@google/genai`; **Gemini 3 Flash** for text/multimodal; **Gemini 3 thinking** for missions and interventions; **Gemini Live** for voice.
+- **Backend / data:** Supabase (Auth, Postgres, Storage).
+- **Other:** jsPDF, html2canvas, lucide-react.
 
 ## Documentation
 
-For developers and contributors: **architecture, routes, state, AI integration**, and conventions are documented in the **[docs](docs/)** folder.
-
-- **[docs/CODEBASE.md](docs/CODEBASE.md)** – Architecture, routes, state, conventions (start here).
-- **[docs/PARENT-TEACHER-CHAT.md](docs/PARENT-TEACHER-CHAT.md)** – Parent–teacher chat: threads, messages, delete conversation (same UI as My Notes), service API, and tests.
-- **[docs/SMART-NOTEBOOK.md](docs/SMART-NOTEBOOK.md)** – Smart Notebook data model (Note, AttachmentItem), drag/resize of images and drawings, auto-save, and Community/study guide integration.
-- **[docs/MODELS.md](docs/MODELS.md)** – Gemini models used (text and Live), env overrides, and fallback order.
-- **[docs/LIVE-CLASS.md](docs/LIVE-CLASS.md)** – Ask Leko (voice and text) behavior and barge-in (interruption) handling.
+| Doc                                                          | Description                                      |
+| ------------------------------------------------------------ | ------------------------------------------------ |
+| [docs/CODEBASE.md](docs/CODEBASE.md)                         | Architecture, routes, state, conventions.        |
+| [docs/MODELS.md](docs/MODELS.md)                             | Gemini 3 / Live models, env overrides, thinking. |
+| [docs/HACKATHON-SUBMISSION.md](docs/HACKATHON-SUBMISSION.md) | Hackathon submission guide.                      |
+| [docs/HACKATHON-DEPLOY.md](docs/HACKATHON-DEPLOY.md)         | Deploy for demo.                                 |
+| [docs/LIVE-CLASS.md](docs/LIVE-CLASS.md)                     | Ask Leko (voice + text), barge-in.               |
+| [docs/SMART-NOTEBOOK.md](docs/SMART-NOTEBOOK.md)             | Notebook model, Community, study guide.          |
+| [docs/PARENT-TEACHER-CHAT.md](docs/PARENT-TEACHER-CHAT.md)   | Parent–teacher messaging.                        |
