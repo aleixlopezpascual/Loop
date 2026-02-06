@@ -107,8 +107,10 @@ const Generator: React.FC = () => {
         );
       }
       navigate("/toolkit");
-    } catch {
-      alert("Something went wrong with Leko! Please try again.");
+    } catch (error) {
+      alert(
+        error instanceof Error ? error.message : "Something went wrong with Leko! Please try again."
+      );
     } finally {
       setIsGenerating(false);
     }

@@ -236,6 +236,40 @@ const parseLekoResponse = (text: string | null | undefined, errorMessage: string
   return JSON.parse(text) as LekoResponse;
 };
 
+/** User-facing message when the AI is rate limited. */
+const RATE_LIMIT_MESSAGE =
+  "The AI is temporarily rate limited. Please wait a few minutes and try again.";
+
+function isRateLimitError(error: unknown): boolean {
+  if (error == null) return false;
+  const status = (error as { status?: number }).status;
+  if (status === 429) return true;
+  const code = (error as { code?: number }).code;
+  if (code === 429) return true;
+  const nestedStatus = (error as { error?: { status?: string } }).error?.status;
+  if (nestedStatus === "RESOURCE_EXHAUSTED") return true;
+  const msg = error instanceof Error ? error.message : String(error);
+  const lower = msg.toLowerCase();
+  return (
+    lower.includes("rate limit") ||
+    lower.includes("resource exhausted") ||
+    lower.includes("quota") ||
+    lower.includes("resource_exhausted")
+  );
+}
+
+/**
+ * Normalizes Gemini/API errors: rate-limit conditions become a clear user-facing message;
+ * other errors are rethrown unchanged.
+ */
+function normalizeGeminiError(error: unknown): never {
+  if (isRateLimitError(error)) {
+    throw new Error(RATE_LIMIT_MESSAGE);
+  }
+  if (error instanceof Error) throw error;
+  throw new Error(String(error));
+}
+
 export const generateStudyMaterial = async (
   content: string,
   grade: string | undefined,
@@ -327,7 +361,7 @@ export const generateStudyMaterial = async (
     return parseLekoResponse(response.text, "No response generated");
   } catch (error) {
     console.error("Gemini Generation Error:", error);
-    throw error;
+    throw normalizeGeminiError(error);
   }
 };
 
@@ -362,7 +396,7 @@ export const reviseStudyMaterial = async (
     return parseLekoResponse(response.text, "No response generated");
   } catch (error) {
     console.error("Gemini Revision Error:", error);
-    throw error;
+    throw normalizeGeminiError(error);
   }
 };
 
@@ -433,7 +467,7 @@ Student response: ${params.studentResponse}`,
     return parsed;
   } catch (error) {
     console.error("Gemini Activity Grading Error:", error);
-    throw error;
+    throw normalizeGeminiError(error);
   }
 };
 
@@ -485,7 +519,7 @@ Correct answer: ${correctText}${chosenText != null && !wasCorrect ? `\nStudent c
     return explanations.slice(0, questions.length);
   } catch (error) {
     console.error("Gemini Quiz Explanations Error:", error);
-    throw error;
+    throw normalizeGeminiError(error);
   }
 };
 
@@ -525,7 +559,7 @@ export const generateClassInsights = async (params: {
     return JSON.parse(text) as ClassInsights;
   } catch (error) {
     console.error("Gemini Class Insights Error:", error);
-    throw error;
+    throw normalizeGeminiError(error);
   }
 };
 
@@ -565,7 +599,7 @@ export const generateStudentInterventions = async (params: {
     return JSON.parse(text) as StudentInterventions;
   } catch (error) {
     console.error("Gemini Student Interventions Error:", error);
-    throw error;
+    throw normalizeGeminiError(error);
   }
 };
 
@@ -597,7 +631,7 @@ export const summarizeLiveSession = async (params: {
     return text.trim();
   } catch (error) {
     console.error("Gemini Summary Error:", error);
-    throw error;
+    throw normalizeGeminiError(error);
   }
 };
 
@@ -626,7 +660,7 @@ export const translateStudyMaterial = async (
     return JSON.parse(text) as LekoResponse;
   } catch (error) {
     console.error("Translation Error:", error);
-    throw error;
+    throw normalizeGeminiError(error);
   }
 };
 
@@ -671,7 +705,7 @@ export const askLekoText = async (params: {
     return text.trim();
   } catch (error) {
     console.error("Ask Leko Text Error:", error);
-    throw error;
+    throw normalizeGeminiError(error);
   }
 };
 
@@ -704,7 +738,7 @@ export const suggestMissionTitle = async (context: {
     return text;
   } catch (error) {
     console.error("Gemini Suggest Mission Title Error:", error);
-    throw error;
+    throw normalizeGeminiError(error);
   }
 };
 
@@ -744,6 +778,6 @@ export const suggestEvaluationCriteria = async (context: {
     return text;
   } catch (error) {
     console.error("Gemini Suggest Evaluation Criteria Error:", error);
-    throw error;
+    throw normalizeGeminiError(error);
   }
 };

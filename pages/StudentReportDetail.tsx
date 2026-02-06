@@ -180,7 +180,9 @@ const StudentReportDetail: React.FC = () => {
         setInterventions(result);
       } catch (error) {
         if (!isActive) return;
-        setInterventionsError("Unable to generate intervention suggestions.");
+        setInterventionsError(
+          error instanceof Error ? error.message : "Unable to generate intervention suggestions."
+        );
       } finally {
         if (isActive) setInterventionsLoading(false);
       }

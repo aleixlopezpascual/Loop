@@ -21,6 +21,10 @@ import {
 } from "../services/geminiService";
 import { LearningStyle, type LekoResponse } from "../types";
 
+/** Must match the user-facing message in geminiService when rate limit is detected. */
+const RATE_LIMIT_MESSAGE =
+  "The AI is temporarily rate limited. Please wait a few minutes and try again.";
+
 const validLekoJson = {
   title: "Test Title",
   summary: "A brief summary.",
@@ -237,7 +241,9 @@ describe("geminiService", () => {
     it("rethrows when API throws", async () => {
       mockGenerateContent.mockRejectedValueOnce(new Error("Rate limit"));
 
-      await expect(translateStudyMaterial(currentResult, "Italian")).rejects.toThrow("Rate limit");
+      await expect(translateStudyMaterial(currentResult, "Italian")).rejects.toThrow(
+        RATE_LIMIT_MESSAGE
+      );
     });
   });
 
@@ -470,7 +476,9 @@ describe("geminiService", () => {
     it("throws when API throws", async () => {
       mockGenerateContent.mockRejectedValueOnce(new Error("Rate limited"));
 
-      await expect(suggestEvaluationCriteria({ summary: "Test" })).rejects.toThrow("Rate limited");
+      await expect(suggestEvaluationCriteria({ summary: "Test" })).rejects.toThrow(
+        RATE_LIMIT_MESSAGE
+      );
     });
   });
 });

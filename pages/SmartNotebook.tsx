@@ -512,8 +512,12 @@ const SmartNotebook: React.FC = () => {
       }
       closeCommunityNoteViewer();
       navigate("/toolkit");
-    } catch {
-      alert("Something went wrong generating the study guide. Please try again.");
+    } catch (error) {
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong generating the study guide. Please try again."
+      );
     } finally {
       setGeneratingGuideFromViewed(false);
     }
@@ -729,8 +733,10 @@ const SmartNotebook: React.FC = () => {
         );
       }
       navigate("/toolkit");
-    } catch {
-      alert("Something went wrong with Leko! Please try again.");
+    } catch (error) {
+      alert(
+        error instanceof Error ? error.message : "Something went wrong with Leko! Please try again."
+      );
     } finally {
       setIsGenerating(false);
     }

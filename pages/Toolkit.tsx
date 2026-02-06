@@ -321,7 +321,11 @@ const Toolkit: React.FC = () => {
       }
     } catch (error) {
       console.error("Activity grading failed", error);
-      alert("We couldn't grade this response. Please try again.");
+      alert(
+        error instanceof Error
+          ? error.message
+          : "We couldn't grade this response. Please try again."
+      );
     } finally {
       setGradingActivity(null);
     }

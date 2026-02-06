@@ -207,7 +207,9 @@ const ClassDetail: React.FC = () => {
         setInsightsError("");
       } catch (error) {
         if (!isActive) return;
-        setInsightsError("Unable to generate AI insights right now.");
+        setInsightsError(
+          error instanceof Error ? error.message : "Unable to generate AI insights right now."
+        );
         setInsights(null);
       } finally {
         if (isActive) setInsightsLoading(false);

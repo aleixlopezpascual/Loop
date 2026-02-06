@@ -183,7 +183,7 @@ describe("Generator", () => {
       expect(mockSetIsGenerating).toHaveBeenCalledWith(false);
     });
     expect(mockSetResult).not.toHaveBeenCalled();
-    expect(alertSpy).toHaveBeenCalledWith("Something went wrong with Leko! Please try again.");
+    expect(alertSpy).toHaveBeenCalledWith("API error");
     alertSpy.mockRestore();
   });
 

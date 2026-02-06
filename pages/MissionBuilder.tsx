@@ -109,8 +109,12 @@ const MissionBuilder: React.FC = () => {
     try {
       const suggestion = await suggestMissionTitle(getSuggestTitleContext());
       if (suggestion) setMissionTitle(suggestion);
-    } catch {
-      setStepError("Could not suggest a title. Please try again or type one yourself.");
+    } catch (error) {
+      setStepError(
+        error instanceof Error
+          ? error.message
+          : "Could not suggest a title. Please try again or type one yourself."
+      );
     } finally {
       setIsSuggestingTitle(false);
     }
@@ -123,8 +127,12 @@ const MissionBuilder: React.FC = () => {
     try {
       const suggestion = await suggestEvaluationCriteria(getSuggestCriteriaContext());
       if (suggestion) setEvaluationCriteria(suggestion);
-    } catch {
-      setStepError("Could not suggest criteria. Please try again or type them yourself.");
+    } catch (error) {
+      setStepError(
+        error instanceof Error
+          ? error.message
+          : "Could not suggest criteria. Please try again or type them yourself."
+      );
     } finally {
       setIsSuggestingCriteria(false);
     }
@@ -287,8 +295,10 @@ const MissionBuilder: React.FC = () => {
       if (!missionTitle.trim()) {
         setMissionTitle(response.title);
       }
-    } catch {
-      alert("Mission pack generation failed. Please try again.");
+    } catch (error) {
+      alert(
+        error instanceof Error ? error.message : "Mission pack generation failed. Please try again."
+      );
     } finally {
       setIsGenerating(false);
     }
@@ -323,8 +333,8 @@ const MissionBuilder: React.FC = () => {
       );
       setResult(revised);
       setRevisionInput("");
-    } catch {
-      alert("Revision failed. Please try again.");
+    } catch (error) {
+      alert(error instanceof Error ? error.message : "Revision failed. Please try again.");
     } finally {
       setIsRevising(false);
     }
