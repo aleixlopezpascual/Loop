@@ -1199,33 +1199,35 @@ const SmartNotebook: React.FC = () => {
                         tabIndex={0}
                         onClick={() => openCommunityNoteViewer(note)}
                         onKeyDown={(e) => e.key === "Enter" && openCommunityNoteViewer(note)}
-                        className="bg-white rounded-2xl shadow-sm border border-[#3e2723]/10 p-6 hover:shadow-md transition-shadow group cursor-pointer"
+                        className="bg-white rounded-2xl shadow-sm border border-[#3e2723]/10 p-6 hover:shadow-md transition-shadow group cursor-pointer flex flex-col min-h-[220px]"
                       >
-                        <div className="flex justify-between items-start mb-4">
-                          <div className="bg-[#001d3d]/5 p-3 rounded-xl text-[#001d3d] group-hover:scale-110 transition-transform">
-                            <BookOpen size={24} />
+                        <div className="flex-1 min-h-0">
+                          <div className="flex justify-between items-start mb-4">
+                            <div className="bg-[#001d3d]/5 p-3 rounded-xl text-[#001d3d] group-hover:scale-110 transition-transform">
+                              <BookOpen size={24} />
+                            </div>
+                          </div>
+
+                          <h3 className="text-xl font-bold text-[#3e2723] font-display mb-2">
+                            {note.title}
+                          </h3>
+                          <p className="text-[#3e2723]/70 mb-4 line-clamp-2 text-sm">
+                            {note.description}
+                          </p>
+
+                          <div className="flex flex-wrap gap-2">
+                            {note.tags.map((tag) => (
+                              <span
+                                key={tag}
+                                className="flex items-center gap-1 text-xs font-bold text-[#001d3d] bg-[#001d3d]/10 px-2 py-1 rounded-md"
+                              >
+                                <Tag size={12} /> {tag}
+                              </span>
+                            ))}
                           </div>
                         </div>
 
-                        <h3 className="text-xl font-bold text-[#3e2723] font-display mb-2">
-                          {note.title}
-                        </h3>
-                        <p className="text-[#3e2723]/70 mb-4 line-clamp-2 text-sm">
-                          {note.description}
-                        </p>
-
-                        <div className="flex flex-wrap gap-2 mb-6">
-                          {note.tags.map((tag) => (
-                            <span
-                              key={tag}
-                              className="flex items-center gap-1 text-xs font-bold text-[#001d3d] bg-[#001d3d]/10 px-2 py-1 rounded-md"
-                            >
-                              <Tag size={12} /> {tag}
-                            </span>
-                          ))}
-                        </div>
-
-                        <div className="flex items-center justify-between border-t border-[#3e2723]/10 pt-4">
+                        <div className="flex items-center justify-between border-t border-[#3e2723]/15 pt-4 mt-4 shrink-0">
                           <span className="text-sm font-medium text-[#3e2723]/60">
                             by {note.authorName}
                           </span>
