@@ -17,7 +17,7 @@ High-level flows by role. Routes and components are in [CODEBASE.md](CODEBASE.md
 - **Entry:** Log in → redirect to **Command Center** (`/teacher`).
 - **Command Center:** List classes, create class, copy join codes. Open a class → **Class detail** (`/teacher/class/:classId`): missions, analytics.
 - **Community:** **Community** (`/notebook`) in nav → read-only feed of notes shared by students; open a note to view full content and generate a study guide from it.
-- **New mission:** From class detail → “New mission” → **Mission builder** (`/teacher/class/:classId/mission/new`) → add concept, links, notes, files, or video as lesson material → generate and assign mission to class.
+- **New mission:** From class detail → “New mission” → **Mission builder** (`/teacher/class/:classId/mission/new`) → add concept, links, notes, files, or video as lesson material → generate → **Step 2 (Define evaluation):** enter mission name and evaluation criteria (optional **Suggest** buttons next to Mission name and Evaluation criteria fill fields using Gemini from lesson context) → review & edit → assign mission to class.
 - **Student reports:** **Student reports** (`/teacher/reports`) → list students → **Report detail** (`/teacher/reports/student/:studentId`).
 - **Chat with parents:** **Chat with parents** (`/teacher/chat`) → list threads (one per parent–teacher pair for a student) → open thread, send/receive messages.
 - **Settings:** Profile, preferences (`/settings`).

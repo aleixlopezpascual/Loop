@@ -1,8 +1,21 @@
 import React, { useContext, useEffect, useRef, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Loader2, Upload, Link as LinkIcon, FileText, CheckCircle } from "lucide-react";
+import {
+  ArrowLeft,
+  Loader2,
+  Upload,
+  Link as LinkIcon,
+  FileText,
+  CheckCircle,
+  Sparkles,
+} from "lucide-react";
 import { AppContext } from "../App";
-import { generateStudyMaterial, reviseStudyMaterial } from "../services/geminiService";
+import {
+  generateStudyMaterial,
+  reviseStudyMaterial,
+  suggestMissionTitle,
+  suggestEvaluationCriteria,
+} from "../services/geminiService";
 import { createMission, getClassById } from "../services/classroomService";
 import { isSupabaseConfigured, supabase } from "../services/supabase";
 import { useAuth } from "../hooks/useAuth";
@@ -34,6 +47,8 @@ const MissionBuilder: React.FC = () => {
   const [stepError, setStepError] = useState("");
   const [classGrade, setClassGrade] = useState<string | undefined>(undefined);
   const [gradeError, setGradeError] = useState("");
+  const [isSuggestingTitle, setIsSuggestingTitle] = useState(false);
+  const [isSuggestingCriteria, setIsSuggestingCriteria] = useState(false);
 
   const steps = [
     { id: 1, label: "Add lesson materials" },
@@ -55,6 +70,65 @@ const MissionBuilder: React.FC = () => {
     Boolean(conceptInput.trim()) ||
     Boolean(selectedFile);
   const canProceedToReview = Boolean(missionTitle.trim());
+
+  const hasSuggestContext = Boolean(
+    result || textInput.trim() || conceptInput.trim() || urlInput.trim()
+  );
+
+  const getSuggestTitleContext = () => {
+    if (result) {
+      return { summary: result.summary, title: result.title, topic: result.title };
+    }
+    const topic = [textInput.trim(), conceptInput.trim(), urlInput.trim()]
+      .filter(Boolean)
+      .join(" ");
+    return { topic: topic || undefined };
+  };
+
+  const getSuggestCriteriaContext = () => {
+    if (result) {
+      return {
+        summary: result.summary,
+        activities: result.activities?.map((a) => ({
+          title: a.title,
+          expectedOutput: a.expectedOutput,
+        })),
+        topic: result.title,
+      };
+    }
+    const topic = [textInput.trim(), conceptInput.trim(), urlInput.trim()]
+      .filter(Boolean)
+      .join(" ");
+    return { topic: topic || undefined };
+  };
+
+  const handleSuggestTitle = async () => {
+    if (!hasSuggestContext || isSuggestingTitle) return;
+    setIsSuggestingTitle(true);
+    setStepError("");
+    try {
+      const suggestion = await suggestMissionTitle(getSuggestTitleContext());
+      if (suggestion) setMissionTitle(suggestion);
+    } catch {
+      setStepError("Could not suggest a title. Please try again or type one yourself.");
+    } finally {
+      setIsSuggestingTitle(false);
+    }
+  };
+
+  const handleSuggestCriteria = async () => {
+    if (!hasSuggestContext || isSuggestingCriteria) return;
+    setIsSuggestingCriteria(true);
+    setStepError("");
+    try {
+      const suggestion = await suggestEvaluationCriteria(getSuggestCriteriaContext());
+      if (suggestion) setEvaluationCriteria(suggestion);
+    } catch {
+      setStepError("Could not suggest criteria. Please try again or type them yourself.");
+    } finally {
+      setIsSuggestingCriteria(false);
+    }
+  };
 
   const fileToBase64 = (file: File): Promise<string> =>
     new Promise((resolve, reject) => {
@@ -524,9 +598,30 @@ const MissionBuilder: React.FC = () => {
           )}
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
-              <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
-                Mission name
-              </label>
+              <div className="flex items-center gap-2">
+                <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+                  Mission name
+                </label>
+                <button
+                  type="button"
+                  onClick={handleSuggestTitle}
+                  disabled={!hasSuggestContext || isSuggestingTitle}
+                  title={
+                    hasSuggestContext
+                      ? "Suggest with AI"
+                      : "Add lesson materials in Step 1 to use suggestions"
+                  }
+                  aria-label="Suggest with AI"
+                  className="flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded-md border border-[#3e2723]/20 bg-[#f8fafc] text-[10px] font-bold text-[#3e2723] uppercase tracking-wide hover:bg-[#e2e8f0] disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  {isSuggestingTitle ? (
+                    <Loader2 size={10} className="animate-spin" />
+                  ) : (
+                    <Sparkles size={10} />
+                  )}
+                  <span>Suggest</span>
+                </button>
+              </div>
               <input
                 type="text"
                 value={missionTitle}
@@ -548,9 +643,30 @@ const MissionBuilder: React.FC = () => {
             </div>
           </div>
           <div className="space-y-2">
-            <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
-              Evaluation criteria
-            </label>
+            <div className="flex items-center gap-2">
+              <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+                Evaluation criteria
+              </label>
+              <button
+                type="button"
+                onClick={handleSuggestCriteria}
+                disabled={!hasSuggestContext || isSuggestingCriteria}
+                title={
+                  hasSuggestContext
+                    ? "Suggest with AI"
+                    : "Add lesson materials in Step 1 to use suggestions"
+                }
+                aria-label="Suggest with AI"
+                className="flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded-md border border-[#3e2723]/20 bg-[#f8fafc] text-[10px] font-bold text-[#3e2723] uppercase tracking-wide hover:bg-[#e2e8f0] disabled:opacity-60 disabled:cursor-not-allowed"
+              >
+                {isSuggestingCriteria ? (
+                  <Loader2 size={10} className="animate-spin" />
+                ) : (
+                  <Sparkles size={10} />
+                )}
+                <span>Suggest</span>
+              </button>
+            </div>
             <textarea
               value={evaluationCriteria}
               onChange={(event) => setEvaluationCriteria(event.target.value)}

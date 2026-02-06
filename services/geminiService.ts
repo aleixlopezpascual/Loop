@@ -674,3 +674,76 @@ export const askLekoText = async (params: {
     throw error;
   }
 };
+
+/** Suggest a mission title from lesson context (Gemini 3 Flash, plain text). */
+export const suggestMissionTitle = async (context: {
+  summary?: string;
+  title?: string;
+  topic?: string;
+}): Promise<string> => {
+  const parts: string[] = [];
+  if (context.title) parts.push(`Current material title: ${context.title}`);
+  if (context.summary) parts.push(`Summary: ${context.summary}`);
+  if (context.topic) parts.push(`Topic: ${context.topic}`);
+  const contextBlock = parts.length ? parts.join("\n") : "General study mission.";
+  const prompt = `Based on this lesson context, suggest a single concise mission title (one line) suitable for students. Output only the title, no quotes or preamble.\n\n${contextBlock}`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: TEXT_MODEL,
+      contents: {
+        role: "user",
+        parts: [{ text: prompt }],
+      },
+      config: {
+        temperature: 0.6,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    });
+    const text = response.text?.trim() ?? "";
+    return text;
+  } catch (error) {
+    console.error("Gemini Suggest Mission Title Error:", error);
+    throw error;
+  }
+};
+
+/** Suggest evaluation criteria from lesson context (Gemini 3 Flash, plain text). */
+export const suggestEvaluationCriteria = async (context: {
+  summary?: string;
+  activities?: { title: string; expectedOutput?: string }[];
+  topic?: string;
+}): Promise<string> => {
+  const parts: string[] = [];
+  if (context.summary) parts.push(`Summary: ${context.summary}`);
+  if (context.topic) parts.push(`Topic: ${context.topic}`);
+  if (context.activities?.length) {
+    parts.push(
+      "Activities and expected outputs:\n" +
+        context.activities
+          .map((a) => `- ${a.title}${a.expectedOutput ? `: ${a.expectedOutput}` : ""}`)
+          .join("\n")
+    );
+  }
+  const contextBlock = parts.length ? parts.join("\n") : "General study mission.";
+  const prompt = `Based on this lesson context, suggest short evaluation criteria (skills, rubric, expectations) in a few sentences for teachers to evaluate student performance. Output only the criteria text, no preamble.\n\n${contextBlock}`;
+
+  try {
+    const response = await ai.models.generateContent({
+      model: TEXT_MODEL,
+      contents: {
+        role: "user",
+        parts: [{ text: prompt }],
+      },
+      config: {
+        temperature: 0.6,
+        thinkingConfig: { thinkingBudget: 0 },
+      },
+    });
+    const text = response.text?.trim() ?? "";
+    return text;
+  } catch (error) {
+    console.error("Gemini Suggest Evaluation Criteria Error:", error);
+    throw error;
+  }
+};

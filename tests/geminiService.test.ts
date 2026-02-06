@@ -15,6 +15,8 @@ import {
   explainQuizResults,
   generateStudyMaterial,
   reviseStudyMaterial,
+  suggestEvaluationCriteria,
+  suggestMissionTitle,
   translateStudyMaterial,
 } from "../services/geminiService";
 import { LearningStyle, type LekoResponse } from "../types";
@@ -344,6 +346,131 @@ describe("geminiService", () => {
       mockGenerateContent.mockRejectedValueOnce(new Error("Network error"));
 
       await expect(explainQuizResults(questions, [1, 1])).rejects.toThrow("Network error");
+    });
+  });
+
+  describe("suggestMissionTitle", () => {
+    it("returns trimmed text when API returns valid response", async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: "  Photosynthesis: From Sunlight to Sugar  ",
+      });
+
+      const result = await suggestMissionTitle({
+        title: "Plants",
+        summary: "How plants make food.",
+      });
+
+      expect(result).toBe("Photosynthesis: From Sunlight to Sugar");
+      expect(mockGenerateContent).toHaveBeenCalledTimes(1);
+    });
+
+    it("calls API with correct model and no JSON schema", async () => {
+      mockGenerateContent.mockResolvedValueOnce({ text: "Mission Title" });
+
+      await suggestMissionTitle({ topic: "The water cycle" });
+
+      const call = mockGenerateContent.mock.calls[0][0];
+      expect(call.model).toBe("gemini-3-flash-preview");
+      expect(call.config).not.toHaveProperty("responseSchema");
+      expect(call.config).not.toHaveProperty("responseMimeType");
+      expect(call.config.thinkingConfig).toEqual({ thinkingBudget: 0 });
+      expect(call.config.temperature).toBe(0.6);
+    });
+
+    it("includes title, summary, and topic in prompt when provided", async () => {
+      mockGenerateContent.mockResolvedValueOnce({ text: "Suggested Title" });
+
+      await suggestMissionTitle({
+        title: "Material Title",
+        summary: "A short summary.",
+        topic: "Biology basics",
+      });
+
+      const prompt = mockGenerateContent.mock.calls[0][0].contents.parts[0].text;
+      expect(prompt).toContain("Current material title: Material Title");
+      expect(prompt).toContain("Summary: A short summary.");
+      expect(prompt).toContain("Topic: Biology basics");
+      expect(prompt).toContain("suggest a single concise mission title");
+    });
+
+    it("returns empty string when API returns empty or whitespace", async () => {
+      mockGenerateContent.mockResolvedValueOnce({ text: "   \n  " });
+
+      const result = await suggestMissionTitle({ topic: "Math" });
+
+      expect(result).toBe("");
+    });
+
+    it("throws when API throws", async () => {
+      mockGenerateContent.mockRejectedValueOnce(new Error("API error"));
+
+      await expect(suggestMissionTitle({ topic: "Science" })).rejects.toThrow("API error");
+    });
+  });
+
+  describe("suggestEvaluationCriteria", () => {
+    it("returns trimmed text when API returns valid response", async () => {
+      mockGenerateContent.mockResolvedValueOnce({
+        text: "  Evaluate understanding of key concepts and clarity of written responses.  ",
+      });
+
+      const result = await suggestEvaluationCriteria({
+        summary: "Introduction to cells",
+        activities: [{ title: "Write a summary", expectedOutput: "3 paragraphs" }],
+      });
+
+      expect(result).toBe(
+        "Evaluate understanding of key concepts and clarity of written responses."
+      );
+      expect(mockGenerateContent).toHaveBeenCalledTimes(1);
+    });
+
+    it("calls API with correct model and no JSON schema", async () => {
+      mockGenerateContent.mockResolvedValueOnce({ text: "Criteria text." });
+
+      await suggestEvaluationCriteria({ topic: "History" });
+
+      const call = mockGenerateContent.mock.calls[0][0];
+      expect(call.model).toBe("gemini-3-flash-preview");
+      expect(call.config).not.toHaveProperty("responseSchema");
+      expect(call.config).not.toHaveProperty("responseMimeType");
+      expect(call.config.thinkingConfig).toEqual({ thinkingBudget: 0 });
+      expect(call.config.temperature).toBe(0.6);
+    });
+
+    it("includes summary, topic, and activities in prompt when provided", async () => {
+      mockGenerateContent.mockResolvedValueOnce({ text: "Criteria here." });
+
+      await suggestEvaluationCriteria({
+        summary: "Lesson summary",
+        topic: "Geography",
+        activities: [
+          { title: "Map exercise", expectedOutput: "Labeled map" },
+          { title: "Short essay" },
+        ],
+      });
+
+      const prompt = mockGenerateContent.mock.calls[0][0].contents.parts[0].text;
+      expect(prompt).toContain("Summary: Lesson summary");
+      expect(prompt).toContain("Topic: Geography");
+      expect(prompt).toContain("Activities and expected outputs:");
+      expect(prompt).toContain("- Map exercise: Labeled map");
+      expect(prompt).toContain("- Short essay");
+      expect(prompt).toContain("suggest short evaluation criteria");
+    });
+
+    it("returns empty string when API returns empty or whitespace", async () => {
+      mockGenerateContent.mockResolvedValueOnce({ text: "" });
+
+      const result = await suggestEvaluationCriteria({ topic: "Art" });
+
+      expect(result).toBe("");
+    });
+
+    it("throws when API throws", async () => {
+      mockGenerateContent.mockRejectedValueOnce(new Error("Rate limited"));
+
+      await expect(suggestEvaluationCriteria({ summary: "Test" })).rejects.toThrow("Rate limited");
     });
   });
 });
