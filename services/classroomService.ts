@@ -792,13 +792,34 @@ const mapPlannerEvent = (row: PlannerEventRow): PlannerEvent => ({
 
 export const getPlannerEventsForStudent = async (studentId: string): Promise<PlannerEvent[]> => {
   const client = requireSupabase();
-  const { data, error } = await client
+  const { data: studentEventsData, error: studentError } = await client
     .from("planner_events")
     .select("*")
     .eq("student_id", studentId)
     .order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data ?? []).map(mapPlannerEvent);
+  if (studentError) throw studentError;
+  const studentEvents = (studentEventsData ?? []).map(mapPlannerEvent);
+
+  const { data: memberData } = await client
+    .from("class_members")
+    .select("class_id")
+    .eq("user_id", studentId);
+  const classIds = [...new Set((memberData ?? []).map((r: { class_id: string }) => r.class_id))];
+  if (classIds.length === 0) return studentEvents;
+
+  const { data: classEventsData, error: classError } = await client
+    .from("planner_events")
+    .select("*")
+    .in("class_id", classIds)
+    .order("created_at", { ascending: false });
+  if (classError) throw classError;
+  const classEvents = (classEventsData ?? []).map(mapPlannerEvent);
+
+  const byId = new Map<string, PlannerEvent>();
+  for (const ev of [...studentEvents, ...classEvents]) {
+    if (!byId.has(ev.id)) byId.set(ev.id, ev);
+  }
+  return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt);
 };
 
 const PARENT_EVENT_TYPES = ["EXTRACURRICULAR", "SICK_DAY", "DOCTOR_APPOINTMENT"] as const;
@@ -854,14 +875,34 @@ export const getPlannerEventsForParent = async (
     .eq("student_id", studentId)
     .maybeSingle();
   if (linkError || !links) return [];
-  const query = client
+  const { data: studentEventsData, error: studentError } = await client
     .from("planner_events")
     .select("*")
     .eq("student_id", studentId)
     .order("created_at", { ascending: false });
-  const { data, error } = await query;
-  if (error) throw error;
-  return (data ?? []).map(mapPlannerEvent);
+  if (studentError) throw studentError;
+  const studentEvents = (studentEventsData ?? []).map(mapPlannerEvent);
+
+  const { data: memberData } = await client
+    .from("class_members")
+    .select("class_id")
+    .eq("user_id", studentId);
+  const classIds = [...new Set((memberData ?? []).map((r: { class_id: string }) => r.class_id))];
+  if (classIds.length === 0) return studentEvents;
+
+  const { data: classEventsData, error: classError } = await client
+    .from("planner_events")
+    .select("*")
+    .in("class_id", classIds)
+    .order("created_at", { ascending: false });
+  if (classError) throw classError;
+  const classEvents = (classEventsData ?? []).map(mapPlannerEvent);
+
+  const byId = new Map<string, PlannerEvent>();
+  for (const ev of [...studentEvents, ...classEvents]) {
+    if (!byId.has(ev.id)) byId.set(ev.id, ev);
+  }
+  return Array.from(byId.values()).sort((a, b) => b.createdAt - a.createdAt);
 };
 
 export const createPlannerEvent = async (params: {

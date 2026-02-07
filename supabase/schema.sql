@@ -514,6 +514,14 @@ create policy "Students read own planner events"
   on public.planner_events for select
   using (student_id = auth.uid());
 
+-- Students read class-level planner events for their classes
+create policy "Students read planner events for their classes"
+  on public.planner_events for select
+  using (
+    class_id is not null
+    and exists (select 1 from public.class_members where class_members.class_id = planner_events.class_id and class_members.user_id = auth.uid())
+  );
+
 -- Teachers: select events for their classes, insert with own creator_id and class in their classes, update/delete own
 create policy "Teachers select planner events for their classes"
   on public.planner_events for select
@@ -555,6 +563,14 @@ create policy "Teachers delete own planner events"
 create policy "Parents select planner events for linked children"
   on public.planner_events for select
   using (public.parent_can_see_student(auth.uid(), student_id));
+
+-- Parents read class-level planner events for classes their linked children belong to
+create policy "Parents read planner events for linked children classes"
+  on public.planner_events for select
+  using (
+    class_id is not null
+    and public.parent_can_see_class(auth.uid(), planner_events.class_id)
+  );
 
 create policy "Parents insert planner events for linked children"
   on public.planner_events for insert
