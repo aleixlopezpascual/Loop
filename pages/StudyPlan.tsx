@@ -1,4 +1,5 @@
 import React, { useContext, useState, useEffect, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { AppContext } from "../App";
 import {
   CalendarRange,
@@ -157,6 +158,8 @@ const StudyPlan: React.FC = () => {
   const [newEventEndHour, setNewEventEndHour] = useState<number | null>(defaultEndHour(9));
   const [newEventAllDay, setNewEventAllDay] = useState(false);
 
+  const [selectedDeadline, setSelectedDeadline] = useState<CalendarDeadline | null>(null);
+
   // Subject Edit State
   const [editingSubjectOldName, setEditingSubjectOldName] = useState<string | null>(null);
   const [subjectFormName, setSubjectFormName] = useState("");
@@ -177,6 +180,7 @@ const StudyPlan: React.FC = () => {
     doctorAppointment: true,
   });
 
+  const navigate = useNavigate();
   const isStudent = role === "STUDENT";
   const isTeacher = role === "TEACHER";
   const isParent = role === "PARENT";
@@ -1453,9 +1457,15 @@ const StudyPlan: React.FC = () => {
                   </p>
                   <ul className="space-y-1">
                     {deadlinesOnDate(currentDate).map((dl) => (
-                      <li key={dl.id} className="text-sm font-medium text-[#3e2723]">
-                        {dl.title}
-                        {dl.className ? ` (${dl.className})` : ""}
+                      <li key={dl.id}>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedDeadline(dl)}
+                          className="text-left w-full text-sm font-medium text-[#3e2723] hover:text-[#001d3d] hover:underline cursor-pointer rounded px-1 -mx-1 py-0.5"
+                        >
+                          {dl.title}
+                          {dl.className ? ` (${dl.className})` : ""}
+                        </button>
                       </li>
                     ))}
                   </ul>
@@ -1595,7 +1605,7 @@ const StudyPlan: React.FC = () => {
                     );
                   })}
                 </div>
-                {/* Event overlay: same grid so multi-hour events span rows (avoids parent overflow clipping) */}
+                {/* Event overlay: one wrapper per hour, events side-by-side (avoids overlap) */}
                 <div
                   className="absolute inset-0 grid gap-0 pointer-events-none"
                   style={{
@@ -1603,63 +1613,79 @@ const StudyPlan: React.FC = () => {
                     gridTemplateRows: `repeat(${HOURS.length}, 80px)`,
                   }}
                 >
-                  {HOURS.flatMap((hour) =>
-                    eventsAtForSlot(getDayString(currentDate), hour, currentDate).map((ev) => {
-                      const evColor = getEventColor(ev);
-                      const spanHours =
-                        ev.endHour != null && ev.endHour > ev.hour ? ev.endHour - ev.hour : 1;
-                      const rowIndex = HOURS.indexOf(ev.hour) + 1;
-                      return (
-                        <div
-                          key={ev.id}
-                          role={canAddEvent ? "button" : undefined}
-                          tabIndex={canAddEvent ? 0 : undefined}
-                          onClick={canAddEvent ? () => openEditEventModal(ev) : undefined}
-                          onKeyDown={
-                            canAddEvent
-                              ? (e) => {
-                                  if (e.key === "Enter" || e.key === " ") {
-                                    e.preventDefault();
-                                    openEditEventModal(ev);
-                                  }
-                                }
-                              : undefined
-                          }
-                          className="relative m-2 rounded-lg border-l-4 p-2 flex flex-col justify-center group/ev pointer-events-auto"
-                          style={{
-                            gridRow: `${rowIndex} / span ${spanHours}`,
-                            gridColumn: 2,
-                            borderLeftColor: evColor,
-                            backgroundColor: `${evColor}20`,
-                          }}
-                        >
-                          <p className="text-xs font-bold text-[#3e2723]">{ev.title}</p>
-                          <span className="text-[10px] text-[#3e2723]/60 block">
-                            <span className="block">{formatEventTypeLabel(ev.type)}</span>
-                            {formatEventTime(ev)}
-                          </span>
-                          {ev.studentId && studentNameById.get(ev.studentId) && (
-                            <span className="text-[10px] text-[#3e2723]/50 block mt-0.5">
-                              {studentNameById.get(ev.studentId)}
-                            </span>
-                          )}
-                          {canEditEvent(ev) && (
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                openEditEventModal(ev);
+                  {HOURS.map((hour) => {
+                    const events = eventsAtForSlot(getDayString(currentDate), hour, currentDate);
+                    const rowIndex = HOURS.indexOf(hour) + 1;
+                    return (
+                      <div
+                        key={hour}
+                        className="flex gap-2 m-2 min-w-0 overflow-visible pointer-events-none"
+                        style={{
+                          gridRow: `${rowIndex} / span 1`,
+                          gridColumn: 2,
+                        }}
+                      >
+                        {events.map((ev) => {
+                          const evColor = getEventColor(ev);
+                          const spanHours =
+                            ev.endHour != null && ev.endHour > ev.hour ? ev.endHour - ev.hour : 1;
+                          return (
+                            <div
+                              key={ev.id}
+                              role={canAddEvent ? "button" : undefined}
+                              tabIndex={canAddEvent ? 0 : undefined}
+                              onClick={canAddEvent ? () => openEditEventModal(ev) : undefined}
+                              onKeyDown={
+                                canAddEvent
+                                  ? (e) => {
+                                      if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        openEditEventModal(ev);
+                                      }
+                                    }
+                                  : undefined
+                              }
+                              className="relative flex-1 min-w-0 rounded-lg border-l-4 p-2 flex flex-col justify-center group/ev pointer-events-auto overflow-hidden"
+                              style={{
+                                height: `${spanHours * 80}px`,
+                                borderLeftColor: evColor,
+                                backgroundColor: `${evColor}20`,
                               }}
-                              className="absolute top-1 right-1 p-1 bg-white rounded shadow-sm opacity-0 group-hover/ev:opacity-100 hover:text-[#001d3d]"
-                              title="Edit event"
                             >
-                              <Pencil size={12} />
-                            </button>
-                          )}
-                        </div>
-                      );
-                    })
-                  )}
+                              <p
+                                className="text-xs font-bold text-[#3e2723] truncate"
+                                title={ev.title}
+                              >
+                                {ev.title}
+                              </p>
+                              <span className="text-[10px] text-[#3e2723]/60 block truncate">
+                                <span className="block">{formatEventTypeLabel(ev.type)}</span>
+                                {formatEventTime(ev)}
+                              </span>
+                              {ev.studentId && studentNameById.get(ev.studentId) && (
+                                <span className="text-[10px] text-[#3e2723]/50 block mt-0.5 truncate">
+                                  {studentNameById.get(ev.studentId)}
+                                </span>
+                              )}
+                              {canEditEvent(ev) && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openEditEventModal(ev);
+                                  }}
+                                  className="absolute top-1 right-1 p-1 bg-white rounded shadow-sm opacity-0 group-hover/ev:opacity-100 hover:text-[#001d3d]"
+                                  title="Edit event"
+                                >
+                                  <Pencil size={12} />
+                                </button>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -1750,6 +1776,58 @@ const StudyPlan: React.FC = () => {
                     })}
                   </div>
                 ) : null;
+              })()}
+              {(() => {
+                const weekStart = getMonday(currentDate);
+                const hasDeadlinesInWeek = DAYS.some((_, dayIndex) => {
+                  const d = new Date(weekStart);
+                  d.setDate(weekStart.getDate() + dayIndex);
+                  return deadlinesOnDate(d).length > 0;
+                });
+                if (!hasDeadlinesInWeek) return null;
+                return (
+                  <div
+                    className="grid border-b border-[#3e2723]/10 bg-amber-50/80"
+                    style={{ gridTemplateColumns: "4rem repeat(7, 1fr)" }}
+                  >
+                    <div className="border-r border-[#3e2723]/10 text-[10px] text-amber-800 font-bold py-2.5 px-2 text-right flex items-center justify-end gap-1 min-w-0">
+                      <Flag size={12} /> Deadlines
+                    </div>
+                    {DAYS.map((day, dayIndex) => {
+                      const cellDate = new Date(weekStart);
+                      cellDate.setDate(weekStart.getDate() + dayIndex);
+                      const dayDeadlines = deadlinesOnDate(cellDate);
+                      return (
+                        <div
+                          key={day}
+                          className={`p-2 min-h-[52px] flex flex-col gap-1.5 min-w-0 ${dayIndex < DAYS.length - 1 ? "border-r border-[#3e2723]/10" : ""}`}
+                        >
+                          {dayDeadlines.map((dl) => (
+                            <div
+                              key={dl.id}
+                              role="button"
+                              tabIndex={0}
+                              onClick={() => setSelectedDeadline(dl)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter" || e.key === " ") {
+                                  e.preventDefault();
+                                  setSelectedDeadline(dl);
+                                }
+                              }}
+                              className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 cursor-pointer hover:bg-amber-100 hover:border-amber-300 transition-colors"
+                              title={dl.className ? `${dl.title} (${dl.className})` : dl.title}
+                            >
+                              <p className="text-[10px] font-medium text-[#3e2723] truncate">
+                                {dl.title}
+                                {dl.className ? ` (${dl.className})` : ""}
+                              </p>
+                            </div>
+                          ))}
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
               })()}
               <div className="flex-1 relative min-h-0 min-w-0">
                 <div
@@ -1850,23 +1928,41 @@ const StudyPlan: React.FC = () => {
                     );
                   })}
                 </div>
-                {/* Week event overlay: multi-hour events span rows */}
+                {/* Week event overlay: sub-columns per (day, hour) so overlapping events are side-by-side */}
                 {(() => {
                   const weekStart = getMonday(currentDate);
+                  const slotCounts: number[][] = DAYS.map((day, dayIndex) => {
+                    const cellDate = new Date(weekStart);
+                    cellDate.setDate(weekStart.getDate() + dayIndex);
+                    return HOURS.map(
+                      (hour, hourIndex) => eventsAtForSlot(day, hour, cellDate).length
+                    );
+                  });
+                  const maxOverlap = Math.min(Math.max(1, ...slotCounts.flatMap((row) => row)), 4);
                   const overlayEvents: {
                     ev: PlannerEvent;
                     dayIndex: number;
                     hourIndex: number;
                     spanHours: number;
+                    subColIndex: number;
+                    slotEventCount: number;
                   }[] = [];
                   DAYS.forEach((day, dayIndex) => {
                     const cellDate = new Date(weekStart);
                     cellDate.setDate(weekStart.getDate() + dayIndex);
                     HOURS.forEach((hour, hourIndex) => {
-                      eventsAtForSlot(day, hour, cellDate).forEach((ev) => {
+                      const slotEvents = eventsAtForSlot(day, hour, cellDate);
+                      slotEvents.forEach((ev, subColIndex) => {
                         const spanHours =
                           ev.endHour != null && ev.endHour > ev.hour ? ev.endHour - ev.hour : 1;
-                        overlayEvents.push({ ev, dayIndex, hourIndex, spanHours });
+                        overlayEvents.push({
+                          ev,
+                          dayIndex,
+                          hourIndex,
+                          spanHours,
+                          subColIndex,
+                          slotEventCount: slotEvents.length,
+                        });
                       });
                     });
                   });
@@ -1874,64 +1970,73 @@ const StudyPlan: React.FC = () => {
                     <div
                       className="absolute inset-0 grid gap-0 pointer-events-none"
                       style={{
-                        gridTemplateColumns: "4rem repeat(7, 1fr)",
+                        gridTemplateColumns: `4rem repeat(${7 * maxOverlap}, 1fr)`,
                         gridTemplateRows: `repeat(${HOURS.length}, 96px)`,
                       }}
                     >
-                      {overlayEvents.map(({ ev, dayIndex, hourIndex, spanHours }) => {
-                        const evColor = getEventColor(ev);
-                        return (
-                          <div
-                            key={ev.id}
-                            role={canAddEvent ? "button" : undefined}
-                            tabIndex={canAddEvent ? 0 : undefined}
-                            onClick={canAddEvent ? () => openEditEventModal(ev) : undefined}
-                            onKeyDown={
-                              canAddEvent
-                                ? (e) => {
-                                    if (e.key === "Enter" || e.key === " ") {
-                                      e.preventDefault();
-                                      openEditEventModal(ev);
+                      {overlayEvents.map(
+                        ({ ev, dayIndex, hourIndex, spanHours, subColIndex, slotEventCount }) => {
+                          const evColor = getEventColor(ev);
+                          const gridColumn =
+                            slotEventCount === 1
+                              ? `${2 + dayIndex * maxOverlap} / span ${maxOverlap}`
+                              : 2 + dayIndex * maxOverlap + subColIndex;
+                          return (
+                            <div
+                              key={ev.id}
+                              role={canAddEvent ? "button" : undefined}
+                              tabIndex={canAddEvent ? 0 : undefined}
+                              onClick={canAddEvent ? () => openEditEventModal(ev) : undefined}
+                              onKeyDown={
+                                canAddEvent
+                                  ? (e) => {
+                                      if (e.key === "Enter" || e.key === " ") {
+                                        e.preventDefault();
+                                        openEditEventModal(ev);
+                                      }
                                     }
-                                  }
-                                : undefined
-                            }
-                            className="relative m-1 rounded border-l-2 p-1.5 flex flex-col justify-center min-h-0 pointer-events-auto group/ev"
-                            style={{
-                              gridRow: `${hourIndex + 1} / span ${spanHours}`,
-                              gridColumn: dayIndex + 2,
-                              borderLeftColor: evColor,
-                              backgroundColor: `${evColor}20`,
-                            }}
-                          >
-                            <p className="text-[10px] font-bold truncate text-[#3e2723]">
-                              {ev.title}
-                            </p>
-                            <span className="text-[9px] text-[#3e2723]/60 block">
-                              <span className="block">{formatEventTypeLabel(ev.type)}</span>
-                              {formatEventTime(ev)}
-                            </span>
-                            {ev.studentId && studentNameById.get(ev.studentId) && (
-                              <span className="text-[9px] text-[#3e2723]/50 block mt-0.5">
-                                {studentNameById.get(ev.studentId)}
-                              </span>
-                            )}
-                            {canEditEvent(ev) && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  openEditEventModal(ev);
-                                }}
-                                className="absolute top-0.5 right-0.5 p-0.5 bg-white rounded opacity-0 group-hover/ev:opacity-100 hover:text-[#001d3d]"
-                                title="Edit event"
+                                  : undefined
+                              }
+                              className="relative m-1 rounded border-l-2 p-1.5 flex flex-col justify-center min-w-0 min-h-0 overflow-hidden pointer-events-auto group/ev"
+                              style={{
+                                gridRow: `${hourIndex + 1} / span ${spanHours}`,
+                                gridColumn,
+                                borderLeftColor: evColor,
+                                backgroundColor: `${evColor}20`,
+                              }}
+                            >
+                              <p
+                                className="text-[10px] font-bold truncate text-[#3e2723]"
+                                title={ev.title}
                               >
-                                <Pencil size={10} />
-                              </button>
-                            )}
-                          </div>
-                        );
-                      })}
+                                {ev.title}
+                              </p>
+                              <span className="text-[9px] text-[#3e2723]/60 block truncate">
+                                <span className="block">{formatEventTypeLabel(ev.type)}</span>
+                                {formatEventTime(ev)}
+                              </span>
+                              {ev.studentId && studentNameById.get(ev.studentId) && (
+                                <span className="text-[9px] text-[#3e2723]/50 block mt-0.5 truncate">
+                                  {studentNameById.get(ev.studentId)}
+                                </span>
+                              )}
+                              {canEditEvent(ev) && (
+                                <button
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    openEditEventModal(ev);
+                                  }}
+                                  className="absolute top-0.5 right-0.5 p-0.5 bg-white rounded opacity-0 group-hover/ev:opacity-100 hover:text-[#001d3d]"
+                                  title="Edit event"
+                                >
+                                  <Pencil size={10} />
+                                </button>
+                              )}
+                            </div>
+                          );
+                        }
+                      )}
                     </div>
                   );
                 })()}
@@ -2012,13 +2117,25 @@ const StudyPlan: React.FC = () => {
                           {d}
                         </span>
                         {dayDeadlines.length > 0 && (
-                          <div
-                            className="flex items-center gap-0.5 text-amber-600"
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedDeadline(dayDeadlines[0]);
+                            }}
+                            onKeyDown={(e) => {
+                              if (e.key === "Enter" || e.key === " ") {
+                                e.preventDefault();
+                                e.stopPropagation();
+                                setSelectedDeadline(dayDeadlines[0]);
+                              }
+                            }}
+                            className="flex items-center gap-0.5 text-amber-600 hover:text-amber-700 cursor-pointer"
                             title={dayDeadlines.map((dl) => dl.title).join(", ")}
                           >
                             <Flag size={10} />{" "}
                             <span className="text-[9px] font-medium">{dayDeadlines.length}</span>
-                          </div>
+                          </button>
                         )}
                         <div className="flex flex-wrap gap-1 mt-1">
                           {dailyTasks.map((t) => (
@@ -2405,6 +2522,81 @@ const StudyPlan: React.FC = () => {
                 </>
               );
             })()}
+          </div>
+        </div>
+      )}
+
+      {/* Deadline detail card */}
+      {selectedDeadline && (
+        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
+          <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
+            <div className="px-6 pt-6 pb-1 flex justify-between items-center">
+              <h3 className="text-xl font-bold text-[#3e2723] font-display">Mission deadline</h3>
+              <button
+                onClick={() => setSelectedDeadline(null)}
+                className="p-2 -m-2 hover:bg-slate-100 rounded-full text-[#3e2723]/60 hover:text-[#3e2723] transition-colors"
+                aria-label="Close"
+              >
+                <X size={20} />
+              </button>
+            </div>
+            <div className="px-6 py-5 space-y-4">
+              <p className="text-base font-semibold text-[#3e2723]">{selectedDeadline.title}</p>
+              <p className="text-sm text-[#3e2723]/70">
+                Due{" "}
+                {new Date(selectedDeadline.dueDate).toLocaleDateString(undefined, {
+                  weekday: "short",
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })}
+              </p>
+              {selectedDeadline.className && (
+                <p className="text-sm text-[#3e2723]/70">Class: {selectedDeadline.className}</p>
+              )}
+            </div>
+            <div className="px-6 pb-6 pt-1 flex gap-3">
+              {isTeacher &&
+                (() => {
+                  const mission = missions.find((m) => m.id === selectedDeadline.id);
+                  return mission?.classId ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSelectedDeadline(null);
+                        navigate(`/teacher/class/${mission.classId}`);
+                      }}
+                      className="flex-1 py-3 bg-[#001d3d] text-white rounded-xl font-semibold font-display hover:bg-[#001d3d]/90 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40 focus:ring-offset-2 transition-colors"
+                    >
+                      View class
+                    </button>
+                  ) : null;
+                })()}
+              {isStudent && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedDeadline(null);
+                    navigate(`/student/mission/${selectedDeadline.id}`);
+                  }}
+                  className="flex-1 py-3 bg-[#001d3d] text-white rounded-xl font-semibold font-display hover:bg-[#001d3d]/90 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40 focus:ring-offset-2 transition-colors"
+                >
+                  View mission
+                </button>
+              )}
+              {isParent && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedDeadline(null);
+                    navigate(`/student/mission/${selectedDeadline.id}`);
+                  }}
+                  className="flex-1 py-3 bg-[#001d3d] text-white rounded-xl font-semibold font-display hover:bg-[#001d3d]/90 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40 focus:ring-offset-2 transition-colors"
+                >
+                  View mission
+                </button>
+              )}
+            </div>
           </div>
         </div>
       )}
