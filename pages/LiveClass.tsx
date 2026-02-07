@@ -13,7 +13,8 @@ import {
   StopCircle,
   Trash2,
 } from "lucide-react";
-import Pet from "../components/Pet";
+import loopLiveClassLogo from "../assets/Loop-live-class.png";
+import loopLiveClassTalkingVideo from "../assets/loop_live_talking_2.mp4";
 import { LiveSession } from "../types";
 import { useAuth } from "../hooks/useAuth";
 import {
@@ -109,6 +110,7 @@ const LiveClass: React.FC = () => {
   const isConnectedRef = useRef(false);
   const isClosingRef = useRef(false);
   const connectAttemptIdRef = useRef(0);
+  const talkingVideoRef = useRef<HTMLVideoElement | null>(null);
 
   // Audio Processing Utils
   const createBlob = (data: Float32Array) => {
@@ -303,7 +305,7 @@ const LiveClass: React.FC = () => {
           speechConfig: {
             voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } },
           },
-          systemInstruction: `You are Leko, a friendly AI teacher owl. Be encouraging, clear, and fun. ${missionInstruction} ${missionDetails} ${outlineInstruction}`,
+          systemInstruction: `You are Leko, a friendly AI teacher. Be encouraging, clear, and fun. ${missionInstruction} ${missionDetails} ${outlineInstruction}`,
         },
       };
 
@@ -635,6 +637,17 @@ const LiveClass: React.FC = () => {
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- handleDisconnect is stable, isConnected is the trigger
   }, [isConnected]);
+
+  useEffect(() => {
+    const video = talkingVideoRef.current;
+    if (!video) return;
+    if (isTalking) {
+      void video.play();
+    } else {
+      video.pause();
+      video.currentTime = 0;
+    }
+  }, [isTalking]);
 
   const selectedSession = liveSessions.find((session) => session.id === selectedSessionId) ?? null;
   const isDetailView = Boolean(sessionIdParam);
@@ -1099,7 +1112,7 @@ const LiveClass: React.FC = () => {
                 )}
                 <div className="relative group">
                   <div
-                    className={`w-48 h-48 md:w-56 md:h-56 rounded-full flex items-center justify-center transition-all duration-300 bg-white shadow-xl overflow-hidden relative border-8 ${
+                    className={`w-72 h-72 md:w-80 md:h-80 rounded-full flex items-center justify-center transition-all duration-300 bg-white shadow-xl overflow-hidden relative border-8 ${
                       isTalking
                         ? "border-[#3e2723] shadow-[#3e2723]/20"
                         : isConnected
@@ -1107,10 +1120,19 @@ const LiveClass: React.FC = () => {
                           : "border-slate-100"
                     }`}
                   >
-                    <Pet
-                      size="xl"
-                      mood={"HAPPY"}
-                      className={`transition-all duration-500 ${isConnected ? "scale-100" : "scale-95"}`}
+                    <img
+                      src={loopLiveClassLogo}
+                      alt="Live class"
+                      className={`absolute inset-0 w-full h-full object-contain transition-all duration-500 ${isConnected ? "scale-100" : "scale-95"} ${isTalking ? "opacity-0 pointer-events-none" : "opacity-100"}`}
+                    />
+                    <video
+                      ref={talkingVideoRef}
+                      src={loopLiveClassTalkingVideo}
+                      loop
+                      muted
+                      playsInline
+                      className={`absolute inset-0 w-full h-full object-contain ${isTalking ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+                      aria-hidden={!isTalking}
                     />
                   </div>
 
