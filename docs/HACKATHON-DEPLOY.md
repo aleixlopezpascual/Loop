@@ -14,7 +14,7 @@ The app needs a **Gemini API key**. You can get one from [Google AI Studio](http
    **APIs & Services** → **Credentials** → **Create credentials** → **API key**.
 5. (Optional) Restrict the key to “Generative Language API” and to your deploy URL for the demo.
 
-Use this key as `GEMINI_API_KEY` below.
+Use this key as `GEMINI_API_KEY` below. The key is used in the client (see [AI-KEY-AND-PROXY.md](AI-KEY-AND-PROXY.md)).
 
 ## 2. Deploy to Firebase Hosting (recommended for Google hackathons)
 

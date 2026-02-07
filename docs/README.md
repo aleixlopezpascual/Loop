@@ -9,6 +9,7 @@ If the link does not open, open `README.md` at the repo root.
 | Document                                           | Description                                                                                                    |
 | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | [CODEBASE.md](CODEBASE.md)                         | Architecture, routes, state, AI integration, UI conventions, and guidelines for future work.                   |
+| [AI-KEY-AND-PROXY.md](AI-KEY-AND-PROXY.md)         | Why the AI proxy was deactivated (rate limits/egress), client-exposed key, and demo/free-tier acceptance.      |
 | [PARENT-TEACHER-CHAT.md](PARENT-TEACHER-CHAT.md)   | Parent–teacher messaging: threads, messages, delete conversation (same UI as My Notes), service API, tests.    |
 | [MODELS.md](MODELS.md)                             | Gemini models, env overrides, fallbacks, and Gemini 3 thinking (mission generation and student interventions). |
 | [USER-FLOWS.md](USER-FLOWS.md)                     | App user flows by role (anonymous, teacher, student, parent).                                                  |

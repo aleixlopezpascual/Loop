@@ -96,7 +96,7 @@ Only these routes are registered in `App.tsx`:
 ## 5. AI / Gemini Integration
 
 - **File:** `services/geminiService.ts`.
-- **API key:** From `process.env.GEMINI_API_KEY`/`process.env.API_KEY` (Vite injects from `.env.local`, supports `GEMINI_API_KEY` or `VITE_GEMINI_API_KEY`).
+- **API key:** From `process.env.GEMINI_API_KEY`/`process.env.API_KEY` (Vite injects from `.env.local`, supports `GEMINI_API_KEY` or `VITE_GEMINI_API_KEY`). The key is used in the client; there is no server-side proxy. See [AI-KEY-AND-PROXY.md](AI-KEY-AND-PROXY.md) for why the proxy was deactivated and the implications.
 - **Model:** Gemini 3 for text/multimodal: `gemini-3-flash-preview` (override via `GEMINI_TEXT_MODEL`). Live (real-time voice) uses the Live API with a fallback list of Gemini 2.5 native-audio models; override via `GEMINI_LIVE_MODEL_ID`. **See [docs/MODELS.md](MODELS.md) for full model IDs, env vars, and fallback order.**
 - **Gemini 3 thinking:** A small thinking budget (1024 tokens) is used only for **teacher mission creation** (Mission Builder calls `generateStudyMaterial` with `useThinking: true`) and **student report interventions** (`generateStudentInterventions`). All other flows use `thinkingBudget: 0`. See [MODELS.md](MODELS.md#3-gemini-3-thinking).
 - **Main function:** `generateStudyMaterial(content, grade, learningStyle, imageBase64?)`:
@@ -161,7 +161,7 @@ Only these routes are registered in `App.tsx`:
 
 ## 9. Environment and Config
 
-- **Env:** `.env.local` with `GEMINI_API_KEY` or `VITE_GEMINI_API_KEY`. Not committed (gitignore `*.local`).
+- **Env:** `.env.local` with `GEMINI_API_KEY` or `VITE_GEMINI_API_KEY`. Not committed (gitignore `*.local`). The Gemini key is client-exposed by design for this demo; see [AI-KEY-AND-PROXY.md](AI-KEY-AND-PROXY.md).
 - **Supabase:** `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_SUPABASE_STORAGE_BUCKET`.
 - **Schema:** run `supabase/schema.sql` in the Supabase SQL editor to create tables + RLS.
 - **Vite:** `define` injects `process.env.GEMINI_API_KEY`, `process.env.API_KEY`, and `process.env.GEMINI_LIVE_MODEL_ID` for client bundle.
