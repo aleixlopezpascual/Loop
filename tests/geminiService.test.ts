@@ -99,6 +99,19 @@ describe("geminiService", () => {
       ]);
     });
 
+    it("retries with fallback model when first model returns rate limit", async () => {
+      mockGenerateContent
+        .mockRejectedValueOnce(new Error("Resource exhausted"))
+        .mockResolvedValueOnce({ text: JSON.stringify(validLekoJson) });
+
+      const result = await generateStudyMaterial("Content", "Grade 8", LearningStyle.VISUAL);
+
+      expect(mockGenerateContent).toHaveBeenCalledTimes(2);
+      expect(mockGenerateContent.mock.calls[0][0].model).toBe("gemini-3-flash-preview");
+      expect(mockGenerateContent.mock.calls[1][0].model).toBe("gemini-2.5-flash");
+      expect(result.title).toBe("Test Title");
+    });
+
     it("includes video part when options.videoBase64 and videoMimeType are provided", async () => {
       mockGenerateContent.mockResolvedValueOnce({
         text: JSON.stringify(validLekoJson),
@@ -239,7 +252,7 @@ describe("geminiService", () => {
     });
 
     it("rethrows when API throws", async () => {
-      mockGenerateContent.mockRejectedValueOnce(new Error("Rate limit"));
+      mockGenerateContent.mockRejectedValue(new Error("Rate limit"));
 
       await expect(translateStudyMaterial(currentResult, "Italian")).rejects.toThrow(
         RATE_LIMIT_MESSAGE
@@ -474,7 +487,7 @@ describe("geminiService", () => {
     });
 
     it("throws when API throws", async () => {
-      mockGenerateContent.mockRejectedValueOnce(new Error("Rate limited"));
+      mockGenerateContent.mockRejectedValue(new Error("Rate limited"));
 
       await expect(suggestEvaluationCriteria({ summary: "Test" })).rejects.toThrow(
         RATE_LIMIT_MESSAGE

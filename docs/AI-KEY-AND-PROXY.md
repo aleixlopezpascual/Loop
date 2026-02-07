@@ -22,3 +22,15 @@ This is a **demo** app. The team intentionally uses **free-tier** keys only. The
 
 - **Local / build:** Put `GEMINI_API_KEY=your-key` (or `VITE_GEMINI_API_KEY`) in `.env.local`. Vite’s `define` in `vite.config.ts` injects it into the client bundle.
 - **Setup details:** See [CODEBASE.md](CODEBASE.md) (Section 5 – AI / Gemini, Section 9 – Environment) and [HACKATHON-DEPLOY.md](HACKATHON-DEPLOY.md) for env vars and deploy steps.
+
+## Text model fallbacks
+
+All text/multimodal calls (study material, quiz explanations, translations, etc.) go through `services/geminiService.ts`, which uses a **list of models** instead of a single one. If the first model returns a **rate-limit** error (HTTP 429, `RESOURCE_EXHAUSTED`, or a message containing “rate limit” or “quota”), the service automatically retries with the next model in the list. Other errors are not retried.
+
+**Order:** primary (see below) → `gemini-2.5-flash` → `gemini-2.5-flash-lite` → `gemma-3-27b-it`.
+
+- **Primary model:** Set via `GEMINI_TEXT_MODEL` in `.env.local` (or `VITE_GEMINI_TEXT_MODEL`). Default is `gemini-3-flash-preview`. Only this first model is overridable; the fallback list is fixed in code.
+- **When fallback is used:** Only when the API response is treated as a rate-limit error. A successful response from any model is returned; no fallback is tried.
+- **When all fail:** If every model in the list returns a rate-limit error, the user sees: “The AI is temporarily rate limited. Please wait a few minutes and try again.”
+
+This reduces failures when the primary model hits its free-tier RPM/TPM limits, since each model has its own quota in Google AI Studio.

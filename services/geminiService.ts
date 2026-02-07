@@ -9,8 +9,20 @@ import {
 
 const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
 
-/** Gemini 3 model for text/multimodal generation (hackathon requirement). Override via GEMINI_TEXT_MODEL. */
-const TEXT_MODEL = process.env.GEMINI_TEXT_MODEL || "gemini-3-flash-preview";
+/**
+ * Text/multimodal model list for Gemini. The first model is used for every request;
+ * if it returns a rate-limit error (429, RESOURCE_EXHAUSTED, or message containing
+ * "rate limit" / "quota"), the next model in the list is tried automatically.
+ * Order: primary (env or default) → gemini-2.5-flash → gemini-2.5-flash-lite → gemma-3-27b-it.
+ * Override the primary only via GEMINI_TEXT_MODEL; fallbacks are fixed in code.
+ */
+const TEXT_MODEL_PRIMARY = process.env.GEMINI_TEXT_MODEL || "gemini-3-flash-preview";
+const TEXT_MODELS: string[] = [
+  TEXT_MODEL_PRIMARY,
+  "gemini-2.5-flash",
+  "gemini-2.5-flash-lite",
+  "gemma-3-27b-it",
+];
 
 /** Small thinking budget (tokens) for mission generation and student interventions. */
 const THINKING_BUDGET_SMALL = 1024;
@@ -258,6 +270,28 @@ function isRateLimitError(error: unknown): boolean {
   );
 }
 
+type GenerateContentOptions = Parameters<typeof ai.models.generateContent>[0];
+
+/**
+ * Calls the Gemini API with TEXT_MODELS in order. On success, returns the response.
+ * On rate-limit error (see isRateLimitError), tries the next model; other errors
+ * are thrown immediately. If all models are exhausted, throws the normalized rate-limit message.
+ */
+async function generateContentWithFallback(
+  options: Omit<GenerateContentOptions, "model">
+): Promise<{ text: string | undefined }> {
+  let lastError: unknown;
+  for (const model of TEXT_MODELS) {
+    try {
+      return await ai.models.generateContent({ model, ...options });
+    } catch (e) {
+      lastError = e;
+      if (!isRateLimitError(e)) throw normalizeGeminiError(e);
+    }
+  }
+  throw normalizeGeminiError(lastError);
+}
+
 /**
  * Normalizes Gemini/API errors: rate-limit conditions become a clear user-facing message;
  * other errors are rethrown unchanged.
@@ -341,8 +375,7 @@ export const generateStudyMaterial = async (
       { text: prompt },
     ];
 
-    const response = await ai.models.generateContent({
-      model: TEXT_MODEL,
+    const response = await generateContentWithFallback({
       contents: {
         role: "user",
         parts: parts,
@@ -378,8 +411,7 @@ export const reviseStudyMaterial = async (
   )}`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: TEXT_MODEL,
+    const response = await generateContentWithFallback({
       contents: {
         role: "user",
         parts: [{ text: prompt }],
@@ -445,8 +477,7 @@ Student response: ${params.studentResponse}`,
       })) ?? []),
       { text: prompt },
     ];
-    const response = await ai.models.generateContent({
-      model: TEXT_MODEL,
+    const response = await generateContentWithFallback({
       contents: {
         role: "user",
         parts: parts,
@@ -496,8 +527,7 @@ Correct answer: ${correctText}${chosenText != null && !wasCorrect ? `\nStudent c
   const prompt = `Explain each answer briefly for the student.\n\n${promptParts.join("\n\n")}`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: TEXT_MODEL,
+    const response = await generateContentWithFallback({
       contents: {
         role: "user",
         parts: [{ text: prompt }],
@@ -540,8 +570,7 @@ export const generateClassInsights = async (params: {
   )}\n\nRules:\n- Key misconceptions: 2-4 short bullet-like phrases.\n- Reteach concept: single concept name.\n- Follow-up activity: one sentence.\n- Students at risk: up to 5 students with specific, data-based reasons.\n- Use studentSignals.name values exactly as provided (these are emails). Do not use generic labels like "Student".`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: TEXT_MODEL,
+    const response = await generateContentWithFallback({
       contents: {
         role: "user",
         parts: [{ text: prompt }],
@@ -580,8 +609,7 @@ export const generateStudentInterventions = async (params: {
   )}\n\nRules:\n- trendSummary: one or two sentences on performance over time.\n- interventions: 3-5 specific, actionable suggestions (e.g., reteach concept X, practice activity Y).`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: TEXT_MODEL,
+    const response = await generateContentWithFallback({
       contents: {
         role: "user",
         parts: [{ text: prompt }],
@@ -614,8 +642,7 @@ export const summarizeLiveSession = async (params: {
   const prompt = `Summarize the following live class transcript in 3-5 concise bullet points. Focus on learning highlights and next steps.\n\n${missionContext}\n\nTranscript:\n${params.transcript}`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: TEXT_MODEL,
+    const response = await generateContentWithFallback({
       contents: {
         role: "user",
         parts: [{ text: prompt }],
@@ -642,8 +669,7 @@ export const translateStudyMaterial = async (
   const prompt = `Translate the following study guide JSON into ${targetLanguage}. Maintain the exact same JSON structure and keys. Only translate the values (text content).`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: TEXT_MODEL,
+    const response = await generateContentWithFallback({
       contents: {
         role: "user",
         parts: [{ text: prompt + "\n\n" + JSON.stringify(currentResult) }],
@@ -687,8 +713,7 @@ export const askLekoText = async (params: {
   const prompt = conversation || "Leko:";
 
   try {
-    const response = await ai.models.generateContent({
-      model: TEXT_MODEL,
+    const response = await generateContentWithFallback({
       contents: {
         role: "user",
         parts: [{ text: prompt }],
@@ -723,8 +748,7 @@ export const suggestMissionTitle = async (context: {
   const prompt = `Based on this lesson context, suggest a single concise mission title (one line) suitable for students. Output only the title, no quotes or preamble.\n\n${contextBlock}`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: TEXT_MODEL,
+    const response = await generateContentWithFallback({
       contents: {
         role: "user",
         parts: [{ text: prompt }],
@@ -763,8 +787,7 @@ export const suggestEvaluationCriteria = async (context: {
   const prompt = `Based on this lesson context, suggest short evaluation criteria (skills, rubric, expectations) in a few sentences for teachers to evaluate student performance. Output only the criteria text, no preamble.\n\n${contextBlock}`;
 
   try {
-    const response = await ai.models.generateContent({
-      model: TEXT_MODEL,
+    const response = await generateContentWithFallback({
       contents: {
         role: "user",
         parts: [{ text: prompt }],
