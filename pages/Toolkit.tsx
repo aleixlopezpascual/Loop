@@ -864,42 +864,42 @@ const Toolkit: React.FC = () => {
           </div>
         ) : (
           <>
-            {/* Navigation Tabs with Download/Share Button Inline */}
-            <div className="bg-white border-b border-ink/10 px-4 md:px-6 py-4 flex items-center justify-between gap-4">
-              <div className="flex items-center gap-4 overflow-x-auto no-scrollbar flex-1">
+            {/* Navigation Tabs: wrap so no horizontal scroll needed (keyboard/touch friendly) */}
+            <div className="bg-white border-b border-ink/10 px-4 md:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
                 <button
                   onClick={() => setViewMode("SUMMARY")}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold transition-all whitespace-nowrap flex-shrink-0 ${viewMode === "SUMMARY" ? "bg-teal-500 text-white shadow-md" : "text-ink/60 hover:bg-surface"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold transition-all whitespace-nowrap ${viewMode === "SUMMARY" ? "bg-teal-500 text-white shadow-md" : "text-ink/60 hover:bg-surface"}`}
                 >
-                  <FileText size={18} /> Summary
+                  <FileText size={16} /> Summary
                 </button>
                 <button
                   onClick={() => setViewMode("MINDMAP")}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold transition-all whitespace-nowrap flex-shrink-0 ${viewMode === "MINDMAP" ? "bg-violet-500 text-white shadow-md" : "text-ink/60 hover:bg-surface"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold transition-all whitespace-nowrap ${viewMode === "MINDMAP" ? "bg-violet-500 text-white shadow-md" : "text-ink/60 hover:bg-surface"}`}
                 >
-                  <BrainCircuit size={18} /> Mind Map
+                  <BrainCircuit size={16} /> Mind Map
                 </button>
                 <button
                   onClick={() => setViewMode("CARDS")}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold transition-all whitespace-nowrap flex-shrink-0 ${viewMode === "CARDS" ? "bg-emerald-500 text-white shadow-md" : "text-ink/60 hover:bg-surface"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold transition-all whitespace-nowrap ${viewMode === "CARDS" ? "bg-emerald-500 text-white shadow-md" : "text-ink/60 hover:bg-surface"}`}
                 >
-                  <RotateCw size={18} /> Flashcards
+                  <RotateCw size={16} /> Flashcards
                 </button>
                 <button
                   onClick={() => setViewMode("TEST")}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold transition-all whitespace-nowrap flex-shrink-0 ${viewMode === "TEST" ? "bg-amber-500 text-white shadow-md" : "text-ink/60 hover:bg-surface"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold transition-all whitespace-nowrap ${viewMode === "TEST" ? "bg-amber-500 text-white shadow-md" : "text-ink/60 hover:bg-surface"}`}
                 >
-                  <CheckSquare size={18} /> Test
+                  <CheckSquare size={16} /> Test
                 </button>
                 <button
                   onClick={() => setViewMode("ACTIVITIES")}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold transition-all whitespace-nowrap flex-shrink-0 ${viewMode === "ACTIVITIES" ? "bg-rose-500 text-white shadow-md" : "text-ink/60 hover:bg-surface"}`}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold transition-all whitespace-nowrap ${viewMode === "ACTIVITIES" ? "bg-rose-500 text-white shadow-md" : "text-ink/60 hover:bg-surface"}`}
                 >
-                  <ActivityIcon size={18} /> Activities
+                  <ActivityIcon size={16} /> Activities
                 </button>
               </div>
 
-              {/* Actions Group (Live Class, Share & Download) */}
+              {/* Actions Group (Ask Loop, Share, Download) */}
               <div className="flex items-center gap-2 flex-shrink-0">
                 <button
                   onClick={() => {
@@ -922,7 +922,7 @@ const Toolkit: React.FC = () => {
                     }
                   }}
                   disabled={!activeMission && !activeItem}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-full font-bold text-sm transition-all shadow-sm ${
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-sm font-semibold transition-all shadow-sm ${
                     activeMission || activeItem
                       ? "bg-ink text-white hover:bg-[#4a2f2a]"
                       : "bg-ink/10 text-ink/50 cursor-not-allowed"
@@ -932,7 +932,7 @@ const Toolkit: React.FC = () => {
                 </button>
                 <button
                   onClick={handleShare}
-                  className="flex items-center gap-2 px-4 py-2 bg-white text-ink border border-ink/10 rounded-full font-bold text-sm transition-all shadow-sm hover:bg-surface"
+                  className="flex items-center gap-1.5 px-3 py-1.5 bg-white text-ink border border-ink/10 rounded-full text-sm font-semibold transition-all shadow-sm hover:bg-surface"
                   title="Copy Link"
                 >
                   <Share2 size={16} /> <span className="hidden sm:inline">Share</span>
@@ -941,7 +941,7 @@ const Toolkit: React.FC = () => {
                 <div className="relative">
                   <button
                     onClick={() => setShowDownloadMenu(!showDownloadMenu)}
-                    className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-white rounded-full font-bold text-sm transition-all shadow-md hover:bg-amber-600"
+                    className="flex items-center gap-1.5 px-3 py-1.5 bg-amber-500 text-white rounded-full text-sm font-semibold transition-all shadow-md hover:bg-amber-600"
                   >
                     <Download size={16} /> <span className="hidden sm:inline">Download</span>
                   </button>
