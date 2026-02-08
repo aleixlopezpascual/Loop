@@ -576,7 +576,7 @@ const StudyPlan: React.FC = () => {
 
       {/* Sidebar - Plan Overview / Legend */}
       <div className="hidden md:flex flex-col w-64 bg-white border border-ink/10 rounded-2xl overflow-hidden flex-shrink-0 h-full">
-        <div className="p-4 bg-violet-50 border-b border-violet-200 flex flex-col gap-0.5">
+        <div className="p-4 bg-loop-50 border-b border-blue-200 flex flex-col gap-0.5">
           <h3 className="font-bold text-ink font-display flex items-center gap-2">
             <CalendarRange size={16} /> {isStudent ? "Classes" : isTeacher ? "Classes" : "Planner"}
           </h3>

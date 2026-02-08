@@ -779,9 +779,11 @@ const LiveClass: React.FC = () => {
     const flushList = () => {
       if (listItems.length === 0) return;
       blocks.push(
-        <ul key={`list-${blocks.length}`} className="list-disc pl-5 space-y-1">
+        <ul key={`list-${blocks.length}`} className="list-disc pl-5 space-y-1 break-words">
           {listItems.map((item, index) => (
-            <li key={`item-${index}`}>{renderInlineMarkdown(item)}</li>
+            <li key={`item-${index}`} className="break-words">
+              {renderInlineMarkdown(item)}
+            </li>
           ))}
         </ul>
       );
@@ -800,14 +802,14 @@ const LiveClass: React.FC = () => {
       }
       flushList();
       blocks.push(
-        <p key={`p-${blocks.length}`} className="text-sm text-ink whitespace-pre-wrap">
+        <p key={`p-${blocks.length}`} className="text-sm text-ink whitespace-pre-wrap break-words">
           {renderInlineMarkdown(rawLine)}
         </p>
       );
     });
     flushList();
 
-    return <div className="space-y-2">{blocks}</div>;
+    return <div className="space-y-2 min-w-0 break-words">{blocks}</div>;
   };
 
   return (
@@ -873,7 +875,7 @@ const LiveClass: React.FC = () => {
       </div>
 
       {/* Main Live Class Area */}
-      <div className="flex-1 bg-white rounded-2xl border border-ink/10 relative px-6 py-8">
+      <div className="flex-1 min-w-0 min-h-0 overflow-x-hidden overflow-y-auto bg-white rounded-2xl border border-ink/10 relative px-6 py-8">
         {confirmDeleteSessionId ? (
           <div className="w-full min-w-0 max-w-3xl mx-auto flex flex-col gap-6 text-left">
             <p className="text-sm font-semibold text-ink">
@@ -965,7 +967,7 @@ const LiveClass: React.FC = () => {
             )}
           </div>
         ) : (
-          <div className="w-full max-w-3xl mx-auto flex flex-col gap-6">
+          <div className="w-full min-w-0 max-w-3xl mx-auto flex flex-col gap-6">
             <h2 className="text-2xl md:text-3xl font-extrabold text-ink font-display text-center">
               Ask Loop
             </h2>
@@ -1007,10 +1009,10 @@ const LiveClass: React.FC = () => {
             </div>
 
             {mode === "text" ? (
-              <div className="flex flex-col flex-1 min-h-0 border border-ink/10 rounded-2xl bg-surface overflow-hidden">
+              <div className="flex flex-col flex-1 min-h-0 min-w-0 border border-ink/10 rounded-2xl bg-surface overflow-hidden">
                 <div
                   ref={textListRef}
-                  className="flex-1 overflow-y-auto p-4 space-y-4 min-h-[240px] max-h-[360px]"
+                  className="flex-1 min-w-0 overflow-x-hidden overflow-y-auto p-4 space-y-4 min-h-[240px] max-h-[360px]"
                 >
                   {textMessages.length === 0 && (
                     <p className="text-sm text-ink/50 text-center py-6">
@@ -1020,7 +1022,7 @@ const LiveClass: React.FC = () => {
                   {textMessages.map((msg, i) => (
                     <div
                       key={i}
-                      className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
+                      className={`flex min-w-0 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                     >
                       <div
                         className={`min-w-0 max-w-[85%] rounded-2xl px-4 py-2.5 text-sm break-words ${
@@ -1029,7 +1031,7 @@ const LiveClass: React.FC = () => {
                             : "bg-white border border-ink/10 text-ink"
                         }`}
                       >
-                        <div className="whitespace-pre-wrap break-words overflow-hidden">
+                        <div className="min-w-0 whitespace-pre-wrap break-words overflow-hidden">
                           {msg.role === "model" ? renderMarkdownBlocks(msg.text) : msg.text}
                         </div>
                       </div>
@@ -1061,7 +1063,7 @@ const LiveClass: React.FC = () => {
                     </button>
                   </div>
                 )}
-                <div className="p-4 border-t border-ink/10 flex gap-2">
+                <div className="p-4 border-t border-ink/10 flex gap-2 min-w-0">
                   <input
                     type="text"
                     value={textInput}
@@ -1069,13 +1071,13 @@ const LiveClass: React.FC = () => {
                     onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSendText()}
                     placeholder="Ask Loop..."
                     disabled={textLoading || isApiKeyMissing}
-                    className="flex-1 rounded-xl border border-ink/10 px-4 py-2.5 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-primary/20"
+                    className="flex-1 min-w-0 rounded-xl border border-ink/10 px-4 py-2.5 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-primary/20"
                   />
                   <button
                     type="button"
                     onClick={handleSendText}
                     disabled={!textInput.trim() || textLoading || isApiKeyMissing}
-                    className="bg-primary text-white rounded-xl px-4 py-2.5 font-bold text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary-hover"
+                    className="bg-primary text-white rounded-xl px-4 py-2.5 font-bold text-sm flex items-center gap-2 flex-shrink-0 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary-hover"
                   >
                     <Send size={16} /> Send
                   </button>
@@ -1102,7 +1104,7 @@ const LiveClass: React.FC = () => {
                 )}
                 <div className="relative group">
                   <div
-                    className={`w-72 h-72 md:w-80 md:h-80 rounded-full flex items-center justify-center transition-all duration-300 bg-white shadow-xl overflow-hidden relative border-8 ${
+                    className={`w-56 h-56 md:w-64 md:h-64 rounded-full flex items-center justify-center transition-all duration-300 bg-white shadow-xl overflow-hidden relative border-4 ${
                       isTalking
                         ? "border-ink shadow-ink/20"
                         : isConnected
