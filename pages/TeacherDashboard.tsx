@@ -349,7 +349,7 @@ const TeacherDashboard: React.FC = () => {
           </div>
         ) : (
           <div className="grid md:grid-cols-2 gap-4">
-            {classes.map((classroom, idx) => {
+            {(() => {
               const cardColors = [
                 "border-l-4 border-l-violet-500 bg-violet-50/40",
                 "border-l-4 border-l-amber-500 bg-amber-50/40",
@@ -386,82 +386,94 @@ const TeacherDashboard: React.FC = () => {
                     "border-teal-500 text-teal-700 bg-teal-50 hover:bg-teal-500 hover:text-white",
                 },
               ];
-              const cardStyle = cardColors[idx % cardColors.length];
-              const accent = accents[idx % accents.length];
-              return (
-                <div
-                  key={classroom.id}
-                  className={`border border-ink/10 rounded-2xl p-5 shadow-sm space-y-3 ${cardStyle}`}
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <h4 className="text-lg font-bold text-ink truncate">{classroom.name}</h4>
-                      <p className="text-sm text-ink/60">
-                        {classroom.grade || "Grade"} · {classroom.subject || "Subject"}
-                      </p>
+              const subjectKey = (c: Classroom) => (c.subject && c.subject.trim()) || "";
+              const uniqueSubjects = (
+                Array.from(new Set(classes.map((c) => subjectKey(c)))) as string[]
+              ).sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b)));
+              const subjectToColorIndex: Record<string, number> = {};
+              uniqueSubjects.forEach((s: string, i: number) => {
+                subjectToColorIndex[s] = i;
+              });
+              const colorIndex = (c: Classroom) => subjectToColorIndex[subjectKey(c)] ?? 0;
+              return classes.map((classroom) => {
+                const idx = colorIndex(classroom);
+                const cardStyle = cardColors[idx % cardColors.length];
+                const accent = accents[idx % accents.length];
+                return (
+                  <div
+                    key={classroom.id}
+                    className={`border border-ink/10 rounded-2xl p-5 shadow-sm space-y-3 ${cardStyle}`}
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <h4 className="text-lg font-bold text-ink truncate">{classroom.name}</h4>
+                        <p className="text-sm text-ink/60">
+                          {classroom.grade || "Grade"} · {classroom.subject || "Subject"}
+                        </p>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleEditClass(classroom)}
+                          className={`p-1.5 rounded-md ${accent.edit}`}
+                          aria-label="Edit class"
+                        >
+                          <Pencil size={14} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteClassId(classroom.id)}
+                          className="p-1.5 rounded-md text-red-400 hover:text-red-600 hover:bg-red-50"
+                          aria-label="Delete class"
+                          disabled={deletingClassId === classroom.id}
+                        >
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleEditClass(classroom)}
-                        className={`p-1.5 rounded-md ${accent.edit}`}
-                        aria-label="Edit class"
-                      >
-                        <Pencil size={14} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPendingDeleteClassId(classroom.id)}
-                        className="p-1.5 rounded-md text-red-400 hover:text-red-600 hover:bg-red-50"
-                        aria-label="Delete class"
-                        disabled={deletingClassId === classroom.id}
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  </div>
-                  {pendingDeleteClassId === classroom.id && (
-                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink/70">
-                      <span className="rounded-full bg-red-50 text-red-600 px-2 py-1">
-                        Confirm delete?
+                    {pendingDeleteClassId === classroom.id && (
+                      <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink/70">
+                        <span className="rounded-full bg-red-50 text-red-600 px-2 py-1">
+                          Confirm delete?
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteClass(classroom.id)}
+                          className="px-2.5 py-1 rounded-full bg-red-600 text-white hover:bg-red-700"
+                          disabled={deletingClassId === classroom.id}
+                        >
+                          Delete
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPendingDeleteClassId(null)}
+                          className="px-2.5 py-1 rounded-full border border-ink/20 text-ink hover:bg-surface"
+                        >
+                          Cancel
+                        </button>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between bg-white/80 rounded-xl px-3 py-2">
+                      <span className={`text-sm font-bold ${accent.joinCode}`}>
+                        Join code: {classroom.joinCode}
                       </span>
                       <button
-                        type="button"
-                        onClick={() => handleDeleteClass(classroom.id)}
-                        className="px-2.5 py-1 rounded-full bg-red-600 text-white hover:bg-red-700"
-                        disabled={deletingClassId === classroom.id}
+                        onClick={() => handleCopyCode(classroom.joinCode)}
+                        className={`flex items-center gap-1 text-xs font-bold ${accent.copy}`}
                       >
-                        Delete
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setPendingDeleteClassId(null)}
-                        className="px-2.5 py-1 rounded-full border border-ink/20 text-ink hover:bg-surface"
-                      >
-                        Cancel
+                        <Copy size={12} /> Copy
                       </button>
                     </div>
-                  )}
-                  <div className="flex items-center justify-between bg-white/80 rounded-xl px-3 py-2">
-                    <span className={`text-sm font-bold ${accent.joinCode}`}>
-                      Join code: {classroom.joinCode}
-                    </span>
                     <button
-                      onClick={() => handleCopyCode(classroom.joinCode)}
-                      className={`flex items-center gap-1 text-xs font-bold ${accent.copy}`}
+                      onClick={() => navigate(`/teacher/class/${classroom.id}`)}
+                      className={`w-full py-2 rounded-xl border-2 font-bold transition-colors ${accent.button}`}
                     >
-                      <Copy size={12} /> Copy
+                      Open class
                     </button>
                   </div>
-                  <button
-                    onClick={() => navigate(`/teacher/class/${classroom.id}`)}
-                    className={`w-full py-2 rounded-xl border-2 font-bold transition-colors ${accent.button}`}
-                  >
-                    Open class
-                  </button>
-                </div>
-              );
-            })}
+                );
+              });
+            })()}
           </div>
         )}
       </section>

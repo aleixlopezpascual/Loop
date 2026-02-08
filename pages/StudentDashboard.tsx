@@ -225,65 +225,74 @@ const StudentDashboard: React.FC = () => {
           </div>
         ) : (
           <div className="grid md:grid-cols-2 gap-4">
-            {[...missions]
-              .sort((a, b) => {
-                const aCompleted = completedMissionIds.has(a.id);
-                const bCompleted = completedMissionIds.has(b.id);
-                if (aCompleted === bCompleted) return 0;
-                return aCompleted ? 1 : -1;
-              })
-              .map((mission, idx) => {
-                const flashcardsCount = mission.content.flashcards.length;
-                const quizCount = mission.content.quiz?.length ?? 0;
-                const activitiesCount = mission.content.activities.length;
-                const cardAccents = [
-                  "border-l-4 border-l-emerald-500 bg-emerald-50/50",
-                  "border-l-4 border-l-violet-500 bg-violet-50/50",
-                  "border-l-4 border-l-amber-500 bg-amber-50/50",
-                  "border-l-4 border-l-rose-400 bg-rose-50/50",
-                  "border-l-4 border-l-teal-500 bg-teal-50/50",
-                  "border-l-4 border-l-pink-500 bg-pink-50/50",
-                ];
-                const buttonAccents = [
-                  "border-2 border-emerald-500 text-emerald-700 font-bold bg-emerald-50 hover:bg-emerald-500 hover:text-white",
-                  "border-2 border-violet-500 text-violet-700 font-bold bg-violet-50 hover:bg-violet-500 hover:text-white",
-                  "border-2 border-amber-500 text-amber-700 font-bold bg-amber-50 hover:bg-amber-500 hover:text-white",
-                  "border-2 border-rose-400 text-rose-700 font-bold bg-rose-50 hover:bg-rose-400 hover:text-white",
-                  "border-2 border-teal-500 text-teal-700 font-bold bg-teal-50 hover:bg-teal-500 hover:text-white",
-                  "border-2 border-pink-500 text-pink-700 font-bold bg-pink-50 hover:bg-pink-500 hover:text-white",
-                ];
-                const accent = cardAccents[idx % cardAccents.length];
-                const buttonAccent = buttonAccents[idx % buttonAccents.length];
-                return (
-                  <div
-                    key={mission.id}
-                    className={`relative border border-ink/10 rounded-2xl p-5 shadow-sm space-y-3 ${accent}`}
-                  >
-                    {completedMissionIds.has(mission.id) && (
-                      <div className="absolute top-4 right-4 flex items-center gap-1 rounded-full bg-yellow-200 text-ink px-3 py-1 text-xs font-bold shadow-sm">
-                        <Star size={14} className="fill-current" /> Completed!
-                      </div>
-                    )}
-                    <div>
-                      <h4 className="text-lg font-bold text-ink">{mission.title}</h4>
-                      <p className="text-sm text-ink/60">
-                        {classMap[mission.classId]?.name || "Class"} · Due{" "}
-                        {mission.dueDate || "flexible"}
-                      </p>
-                    </div>
-                    <button
-                      onClick={() => navigate(`/student/mission/${mission.id}`)}
-                      className={`w-full py-2 rounded-xl transition-colors ${buttonAccent}`}
+            {(() => {
+              const cardAccents = [
+                "border-l-4 border-l-emerald-500 bg-emerald-50/50",
+                "border-l-4 border-l-violet-500 bg-violet-50/50",
+                "border-l-4 border-l-amber-500 bg-amber-50/50",
+                "border-l-4 border-l-rose-400 bg-rose-50/50",
+                "border-l-4 border-l-teal-500 bg-teal-50/50",
+                "border-l-4 border-l-pink-500 bg-pink-50/50",
+              ];
+              const buttonAccents = [
+                "border-2 border-emerald-500 text-emerald-700 font-bold bg-emerald-50 hover:bg-emerald-500 hover:text-white",
+                "border-2 border-violet-500 text-violet-700 font-bold bg-violet-50 hover:bg-violet-500 hover:text-white",
+                "border-2 border-amber-500 text-amber-700 font-bold bg-amber-50 hover:bg-amber-500 hover:text-white",
+                "border-2 border-rose-400 text-rose-700 font-bold bg-rose-50 hover:bg-rose-400 hover:text-white",
+                "border-2 border-teal-500 text-teal-700 font-bold bg-teal-50 hover:bg-teal-500 hover:text-white",
+                "border-2 border-pink-500 text-pink-700 font-bold bg-pink-50 hover:bg-pink-500 hover:text-white",
+              ];
+              const classIdsByOrder: string[] = Array.from(new Set(missions.map((m) => m.classId)));
+              const classIdToColorIndex: Record<string, number> = {};
+              classIdsByOrder.forEach((id: string, i: number) => {
+                classIdToColorIndex[id] = i;
+              });
+              const colorIndex = (classId: string) => classIdToColorIndex[classId] ?? 0;
+              return [...missions]
+                .sort((a, b) => {
+                  const aCompleted = completedMissionIds.has(a.id);
+                  const bCompleted = completedMissionIds.has(b.id);
+                  if (aCompleted === bCompleted) return 0;
+                  return aCompleted ? 1 : -1;
+                })
+                .map((mission) => {
+                  const flashcardsCount = mission.content.flashcards.length;
+                  const quizCount = mission.content.quiz?.length ?? 0;
+                  const activitiesCount = mission.content.activities.length;
+                  const idx = colorIndex(mission.classId);
+                  const accent = cardAccents[idx % cardAccents.length];
+                  const buttonAccent = buttonAccents[idx % buttonAccents.length];
+                  return (
+                    <div
+                      key={mission.id}
+                      className={`relative border border-ink/10 rounded-2xl p-5 shadow-sm space-y-3 ${accent}`}
                     >
-                      Start mission
-                    </button>
-                    <div className="flex items-center gap-2 text-xs text-ink/50">
-                      <BookOpen size={14} /> Includes {flashcardsCount} flashcards · {quizCount}{" "}
-                      quiz questions · {activitiesCount} activities
+                      {completedMissionIds.has(mission.id) && (
+                        <div className="absolute top-4 right-4 flex items-center gap-1 rounded-full bg-yellow-200 text-ink px-3 py-1 text-xs font-bold shadow-sm">
+                          <Star size={14} className="fill-current" /> Completed!
+                        </div>
+                      )}
+                      <div>
+                        <h4 className="text-lg font-bold text-ink">{mission.title}</h4>
+                        <p className="text-sm text-ink/60">
+                          {classMap[mission.classId]?.name || "Class"} · Due{" "}
+                          {mission.dueDate || "flexible"}
+                        </p>
+                      </div>
+                      <button
+                        onClick={() => navigate(`/student/mission/${mission.id}`)}
+                        className={`w-full py-2 rounded-xl transition-colors ${buttonAccent}`}
+                      >
+                        Start mission
+                      </button>
+                      <div className="flex items-center gap-2 text-xs text-ink/50">
+                        <BookOpen size={14} /> Includes {flashcardsCount} flashcards · {quizCount}{" "}
+                        quiz questions · {activitiesCount} activities
+                      </div>
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                });
+            })()}
           </div>
         )}
       </section>
