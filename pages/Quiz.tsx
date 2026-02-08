@@ -39,9 +39,9 @@ const Quiz: React.FC = () => {
   if (!currentResult.quiz || currentResult.quiz.length === 0) {
     return (
       <div className="text-center py-20">
-        <h2 className="text-2xl font-bold text-[#3e2723]">No Quiz Generated</h2>
-        <p className="text-[#3e2723]/60 mb-6">Quizzes are available for Teenagers and Adults.</p>
-        <button onClick={() => navigate("/results")} className="text-[#001d3d] underline">
+        <h2 className="text-2xl font-bold text-ink">No Quiz Generated</h2>
+        <p className="text-ink/60 mb-6">Quizzes are available for Teenagers and Adults.</p>
+        <button onClick={() => navigate("/results")} className="text-primary underline">
           Back to Results
         </button>
       </div>
@@ -83,22 +83,22 @@ const Quiz: React.FC = () => {
       <div className="flex items-center gap-4 mb-8">
         <button
           onClick={() => navigate("/results")}
-          className="p-2 hover:bg-white/50 rounded-full transition-colors text-[#3e2723]"
+          className="p-2 hover:bg-white/50 rounded-full transition-colors text-ink"
         >
           <ArrowLeft size={24} />
         </button>
-        <h1 className="text-3xl font-extrabold text-[#3e2723] font-display">Exam Prep Mode</h1>
+        <h1 className="text-3xl font-extrabold text-ink font-display">Exam Prep Mode</h1>
       </div>
 
       {showScore ? (
         <>
           {/* Score View */}
-          <div className="bg-white rounded-2xl shadow-lg border border-[#3e2723]/20 p-8 text-center space-y-6">
-            <h2 className="text-2xl font-bold text-[#3e2723]">Quiz Complete!</h2>
-            <div className="text-6xl font-black text-[#001d3d] font-display">
+          <div className="bg-white rounded-2xl shadow-lg border border-ink/20 p-8 text-center space-y-6">
+            <h2 className="text-2xl font-bold text-ink">Quiz Complete!</h2>
+            <div className="text-6xl font-black text-primary font-display">
               {score} / {currentResult.quiz.length}
             </div>
-            <p className="text-lg text-[#3e2723]/80">
+            <p className="text-lg text-ink/80">
               {score === currentResult.quiz.length
                 ? "Perfect score! You're ready."
                 : "Keep practicing!"}
@@ -106,13 +106,13 @@ const Quiz: React.FC = () => {
             <div className="flex justify-center gap-4">
               <button
                 onClick={resetQuiz}
-                className="px-6 py-3 bg-[#001d3d] text-white rounded-xl font-bold hover:bg-[#002855] transition-colors flex items-center gap-2"
+                className="px-6 py-3 bg-primary text-white rounded-xl font-bold hover:bg-primary-hover transition-colors flex items-center gap-2"
               >
                 <RefreshCcw size={20} /> Retry
               </button>
               <button
                 onClick={() => navigate("/results")}
-                className="px-6 py-3 bg-white border border-[#3e2723]/20 text-[#3e2723] rounded-xl font-bold hover:bg-slate-50 transition-colors"
+                className="px-6 py-3 bg-white border border-ink/20 text-ink rounded-xl font-bold hover:bg-surface transition-colors"
               >
                 Back to Study
               </button>
@@ -120,19 +120,17 @@ const Quiz: React.FC = () => {
           </div>
 
           {/* Review your answers — explanations from Gemini */}
-          <div className="mt-8 bg-white rounded-2xl shadow-lg border border-[#3e2723]/20 overflow-hidden">
-            <div className="bg-[#3e2723]/5 border-b border-[#3e2723]/10 px-6 py-4">
-              <h3 className="text-xl font-extrabold text-[#3e2723] font-display">
-                Review your answers
-              </h3>
+          <div className="mt-8 bg-white rounded-2xl shadow-lg border border-ink/20 overflow-hidden">
+            <div className="bg-ink/5 border-b border-ink/10 px-6 py-4">
+              <h3 className="text-xl font-extrabold text-ink font-display">Review your answers</h3>
             </div>
             {loadingExplanations ? (
-              <div className="p-8 flex items-center justify-center gap-3 text-[#3e2723]/70">
+              <div className="p-8 flex items-center justify-center gap-3 text-ink/70">
                 <Loader2 className="w-6 h-6 animate-spin" />
                 <span>Getting brief explanations for each answer...</span>
               </div>
             ) : (
-              <div className="divide-y divide-[#3e2723]/10">
+              <div className="divide-y divide-ink/10">
                 {currentResult.quiz!.map((q, i) => {
                   const chosen = userAnswers[i] ?? null;
                   const isCorrect = chosen === q.correctAnswer;
@@ -147,10 +145,10 @@ const Quiz: React.FC = () => {
                           <XCircle className="w-6 h-6 text-red-600 flex-shrink-0 mt-0.5" />
                         )}
                         <div className="min-w-0 flex-1">
-                          <p className="font-bold text-[#3e2723] mb-1">
+                          <p className="font-bold text-ink mb-1">
                             Question {i + 1}: {q.question}
                           </p>
-                          <p className="text-[#3e2723]/80 text-sm">
+                          <p className="text-ink/80 text-sm">
                             Correct answer: {q.options[q.correctAnswer]}
                           </p>
                           {chosen !== null && !isCorrect && (
@@ -158,7 +156,7 @@ const Quiz: React.FC = () => {
                               Your answer: {q.options[chosen]}
                             </p>
                           )}
-                          <p className="text-[#3e2723]/70 text-sm mt-2">{explanation}</p>
+                          <p className="text-ink/70 text-sm mt-2">{explanation}</p>
                         </div>
                       </div>
                     </div>
@@ -170,8 +168,8 @@ const Quiz: React.FC = () => {
         </>
       ) : (
         // Question View
-        <div className="bg-white rounded-2xl shadow-lg border border-[#3e2723]/20 overflow-hidden">
-          <div className="bg-[#001d3d] p-6 text-white">
+        <div className="bg-white rounded-2xl shadow-lg border border-ink/20 overflow-hidden">
+          <div className="bg-primary p-6 text-white">
             <div className="flex justify-between items-center mb-4">
               <span className="font-bold opacity-70 uppercase tracking-wide text-xs">
                 Question {currentQuestion + 1}/{currentResult.quiz.length}
@@ -192,18 +190,18 @@ const Quiz: React.FC = () => {
                 onClick={() => handleOptionClick(idx)}
                 className={`w-full text-left p-4 rounded-xl border-2 transition-all font-medium ${
                   selectedOption === idx
-                    ? "border-[#001d3d] bg-[#001d3d]/5 text-[#001d3d]"
-                    : "border-transparent bg-slate-50 text-[#3e2723] hover:bg-slate-100"
+                    ? "border-primary bg-primary/5 text-primary"
+                    : "border-transparent bg-surface text-ink hover:bg-surface-alt"
                 }`}
               >
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${
-                      selectedOption === idx ? "border-[#001d3d]" : "border-[#3e2723]/30"
+                      selectedOption === idx ? "border-primary" : "border-ink/30"
                     }`}
                   >
                     {selectedOption === idx && (
-                      <div className="w-3 h-3 bg-[#001d3d] rounded-full"></div>
+                      <div className="w-3 h-3 bg-primary rounded-full"></div>
                     )}
                   </div>
                   {option}
@@ -212,14 +210,14 @@ const Quiz: React.FC = () => {
             ))}
           </div>
 
-          <div className="p-6 border-t border-[#3e2723]/10 flex justify-end">
+          <div className="p-6 border-t border-ink/10 flex justify-end">
             <button
               onClick={handleNext}
               disabled={selectedOption === null}
               className={`px-8 py-3 rounded-xl font-bold font-display transition-all ${
                 selectedOption === null
-                  ? "bg-slate-200 text-slate-400 cursor-not-allowed"
-                  : "bg-[#001d3d] text-white hover:bg-[#002855]"
+                  ? "bg-ink/10 text-ink/60 cursor-not-allowed"
+                  : "bg-primary text-white hover:bg-primary-hover"
               }`}
             >
               {currentQuestion + 1 === currentResult.quiz.length ? "Finish Quiz" : "Next Question"}

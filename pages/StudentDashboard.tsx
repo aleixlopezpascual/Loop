@@ -176,14 +176,14 @@ const StudentDashboard: React.FC = () => {
   return (
     <div className="space-y-8 pb-10">
       <div>
-        <h2 className="text-3xl font-extrabold text-[#3e2723] font-display">Mission Control</h2>
-        <p className="text-[#3e2723]/70 font-display">
+        <h2 className="text-3xl font-extrabold text-ink font-display">Mission Control</h2>
+        <p className="text-ink/70 font-display">
           Hi {profile?.name || "Explorer"}! Join a class to unlock your missions.
         </p>
       </div>
 
-      <section className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6 space-y-4">
-        <div className="flex items-center gap-2 text-[#001d3d] font-bold">
+      <section className="bg-violet-50 rounded-3xl border border-violet-200 shadow-sm p-6 space-y-4">
+        <div className="flex items-center gap-2 text-violet-700 font-bold">
           <LogIn size={18} /> Join a class
         </div>
         <div className="flex flex-col md:flex-row gap-3">
@@ -195,34 +195,32 @@ const StudentDashboard: React.FC = () => {
               if (joinError) setJoinError("");
             }}
             placeholder="Enter 6-character code"
-            className="flex-1 rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40 uppercase tracking-widest"
+            className="flex-1 rounded-xl border border-violet-200 p-3 focus:outline-none focus:ring-2 focus:ring-violet-400 uppercase tracking-widest"
           />
           <button
             onClick={handleJoinClass}
             disabled={isJoining || !joinCode.trim()}
             className={`px-6 py-3 rounded-xl font-bold text-white transition-colors ${
-              isJoining || !joinCode.trim() ? "bg-[#3e2723]/40" : "bg-[#001d3d] hover:bg-[#002855]"
+              isJoining || !joinCode.trim() ? "bg-ink/40" : "bg-violet-500 hover:bg-violet-600"
             }`}
           >
             {isJoining ? "Joining..." : "Join"}
           </button>
         </div>
-        <p className="text-xs text-[#3e2723]/50">
-          Ask your teacher for the 6-character class code.
-        </p>
+        <p className="text-xs text-ink/50">Ask your teacher for the 6-character class code.</p>
         {joinError && <p className="text-sm text-red-500 font-semibold">{joinError}</p>}
         {joinSuccess && <p className="text-sm text-green-600 font-semibold">{joinSuccess}</p>}
       </section>
 
       <section className="space-y-4">
-        <h3 className="text-xl font-bold text-[#3e2723] font-display">Active missions</h3>
+        <h3 className="text-xl font-bold text-ink font-display">Active missions</h3>
         {missionsError && <p className="text-sm text-red-500 font-semibold">{missionsError}</p>}
         {isLoading ? (
-          <div className="flex items-center gap-2 text-[#3e2723]/60">
+          <div className="flex items-center gap-2 text-ink/60">
             <Loader2 className="animate-spin" size={18} /> Loading missions...
           </div>
         ) : missions.length === 0 ? (
-          <div className="rounded-2xl bg-[#f8fafc] border border-dashed border-[#3e2723]/20 p-6 text-[#3e2723]/70">
+          <div className="rounded-2xl bg-amber-50 border border-dashed border-amber-200 p-6 text-ink/70">
             No missions yet. Join a class to get started.
           </div>
         ) : (
@@ -234,34 +232,52 @@ const StudentDashboard: React.FC = () => {
                 if (aCompleted === bCompleted) return 0;
                 return aCompleted ? 1 : -1;
               })
-              .map((mission) => {
+              .map((mission, idx) => {
                 const flashcardsCount = mission.content.flashcards.length;
                 const quizCount = mission.content.quiz?.length ?? 0;
                 const activitiesCount = mission.content.activities.length;
+                const cardAccents = [
+                  "border-l-4 border-l-emerald-500 bg-emerald-50/50",
+                  "border-l-4 border-l-violet-500 bg-violet-50/50",
+                  "border-l-4 border-l-amber-500 bg-amber-50/50",
+                  "border-l-4 border-l-rose-400 bg-rose-50/50",
+                  "border-l-4 border-l-teal-500 bg-teal-50/50",
+                  "border-l-4 border-l-pink-500 bg-pink-50/50",
+                ];
+                const buttonAccents = [
+                  "border-2 border-emerald-500 text-emerald-700 font-bold bg-emerald-50 hover:bg-emerald-500 hover:text-white",
+                  "border-2 border-violet-500 text-violet-700 font-bold bg-violet-50 hover:bg-violet-500 hover:text-white",
+                  "border-2 border-amber-500 text-amber-700 font-bold bg-amber-50 hover:bg-amber-500 hover:text-white",
+                  "border-2 border-rose-400 text-rose-700 font-bold bg-rose-50 hover:bg-rose-400 hover:text-white",
+                  "border-2 border-teal-500 text-teal-700 font-bold bg-teal-50 hover:bg-teal-500 hover:text-white",
+                  "border-2 border-pink-500 text-pink-700 font-bold bg-pink-50 hover:bg-pink-500 hover:text-white",
+                ];
+                const accent = cardAccents[idx % cardAccents.length];
+                const buttonAccent = buttonAccents[idx % buttonAccents.length];
                 return (
                   <div
                     key={mission.id}
-                    className="relative bg-white border border-[#3e2723]/10 rounded-2xl p-5 shadow-sm space-y-3"
+                    className={`relative border border-ink/10 rounded-2xl p-5 shadow-sm space-y-3 ${accent}`}
                   >
                     {completedMissionIds.has(mission.id) && (
-                      <div className="absolute top-4 right-4 flex items-center gap-1 rounded-full bg-yellow-200 text-[#3e2723] px-3 py-1 text-xs font-bold shadow-sm">
+                      <div className="absolute top-4 right-4 flex items-center gap-1 rounded-full bg-yellow-200 text-ink px-3 py-1 text-xs font-bold shadow-sm">
                         <Star size={14} className="fill-current" /> Completed!
                       </div>
                     )}
                     <div>
-                      <h4 className="text-lg font-bold text-[#3e2723]">{mission.title}</h4>
-                      <p className="text-sm text-[#3e2723]/60">
+                      <h4 className="text-lg font-bold text-ink">{mission.title}</h4>
+                      <p className="text-sm text-ink/60">
                         {classMap[mission.classId]?.name || "Class"} · Due{" "}
                         {mission.dueDate || "flexible"}
                       </p>
                     </div>
                     <button
                       onClick={() => navigate(`/student/mission/${mission.id}`)}
-                      className="w-full py-2 rounded-xl border border-[#001d3d] text-[#001d3d] font-bold hover:bg-[#001d3d] hover:text-white transition-colors"
+                      className={`w-full py-2 rounded-xl transition-colors ${buttonAccent}`}
                     >
                       Start mission
                     </button>
-                    <div className="flex items-center gap-2 text-xs text-[#3e2723]/50">
+                    <div className="flex items-center gap-2 text-xs text-ink/50">
                       <BookOpen size={14} /> Includes {flashcardsCount} flashcards · {quizCount}{" "}
                       quiz questions · {activitiesCount} activities
                     </div>

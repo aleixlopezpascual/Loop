@@ -1,6 +1,6 @@
 # AI key and proxy (why the key is in the client)
 
-This document explains why Leko uses the Gemini API key in the client instead of a server-side proxy, and what that means for this project.
+This document explains why Loop uses the Gemini API key in the client instead of a server-side proxy, and what that means for this project.
 
 ## What changed
 

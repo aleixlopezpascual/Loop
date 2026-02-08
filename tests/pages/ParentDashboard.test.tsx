@@ -52,7 +52,7 @@ describe("ParentDashboard", () => {
     await waitFor(() => {
       expect(
         screen.getByText(
-          /No children linked yet. Add a child to send them an invite link to join Leko./i
+          /No children linked yet. Add a child to send them an invite link to join Loop./i
         )
       ).toBeInTheDocument();
     });

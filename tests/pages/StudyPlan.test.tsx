@@ -292,7 +292,7 @@ describe("StudyPlan", () => {
 
       await waitFor(() => {
         const extracurricularRow = screen.getByText(/Extracurricular/i).closest("[role='button']");
-        expect(extracurricularRow).toHaveClass("bg-[#3e2723]/5");
+        expect(extracurricularRow).toHaveClass("bg-ink/5");
       });
     });
   });

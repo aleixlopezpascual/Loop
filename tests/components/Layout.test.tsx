@@ -6,7 +6,7 @@ import Layout from "../../components/Layout";
 import { AppContext } from "../../App";
 import type { AppContextType } from "../../types";
 import { LearningStyle } from "../../types";
-import type { LekoResponse, PetStage } from "../../types";
+import type { LoopResponse, PetStage } from "../../types";
 
 const mockGetStudyGuides = vi.fn();
 vi.mock("../../services/notebookService", () => ({
@@ -97,7 +97,7 @@ describe("Layout", () => {
   });
 
   it("when user is present, fetches study guides and calls setAiHistory", async () => {
-    const guides: LekoResponse[] = [
+    const guides: LoopResponse[] = [
       {
         id: "g1",
         title: "Guide One",

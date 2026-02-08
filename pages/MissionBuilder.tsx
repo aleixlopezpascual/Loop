@@ -19,7 +19,7 @@ import {
 import { createMission, getClassById } from "../services/classroomService";
 import { isSupabaseConfigured, supabase } from "../services/supabase";
 import { useAuth } from "../hooks/useAuth";
-import { LekoResponse } from "../types";
+import { LoopResponse } from "../types";
 
 const MissionBuilder: React.FC = () => {
   const { classId } = useParams();
@@ -37,7 +37,7 @@ const MissionBuilder: React.FC = () => {
   const [isGenerating, setIsGenerating] = useState(false);
   const [isRevising, setIsRevising] = useState(false);
   const [isAssigning, setIsAssigning] = useState(false);
-  const [result, setResult] = useState<LekoResponse | null>(null);
+  const [result, setResult] = useState<LoopResponse | null>(null);
   const [missionTitle, setMissionTitle] = useState("");
   const [evaluationCriteria, setEvaluationCriteria] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -447,15 +447,13 @@ const MissionBuilder: React.FC = () => {
     <div className="space-y-8 pb-12">
       <button
         onClick={() => navigate(`/teacher/class/${classId}`)}
-        className="flex items-center gap-2 text-[#001d3d] font-bold"
+        className="flex items-center gap-2 text-primary font-bold"
       >
         <ArrowLeft size={18} /> Back to class
       </button>
 
-      <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6 space-y-6">
-        <h2 className="text-2xl font-extrabold text-[#3e2723] font-display">
-          Build a mission pack
-        </h2>
+      <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6 space-y-6">
+        <h2 className="text-2xl font-extrabold text-ink font-display">Build a mission pack</h2>
         <div className="flex flex-wrap gap-2">
           {steps.map((step) => {
             const isActive = step.id === currentStep;
@@ -465,10 +463,10 @@ const MissionBuilder: React.FC = () => {
                 key={step.id}
                 className={`flex items-center gap-2 px-3 py-2 rounded-full text-xs font-bold border ${
                   isActive
-                    ? "border-[#001d3d] bg-[#001d3d]/5 text-[#001d3d]"
+                    ? "border-primary bg-primary/5 text-primary"
                     : isDone
                       ? "border-green-200 bg-green-50 text-green-700"
-                      : "border-[#3e2723]/10 text-[#3e2723]/60"
+                      : "border-ink/10 text-ink/60"
                 }`}
               >
                 <span className="w-5 h-5 rounded-full border flex items-center justify-center text-[10px]">
@@ -482,63 +480,63 @@ const MissionBuilder: React.FC = () => {
       </div>
 
       {currentStep === 1 && (
-        <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6 space-y-6">
-          <div className="flex items-center gap-2 text-[#001d3d] font-bold">
+        <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6 space-y-6">
+          <div className="flex items-center gap-2 text-primary font-bold">
             <CheckCircle size={18} /> Step 1: Add lesson materials
           </div>
-          <p className="text-sm text-[#3e2723]/60">
-            Add a concept, links, notes, or files so Leko can build the mission pack.
+          <p className="text-sm text-ink/60">
+            Add a concept, links, notes, or files so Loop can build the mission pack.
           </p>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wide mb-1.5">
                 Concept
               </label>
               <input
                 type="text"
                 value={conceptInput}
                 onChange={(event) => setConceptInput(event.target.value)}
-                className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 placeholder="Photosynthesis, Newton's Laws, Pythagorean Theorem..."
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wide mb-1.5">
                 Paste URL (Article/Wiki)
               </label>
               <div className="relative">
-                <div className="absolute inset-y-0 left-3 flex items-center text-[#3e2723]/40">
+                <div className="absolute inset-y-0 left-3 flex items-center text-ink/40">
                   <LinkIcon size={16} />
                 </div>
                 <input
                   type="url"
                   value={urlInput}
                   onChange={(event) => setUrlInput(event.target.value)}
-                  className="w-full rounded-xl border border-[#3e2723]/20 p-3 pl-9 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                  className="w-full rounded-xl border border-ink/20 p-3 pl-9 focus:outline-none focus:ring-2 focus:ring-primary/40"
                   placeholder="https://en.wikipedia.org/wiki/Solar_System"
                 />
               </div>
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wide mb-1.5">
                 Paste Text or Notes
               </label>
               <textarea
                 value={textInput}
                 onChange={(event) => setTextInput(event.target.value)}
-                className="w-full rounded-xl border border-[#3e2723]/20 p-3 h-28 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                className="w-full rounded-xl border border-ink/20 p-3 h-28 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 placeholder="Paste lecture notes or key points..."
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wide mb-1.5">
                 Upload a photo, PDF, or video
               </label>
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#3e2723]/20 bg-[#f8fafc] py-6 text-[#3e2723]/70 font-semibold"
+                className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/20 bg-surface py-6 text-ink/70 font-semibold"
               >
                 <Upload size={18} /> Click to upload
               </button>
@@ -550,32 +548,30 @@ const MissionBuilder: React.FC = () => {
                 onChange={handleFileChange}
               />
               {!isStorageConfigured && (
-                <p className="mt-2 text-xs text-[#3e2723]/60">
+                <p className="mt-2 text-xs text-ink/60">
                   Supabase Storage isn’t configured. Files won’t be saved to the class.
                 </p>
               )}
               {previewUrl && selectedFile?.type.startsWith("video/") && (
-                <div className="mt-3 rounded-xl border border-[#3e2723]/10 bg-white p-2">
+                <div className="mt-3 rounded-xl border border-ink/10 bg-white p-2">
                   <video
                     src={previewUrl}
                     controls
                     className="max-h-40 w-full rounded-lg object-contain"
                     preload="metadata"
                   />
-                  <p className="mt-1 text-xs text-[#3e2723]/60">{selectedFile.name}</p>
+                  <p className="mt-1 text-xs text-ink/60">{selectedFile.name}</p>
                 </div>
               )}
               {previewUrl && selectedFile?.type.startsWith("image/") && (
-                <div className="mt-3 rounded-xl border border-[#3e2723]/10 bg-white p-2">
+                <div className="mt-3 rounded-xl border border-ink/10 bg-white p-2">
                   <img src={previewUrl} alt="Preview" className="max-h-40 w-full object-contain" />
                 </div>
               )}
               {selectedFile && !previewUrl && (
-                <div className="mt-3 rounded-xl border border-[#3e2723]/10 bg-white p-3">
-                  <p className="text-sm font-semibold text-[#3e2723]">{selectedFile.name}</p>
-                  <p className="text-xs text-[#3e2723]/60">
-                    {selectedFile.type || "File attached"}
-                  </p>
+                <div className="mt-3 rounded-xl border border-ink/10 bg-white p-3">
+                  <p className="text-sm font-semibold text-ink">{selectedFile.name}</p>
+                  <p className="text-xs text-ink/60">{selectedFile.type || "File attached"}</p>
                 </div>
               )}
             </div>
@@ -584,7 +580,7 @@ const MissionBuilder: React.FC = () => {
               onClick={handleContinueToEvaluation}
               disabled={!hasMaterial}
               className={`w-full py-3 rounded-xl font-bold text-white transition-colors ${
-                hasMaterial ? "bg-[#001d3d] hover:bg-[#002855]" : "bg-[#3e2723]/40"
+                hasMaterial ? "bg-primary hover:bg-primary-hover" : "bg-ink/40"
               }`}
             >
               Continue to evaluation (Step 2)
@@ -594,11 +590,11 @@ const MissionBuilder: React.FC = () => {
       )}
 
       {currentStep === 2 && (
-        <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6 space-y-6">
-          <div className="flex items-center gap-2 text-[#001d3d] font-bold">
+        <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6 space-y-6">
+          <div className="flex items-center gap-2 text-primary font-bold">
             <CheckCircle size={18} /> Step 2: Define evaluation
           </div>
-          <p className="text-sm text-[#3e2723]/60">
+          <p className="text-sm text-ink/60">
             Add mission details and how performance should be evaluated.
           </p>
           {stepError && (
@@ -609,7 +605,7 @@ const MissionBuilder: React.FC = () => {
           <div className="grid md:grid-cols-2 gap-4">
             <div className="space-y-2">
               <div className="flex items-center gap-2">
-                <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+                <label className="text-xs font-bold text-ink uppercase tracking-wide">
                   Mission name
                 </label>
                 <button
@@ -622,7 +618,7 @@ const MissionBuilder: React.FC = () => {
                       : "Add lesson materials in Step 1 to use suggestions"
                   }
                   aria-label="Suggest with AI"
-                  className="flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded-md border border-[#3e2723]/20 bg-[#f8fafc] text-[10px] font-bold text-[#3e2723] uppercase tracking-wide hover:bg-[#e2e8f0] disabled:opacity-60 disabled:cursor-not-allowed"
+                  className="flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded-md border border-ink/20 bg-surface text-[10px] font-bold text-ink uppercase tracking-wide hover:bg-[#e2e8f0] disabled:opacity-60 disabled:cursor-not-allowed"
                 >
                   {isSuggestingTitle ? (
                     <Loader2 size={10} className="animate-spin" />
@@ -636,25 +632,25 @@ const MissionBuilder: React.FC = () => {
                 type="text"
                 value={missionTitle}
                 onChange={(event) => setMissionTitle(event.target.value)}
-                className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 placeholder="Mission title"
               />
             </div>
             <div className="space-y-2">
-              <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+              <label className="text-xs font-bold text-ink uppercase tracking-wide">
                 Mission deadline (optional)
               </label>
               <input
                 type="date"
                 value={dueDate}
                 onChange={(event) => setDueDate(event.target.value)}
-                className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
             </div>
           </div>
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+              <label className="text-xs font-bold text-ink uppercase tracking-wide">
                 Evaluation criteria
               </label>
               <button
@@ -667,7 +663,7 @@ const MissionBuilder: React.FC = () => {
                     : "Add lesson materials in Step 1 to use suggestions"
                 }
                 aria-label="Suggest with AI"
-                className="flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded-md border border-[#3e2723]/20 bg-[#f8fafc] text-[10px] font-bold text-[#3e2723] uppercase tracking-wide hover:bg-[#e2e8f0] disabled:opacity-60 disabled:cursor-not-allowed"
+                className="flex items-center gap-1 shrink-0 px-1.5 py-0.5 rounded-md border border-ink/20 bg-surface text-[10px] font-bold text-ink uppercase tracking-wide hover:bg-[#e2e8f0] disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {isSuggestingCriteria ? (
                   <Loader2 size={10} className="animate-spin" />
@@ -680,21 +676,21 @@ const MissionBuilder: React.FC = () => {
             <textarea
               value={evaluationCriteria}
               onChange={(event) => setEvaluationCriteria(event.target.value)}
-              className="w-full rounded-xl border border-[#3e2723]/20 p-3 h-28 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+              className="w-full rounded-xl border border-ink/20 p-3 h-28 focus:outline-none focus:ring-2 focus:ring-primary/40"
               placeholder="Explain how performance should be evaluated (skills, rubric, expectations)."
             />
-            <p className="text-xs text-[#3e2723]/60">
+            <p className="text-xs text-ink/60">
               This criteria will be stored for automated evaluation later.
             </p>
           </div>
           <div className="space-y-2">
-            <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+            <label className="text-xs font-bold text-ink uppercase tracking-wide">
               Upload evaluation criteria (PDF or image)
             </label>
             <button
               type="button"
               onClick={() => evaluationFileInputRef.current?.click()}
-              className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[#3e2723]/20 bg-[#f8fafc] py-6 text-[#3e2723]/70 font-semibold"
+              className="w-full flex items-center justify-center gap-2 rounded-xl border-2 border-dashed border-ink/20 bg-surface py-6 text-ink/70 font-semibold"
             >
               <Upload size={18} /> Upload evaluation document
             </button>
@@ -705,11 +701,11 @@ const MissionBuilder: React.FC = () => {
               className="hidden"
               onChange={handleEvaluationFileChange}
             />
-            <p className="text-xs text-[#3e2723]/60">
-              Leko will read this document to understand how to evaluate the mission.
+            <p className="text-xs text-ink/60">
+              Loop will read this document to understand how to evaluate the mission.
             </p>
             {evaluationPreviewUrl && (
-              <div className="mt-3 rounded-xl border border-[#3e2723]/10 bg-white p-2">
+              <div className="mt-3 rounded-xl border border-ink/10 bg-white p-2">
                 <img
                   src={evaluationPreviewUrl}
                   alt="Evaluation preview"
@@ -718,18 +714,16 @@ const MissionBuilder: React.FC = () => {
               </div>
             )}
             {evaluationFile && !evaluationPreviewUrl && (
-              <div className="mt-3 rounded-xl border border-[#3e2723]/10 bg-white p-3">
-                <p className="text-sm font-semibold text-[#3e2723]">{evaluationFile.name}</p>
-                <p className="text-xs text-[#3e2723]/60">
-                  {evaluationFile.type || "File attached"}
-                </p>
+              <div className="mt-3 rounded-xl border border-ink/10 bg-white p-3">
+                <p className="text-sm font-semibold text-ink">{evaluationFile.name}</p>
+                <p className="text-xs text-ink/60">{evaluationFile.type || "File attached"}</p>
               </div>
             )}
           </div>
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => setCurrentStep(1)}
-              className="px-4 py-2 rounded-lg border border-[#3e2723]/20 text-[#3e2723] font-bold hover:bg-[#f8fafc]"
+              className="px-4 py-2 rounded-lg border border-ink/20 text-ink font-bold hover:bg-surface"
             >
               Back to materials
             </button>
@@ -737,7 +731,7 @@ const MissionBuilder: React.FC = () => {
               onClick={handleContinueToReview}
               disabled={!canProceedToReview}
               className={`px-4 py-2 rounded-lg font-bold text-white ${
-                canProceedToReview ? "bg-[#001d3d] hover:bg-[#002855]" : "bg-[#3e2723]/40"
+                canProceedToReview ? "bg-primary hover:bg-primary-hover" : "bg-ink/40"
               }`}
             >
               Continue to review (Step 3)
@@ -749,9 +743,9 @@ const MissionBuilder: React.FC = () => {
       {currentStep === 3 && (
         <div
           ref={reviewRef}
-          className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6 space-y-6"
+          className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6 space-y-6"
         >
-          <div className="flex items-center gap-2 text-[#001d3d] font-bold">
+          <div className="flex items-center gap-2 text-primary font-bold">
             <CheckCircle size={18} /> Step 3: Review mission learning content
           </div>
           {gradeError && (
@@ -762,14 +756,14 @@ const MissionBuilder: React.FC = () => {
 
           {!result && (
             <div className="space-y-4">
-              <p className="text-sm text-[#3e2723]/60">
+              <p className="text-sm text-ink/60">
                 Generate the mission pack to preview what students will see.
               </p>
               <button
                 onClick={handleGenerate}
                 disabled={isGenerating}
                 className={`w-full py-3 rounded-xl font-bold text-white transition-colors ${
-                  isGenerating ? "bg-[#3e2723]/40" : "bg-[#001d3d] hover:bg-[#002855]"
+                  isGenerating ? "bg-ink/40" : "bg-primary hover:bg-primary-hover"
                 }`}
               >
                 {isGenerating ? (
@@ -784,7 +778,7 @@ const MissionBuilder: React.FC = () => {
               </button>
               <button
                 onClick={() => setCurrentStep(2)}
-                className="px-4 py-2 rounded-lg border border-[#3e2723]/20 text-[#3e2723] font-bold hover:bg-[#f8fafc]"
+                className="px-4 py-2 rounded-lg border border-ink/20 text-ink font-bold hover:bg-surface"
               >
                 Back to evaluation
               </button>
@@ -793,43 +787,43 @@ const MissionBuilder: React.FC = () => {
 
           {result && (
             <>
-              <div className="bg-[#f8fafc] rounded-2xl p-4 text-sm text-[#3e2723]/70 space-y-3">
+              <div className="bg-surface rounded-2xl p-4 text-sm text-ink/70 space-y-3">
                 <div>
-                  <p className="font-bold text-[#3e2723]">{result.title}</p>
+                  <p className="font-bold text-ink">{result.title}</p>
                   <p className="mt-2">{result.summary}</p>
                 </div>
-                <div className="flex flex-wrap gap-2 text-xs font-semibold text-[#001d3d]">
-                  <span className="bg-white px-2 py-1 rounded-full border border-[#3e2723]/10">
+                <div className="flex flex-wrap gap-2 text-xs font-semibold text-primary">
+                  <span className="bg-white px-2 py-1 rounded-full border border-ink/10">
                     Outline points: {result.outline.length}
                   </span>
-                  <span className="bg-white px-2 py-1 rounded-full border border-[#3e2723]/10">
+                  <span className="bg-white px-2 py-1 rounded-full border border-ink/10">
                     Flashcards: {result.flashcards.length}
                   </span>
-                  <span className="bg-white px-2 py-1 rounded-full border border-[#3e2723]/10">
+                  <span className="bg-white px-2 py-1 rounded-full border border-ink/10">
                     Activities: {result.activities.length}
                   </span>
-                  <span className="bg-white px-2 py-1 rounded-full border border-[#3e2723]/10">
+                  <span className="bg-white px-2 py-1 rounded-full border border-ink/10">
                     Quiz: {result.quiz?.length ?? 0} questions
                   </span>
                 </div>
               </div>
 
               <div className="grid gap-4 md:grid-cols-2">
-                <div className="rounded-2xl border border-[#3e2723]/10 bg-white p-4 space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#3e2723]/60">
+                <div className="rounded-2xl border border-ink/10 bg-white p-4 space-y-3">
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink/60">
                     Outline points
                   </p>
                   {result.outline.length === 0 ? (
-                    <p className="text-sm text-[#3e2723]/60">No outline points generated yet.</p>
+                    <p className="text-sm text-ink/60">No outline points generated yet.</p>
                   ) : (
                     <div className="space-y-3">
                       {result.outline.map((item, index) => (
-                        <div key={`${item.point}-${index}`} className="text-sm text-[#3e2723]">
+                        <div key={`${item.point}-${index}`} className="text-sm text-ink">
                           <p className="font-semibold">
                             {index + 1}. {item.point}
                           </p>
                           {item.subpoints.length > 0 && (
-                            <ul className="list-disc list-inside text-[#3e2723]/70 mt-1">
+                            <ul className="list-disc list-inside text-ink/70 mt-1">
                               {item.subpoints.map((subpoint, subIndex) => (
                                 <li key={`${item.point}-${subIndex}`}>{subpoint}</li>
                               ))}
@@ -841,38 +835,38 @@ const MissionBuilder: React.FC = () => {
                   )}
                 </div>
 
-                <div className="rounded-2xl border border-[#3e2723]/10 bg-white p-4 space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#3e2723]/60">
+                <div className="rounded-2xl border border-ink/10 bg-white p-4 space-y-3">
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink/60">
                     Flashcards
                   </p>
                   {result.flashcards.length === 0 ? (
-                    <p className="text-sm text-[#3e2723]/60">No flashcards generated yet.</p>
+                    <p className="text-sm text-ink/60">No flashcards generated yet.</p>
                   ) : (
                     <div className="space-y-3">
                       {result.flashcards.map((card, index) => (
-                        <div key={`${card.front}-${index}`} className="text-sm text-[#3e2723]">
+                        <div key={`${card.front}-${index}`} className="text-sm text-ink">
                           <p className="font-semibold">Q: {card.front}</p>
-                          <p className="text-[#3e2723]/70">A: {card.back}</p>
+                          <p className="text-ink/70">A: {card.back}</p>
                         </div>
                       ))}
                     </div>
                   )}
                 </div>
 
-                <div className="rounded-2xl border border-[#3e2723]/10 bg-white p-4 space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#3e2723]/60">
+                <div className="rounded-2xl border border-ink/10 bg-white p-4 space-y-3">
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink/60">
                     Activities
                   </p>
                   {result.activities.length === 0 ? (
-                    <p className="text-sm text-[#3e2723]/60">No activities generated yet.</p>
+                    <p className="text-sm text-ink/60">No activities generated yet.</p>
                   ) : (
                     <div className="space-y-3">
                       {result.activities.map((activity, index) => (
-                        <div key={`${activity.title}-${index}`} className="text-sm text-[#3e2723]">
+                        <div key={`${activity.title}-${index}`} className="text-sm text-ink">
                           <p className="font-semibold">{activity.title}</p>
-                          <p className="text-[#3e2723]/70">{activity.description}</p>
+                          <p className="text-ink/70">{activity.description}</p>
                           {activity.expectedOutput && (
-                            <p className="text-xs text-[#3e2723]/60 mt-1">
+                            <p className="text-xs text-ink/60 mt-1">
                               Expected output: {activity.expectedOutput}
                             </p>
                           )}
@@ -882,21 +876,18 @@ const MissionBuilder: React.FC = () => {
                   )}
                 </div>
 
-                <div className="rounded-2xl border border-[#3e2723]/10 bg-white p-4 space-y-3">
-                  <p className="text-xs font-bold uppercase tracking-wide text-[#3e2723]/60">
+                <div className="rounded-2xl border border-ink/10 bg-white p-4 space-y-3">
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink/60">
                     Quiz questions
                   </p>
                   {result.quiz && result.quiz.length > 0 ? (
                     <div className="space-y-3">
                       {result.quiz.map((question, index) => (
-                        <div
-                          key={`${question.question}-${index}`}
-                          className="text-sm text-[#3e2723]"
-                        >
+                        <div key={`${question.question}-${index}`} className="text-sm text-ink">
                           <p className="font-semibold">
                             {index + 1}. {question.question}
                           </p>
-                          <ul className="list-disc list-inside text-[#3e2723]/70 mt-1">
+                          <ul className="list-disc list-inside text-ink/70 mt-1">
                             {question.options.map((option, optionIndex) => (
                               <li key={`${question.question}-${optionIndex}`}>{option}</li>
                             ))}
@@ -905,19 +896,19 @@ const MissionBuilder: React.FC = () => {
                       ))}
                     </div>
                   ) : (
-                    <p className="text-sm text-[#3e2723]/60">No quiz questions generated yet.</p>
+                    <p className="text-sm text-ink/60">No quiz questions generated yet.</p>
                   )}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+                <label className="text-xs font-bold text-ink uppercase tracking-wide">
                   Suggest changes to the material
                 </label>
                 <textarea
                   value={revisionInput}
                   onChange={(event) => setRevisionInput(event.target.value)}
-                  className="w-full rounded-xl border border-[#3e2723]/20 p-3 h-24 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                  className="w-full rounded-xl border border-ink/20 p-3 h-24 focus:outline-none focus:ring-2 focus:ring-primary/40"
                   placeholder="Make it shorter, add more quiz questions, simplify the summary..."
                 />
                 <button
@@ -925,8 +916,8 @@ const MissionBuilder: React.FC = () => {
                   disabled={!revisionInput.trim() || isRevising}
                   className={`px-4 py-2 rounded-lg font-bold text-white ${
                     revisionInput.trim() && !isRevising
-                      ? "bg-[#001d3d] hover:bg-[#002855]"
-                      : "bg-[#3e2723]/40"
+                      ? "bg-primary hover:bg-primary-hover"
+                      : "bg-ink/40"
                   }`}
                 >
                   {isRevising ? "Updating..." : "Apply changes"}
@@ -936,7 +927,7 @@ const MissionBuilder: React.FC = () => {
               <div className="flex flex-wrap gap-3">
                 <button
                   onClick={() => setCurrentStep(2)}
-                  className="px-4 py-2 rounded-lg border border-[#3e2723]/20 text-[#3e2723] font-bold hover:bg-[#f8fafc]"
+                  className="px-4 py-2 rounded-lg border border-ink/20 text-ink font-bold hover:bg-surface"
                 >
                   Back to evaluation
                 </button>
@@ -944,7 +935,7 @@ const MissionBuilder: React.FC = () => {
                   onClick={handleGenerate}
                   disabled={isGenerating}
                   className={`px-4 py-2 rounded-lg font-bold text-white ${
-                    isGenerating ? "bg-[#3e2723]/40" : "bg-[#001d3d] hover:bg-[#002855]"
+                    isGenerating ? "bg-ink/40" : "bg-primary hover:bg-primary-hover"
                   }`}
                 >
                   {isGenerating ? "Regenerating..." : "Regenerate mission pack"}
@@ -955,7 +946,7 @@ const MissionBuilder: React.FC = () => {
                   className={`px-4 py-2 rounded-lg font-bold text-white ${
                     result && !isGenerating && !isRevising
                       ? "bg-green-600 hover:bg-green-700"
-                      : "bg-[#3e2723]/40"
+                      : "bg-ink/40"
                   }`}
                 >
                   Accept all material (Step 4)
@@ -967,12 +958,12 @@ const MissionBuilder: React.FC = () => {
       )}
 
       {currentStep === 4 && (
-        <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6 space-y-6">
-          <div className="flex items-center gap-2 text-[#001d3d] font-bold">
+        <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6 space-y-6">
+          <div className="flex items-center gap-2 text-primary font-bold">
             <CheckCircle size={18} /> Step 4: Summary & assign
           </div>
           {uploadWarning && (
-            <div className="rounded-xl bg-yellow-50 border border-yellow-200 px-4 py-3 text-sm text-[#3e2723]">
+            <div className="rounded-xl bg-yellow-50 border border-yellow-200 px-4 py-3 text-sm text-ink">
               {uploadWarning}
             </div>
           )}
@@ -981,40 +972,36 @@ const MissionBuilder: React.FC = () => {
               {assignError}
             </div>
           )}
-          <div className="rounded-2xl border border-[#3e2723]/10 bg-[#f8fafc] p-4 space-y-3">
+          <div className="rounded-2xl border border-ink/10 bg-surface p-4 space-y-3">
             <div>
-              <p className="text-xs font-bold text-[#3e2723]/60 uppercase tracking-wide">
-                Mission name
-              </p>
-              <p className="text-[#3e2723] font-semibold">{missionTitle || result?.title}</p>
+              <p className="text-xs font-bold text-ink/60 uppercase tracking-wide">Mission name</p>
+              <p className="text-ink font-semibold">{missionTitle || result?.title}</p>
             </div>
             <div>
-              <p className="text-xs font-bold text-[#3e2723]/60 uppercase tracking-wide">
-                Deadline
-              </p>
-              <p className="text-[#3e2723]">{dueDate || "Flexible"}</p>
+              <p className="text-xs font-bold text-ink/60 uppercase tracking-wide">Deadline</p>
+              <p className="text-ink">{dueDate || "Flexible"}</p>
             </div>
             {evaluationCriteria.trim() && (
               <div>
-                <p className="text-xs font-bold text-[#3e2723]/60 uppercase tracking-wide">
+                <p className="text-xs font-bold text-ink/60 uppercase tracking-wide">
                   Evaluation criteria
                 </p>
-                <p className="text-[#3e2723]">{evaluationCriteria}</p>
+                <p className="text-ink">{evaluationCriteria}</p>
               </div>
             )}
           </div>
           {result && (
-            <div className="flex flex-wrap gap-2 text-xs font-semibold text-[#001d3d]">
-              <span className="bg-[#f0f2f5] px-2 py-1 rounded-full">
+            <div className="flex flex-wrap gap-2 text-xs font-semibold text-primary">
+              <span className="bg-surface px-2 py-1 rounded-full">
                 Outline points: {result.outline.length}
               </span>
-              <span className="bg-[#f0f2f5] px-2 py-1 rounded-full">
+              <span className="bg-surface px-2 py-1 rounded-full">
                 Flashcards: {result.flashcards.length}
               </span>
-              <span className="bg-[#f0f2f5] px-2 py-1 rounded-full">
+              <span className="bg-surface px-2 py-1 rounded-full">
                 Activities: {result.activities.length}
               </span>
-              <span className="bg-[#f0f2f5] px-2 py-1 rounded-full">
+              <span className="bg-surface px-2 py-1 rounded-full">
                 Quiz: {result.quiz?.length ?? 0} questions
               </span>
             </div>
@@ -1022,7 +1009,7 @@ const MissionBuilder: React.FC = () => {
           <div className="flex flex-wrap gap-3">
             <button
               onClick={() => setCurrentStep(3)}
-              className="px-4 py-2 rounded-lg border border-[#3e2723]/20 text-[#3e2723] font-bold hover:bg-[#f8fafc]"
+              className="px-4 py-2 rounded-lg border border-ink/20 text-ink font-bold hover:bg-surface"
             >
               Back to review
             </button>
@@ -1030,7 +1017,7 @@ const MissionBuilder: React.FC = () => {
               onClick={handleAssign}
               disabled={isAssigning || !result}
               className={`px-4 py-2 rounded-lg font-bold text-white ${
-                isAssigning || !result ? "bg-[#3e2723]/40" : "bg-[#001d3d] hover:bg-[#002855]"
+                isAssigning || !result ? "bg-ink/40" : "bg-primary hover:bg-primary-hover"
               }`}
             >
               {isAssigning ? "Assigning..." : "Assign mission to class"}

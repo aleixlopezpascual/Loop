@@ -5,7 +5,7 @@ import { MemoryRouter } from "react-router-dom";
 import { AppContext, AppProvider } from "../App";
 import {
   LearningStyle,
-  LekoResponse,
+  LoopResponse,
   UserProfile,
   Note,
   StudyTask,
@@ -52,7 +52,7 @@ function TestApp({ actionRef }: { actionRef: React.MutableRefObject<AppContextTy
   );
 }
 
-const mockLekoResult: LekoResponse = {
+const mockLekoResult: LoopResponse = {
   id: "result-1",
   title: "Test Study Guide",
   summary: "Summary",
@@ -114,7 +114,7 @@ describe("AppContext", () => {
   it("setAiHistory replaces aiHistory with given guides", async () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
-    const guides: LekoResponse[] = [
+    const guides: LoopResponse[] = [
       mockLekoResult,
       { ...mockLekoResult, id: "result-2", title: "Second Guide", timestamp: 456 },
     ];

@@ -1,6 +1,6 @@
-# Deploy Leko for a Hackathon Demo
+# Deploy Loop for a Hackathon Demo
 
-Quick guide to get Leko live on your preferred host.
+Quick guide to get Loop live on your preferred host.
 
 ## 1. Get a Gemini API key
 
@@ -53,7 +53,7 @@ You can host the app on **Firebase Hosting** (same Google account as Cloud/Gemin
 
 2. **Import the project in Vercel**
    - Go to [vercel.com](https://vercel.com) and sign in (e.g. with GitHub).
-   - **Add New** → **Project** → import your Leko repo.
+   - **Add New** → **Project** → import your Loop repo.
    - Vercel will detect Vite; keep the default **Build Command** and **Output Directory** (`dist`).
 
 3. **Set environment variables** (before or right after first deploy)  
@@ -61,7 +61,7 @@ You can host the app on **Firebase Hosting** (same Google account as Cloud/Gemin
 
    | Name                           | Value                     | Notes                                     |
    | ------------------------------ | ------------------------- | ----------------------------------------- |
-   | `GEMINI_API_KEY`               | Your Gemini API key       | Required for Generator, Ask Leko, etc.    |
+   | `GEMINI_API_KEY`               | Your Gemini API key       | Required for Generator, Ask Loop, etc.    |
    | `VITE_SUPABASE_URL`            | Your Supabase project URL | Required for auth and data                |
    | `VITE_SUPABASE_ANON_KEY`       | Your Supabase anon key    | Required                                  |
    | `VITE_SUPABASE_STORAGE_BUCKET` | `missions`                | If you use storage (e.g. Mission Builder) |
@@ -70,8 +70,8 @@ You can host the app on **Firebase Hosting** (same Google account as Cloud/Gemin
    **Important:** Redeploy after adding or changing env vars (Vite bakes them at build time).
 
 4. **Deploy**
-   - Click **Deploy**. After the build, you get a URL like `https://leko-xxx.vercel.app`.
-   - The app uses **HashRouter**, so all routes work under that URL (e.g. `https://leko-xxx.vercel.app/#/generator`).
+   - Click **Deploy**. After the build, you get a URL like `https://loop-xxx.vercel.app`.
+   - The app uses **HashRouter**, so all routes work under that URL (e.g. `https://loop-xxx.vercel.app/#/generator`).
 
 **CLI option:** Install [Vercel CLI](https://vercel.com/docs/cli), run `vercel` in the project root, and add the same env vars when prompted or in the dashboard.
 
@@ -90,7 +90,7 @@ You can host the app on **Firebase Hosting** (same Google account as Cloud/Gemin
 - [ ] Gemini API key set (`GEMINI_API_KEY`) — from AI Studio or Google Cloud.
 - [ ] Supabase env vars set so login and classrooms work.
 - [ ] One redeploy after changing any env var.
-- [ ] Test **Generator** (paste text or URL) and **Ask Leko** (voice and text) before the demo.
+- [ ] Test **Generator** (paste text or URL) and **Ask Loop** (voice and text) before the demo.
 - [ ] If you use **Mission Builder** with uploads, ensure the `missions` storage bucket exists in Supabase and `VITE_SUPABASE_STORAGE_BUCKET=missions` is set.
 
 ## 6. If something breaks

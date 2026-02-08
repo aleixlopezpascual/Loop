@@ -19,13 +19,13 @@ import {
   suggestMissionTitle,
   translateStudyMaterial,
 } from "../services/geminiService";
-import { LearningStyle, type LekoResponse } from "../types";
+import { LearningStyle, type LoopResponse } from "../types";
 
 /** Must match the user-facing message in geminiService when rate limit is detected. */
 const RATE_LIMIT_MESSAGE =
   "The AI is temporarily rate limited. Please wait a few minutes and try again.";
 
-const validLekoJson = {
+const validLoopJson = {
   title: "Test Title",
   summary: "A brief summary.",
   outline: [{ point: "Main point", subpoints: ["Sub 1"], visualKeyword: "Keyword" }],
@@ -62,14 +62,14 @@ describe("geminiService", () => {
   });
 
   describe("generateStudyMaterial", () => {
-    it("returns parsed LekoResponse when API returns valid JSON", async () => {
+    it("returns parsed LoopResponse when API returns valid JSON", async () => {
       mockGenerateContent.mockResolvedValueOnce({
-        text: JSON.stringify(validLekoJson),
+        text: JSON.stringify(validLoopJson),
       });
 
       const result = await generateStudyMaterial("Some content", "Grade 8", LearningStyle.VISUAL);
 
-      expect(result).toEqual(validLekoJson);
+      expect(result).toEqual(validLoopJson);
       expect(result.title).toBe("Test Title");
       expect(result.summary).toBe("A brief summary.");
       expect(result.outline).toHaveLength(1);
@@ -81,7 +81,7 @@ describe("geminiService", () => {
 
     it("calls API with correct model, responseMimeType, and content", async () => {
       mockGenerateContent.mockResolvedValueOnce({
-        text: JSON.stringify(validLekoJson),
+        text: JSON.stringify(validLoopJson),
       });
 
       await generateStudyMaterial("User notes here", "Grade 10", LearningStyle.STRUCTURED);
@@ -102,7 +102,7 @@ describe("geminiService", () => {
     it("retries with fallback model when first model returns rate limit", async () => {
       mockGenerateContent
         .mockRejectedValueOnce(new Error("Resource exhausted"))
-        .mockResolvedValueOnce({ text: JSON.stringify(validLekoJson) });
+        .mockResolvedValueOnce({ text: JSON.stringify(validLoopJson) });
 
       const result = await generateStudyMaterial("Content", "Grade 8", LearningStyle.VISUAL);
 
@@ -114,7 +114,7 @@ describe("geminiService", () => {
 
     it("includes video part when options.videoBase64 and videoMimeType are provided", async () => {
       mockGenerateContent.mockResolvedValueOnce({
-        text: JSON.stringify(validLekoJson),
+        text: JSON.stringify(validLoopJson),
       });
 
       await generateStudyMaterial(
@@ -135,7 +135,7 @@ describe("geminiService", () => {
 
     it("uses video-only prompt when content is empty and only video is provided", async () => {
       mockGenerateContent.mockResolvedValueOnce({
-        text: JSON.stringify(validLekoJson),
+        text: JSON.stringify(validLoopJson),
       });
 
       await generateStudyMaterial("", "Grade 5", LearningStyle.PLAYFUL, undefined, {
@@ -154,7 +154,7 @@ describe("geminiService", () => {
 
     it("includes image part when imageBase64 is provided", async () => {
       mockGenerateContent.mockResolvedValueOnce({
-        text: JSON.stringify(validLekoJson),
+        text: JSON.stringify(validLoopJson),
       });
 
       await generateStudyMaterial(
@@ -199,7 +199,7 @@ describe("geminiService", () => {
 
     it("uses thinking budget when useThinking: true is passed in options", async () => {
       mockGenerateContent.mockResolvedValueOnce({
-        text: JSON.stringify(validLekoJson),
+        text: JSON.stringify(validLoopJson),
       });
 
       await generateStudyMaterial("content", "Grade 8", LearningStyle.VISUAL, undefined, {
@@ -213,14 +213,14 @@ describe("geminiService", () => {
   });
 
   describe("translateStudyMaterial", () => {
-    const currentResult: LekoResponse = {
-      ...validLekoJson,
+    const currentResult: LoopResponse = {
+      ...validLoopJson,
       id: "1",
       timestamp: 123,
     };
 
-    it("returns parsed LekoResponse when API returns valid translated JSON", async () => {
-      const translated = { ...validLekoJson, title: "Título de prueba" };
+    it("returns parsed LoopResponse when API returns valid translated JSON", async () => {
+      const translated = { ...validLoopJson, title: "Título de prueba" };
       mockGenerateContent.mockResolvedValueOnce({
         text: JSON.stringify(translated),
       });
@@ -233,7 +233,7 @@ describe("geminiService", () => {
 
     it("calls API with prompt containing currentResult and target language", async () => {
       mockGenerateContent.mockResolvedValueOnce({
-        text: JSON.stringify(validLekoJson),
+        text: JSON.stringify(validLoopJson),
       });
 
       await translateStudyMaterial(currentResult, "French");
@@ -261,15 +261,15 @@ describe("geminiService", () => {
   });
 
   describe("reviseStudyMaterial", () => {
-    const currentResult: LekoResponse = {
-      ...validLekoJson,
+    const currentResult: LoopResponse = {
+      ...validLoopJson,
       id: "revision-1",
       timestamp: 123,
     };
 
-    it("returns parsed LekoResponse when API returns valid JSON", async () => {
+    it("returns parsed LoopResponse when API returns valid JSON", async () => {
       mockGenerateContent.mockResolvedValueOnce({
-        text: JSON.stringify(validLekoJson),
+        text: JSON.stringify(validLoopJson),
       });
 
       const result = await reviseStudyMaterial(
@@ -279,12 +279,12 @@ describe("geminiService", () => {
         LearningStyle.VISUAL
       );
 
-      expect(result).toEqual(validLekoJson);
+      expect(result).toEqual(validLoopJson);
     });
 
     it("includes revision request and current JSON in prompt", async () => {
       mockGenerateContent.mockResolvedValueOnce({
-        text: JSON.stringify(validLekoJson),
+        text: JSON.stringify(validLoopJson),
       });
 
       await reviseStudyMaterial(

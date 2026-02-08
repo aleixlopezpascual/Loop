@@ -1,12 +1,12 @@
 # Gemini models and fallbacks
 
-Leko uses **Google Gemini** for all AI features. This document describes which models are used, how to override them, and the fallback behavior.
+Loop uses **Google Gemini** for all AI features. This document describes which models are used, how to override them, and the fallback behavior.
 
 ---
 
 ## 1. Text / multimodal model
 
-Used for study material generation, translation, grading, class insights, student interventions, summaries, revisions, **Ask Leko text mode** (chat Q&A with mission context), and **Mission Builder autosuggest** (mission title and evaluation criteria in Step 2). Study material generation accepts **video input** in addition to text, URL, and images: teachers can add video in **Mission Builder**, and users can upload video in **Generator**. Video is sent as inline data; supported formats include `video/mp4` and `video/webm`. Very large videos may need the Gemini Files API or URL-based input in the future (inline limits are on the order of tens of MB).
+Used for study material generation, translation, grading, class insights, student interventions, summaries, revisions, **Ask Loop text mode** (chat Q&A with mission context), and **Mission Builder autosuggest** (mission title and evaluation criteria in Step 2). Study material generation accepts **video input** in addition to text, URL, and images: teachers can add video in **Mission Builder**, and users can upload video in **Generator**. Video is sent as inline data; supported formats include `video/mp4` and `video/webm`. Very large videos may need the Gemini Files API or URL-based input in the future (inline limits are on the order of tens of MB).
 
 | Setting      | Default                  | Override (env)      |
 | ------------ | ------------------------ | ------------------- |
@@ -19,7 +19,7 @@ Used for study material generation, translation, grading, class insights, studen
 
 ## 2. Live (real-time voice) model
 
-Used for the **Ask Leko** feature (voice mode): real-time two-way voice with Leko.
+Used for the **Ask Loop** feature (voice mode): real-time two-way voice with Loop.
 
 | Setting      | Default / fallbacks      | Override (env)         |
 | ------------ | ------------------------ | ---------------------- |
@@ -43,7 +43,7 @@ If the first model fails to connect (e.g. not available in your region or for yo
 
 ## 3. Gemini 3 thinking
 
-**Gemini 3** supports extended “thinking” (reasoning) via a token budget. Leko enables a **small thinking budget** only for two flows where deeper reasoning improves quality:
+**Gemini 3** supports extended “thinking” (reasoning) via a token budget. Loop enables a **small thinking budget** only for two flows where deeper reasoning improves quality:
 
 | Flow                             | Where                                                                 | Budget      |
 | -------------------------------- | --------------------------------------------------------------------- | ----------- |

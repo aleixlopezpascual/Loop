@@ -1,6 +1,6 @@
 # Quiz results and answer explanations
 
-This document describes how quiz completion and per-answer explanations work in Leko.
+This document describes how quiz completion and per-answer explanations work in Loop.
 
 ---
 

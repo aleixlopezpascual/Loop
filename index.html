@@ -3,14 +3,22 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Leko - Your AI Study Buddy</title>
+    <link rel="icon" href="/favicon.png" type="image/png" />
+    <title>Loop - Your AI Study Buddy</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = {
         theme: {
           extend: {
             colors: {
-              leko: {
+              primary: {
+                DEFAULT: '#38bdf8',
+                hover: '#0ea5e9',
+              },
+              ink: '#1e3a5f',
+              surface: '#e0f2fe',
+              'surface-alt': '#fef3c7',
+              loop: {
                 50: '#f0f9ff',
                 100: '#e0f2fe',
                 500: '#0ea5e9',
@@ -21,6 +29,9 @@
                 yellow: '#fbbf24',
                 green: '#22c55e',
                 purple: '#a855f7',
+                orange: '#f97316',
+                pink: '#ec4899',
+                teal: '#14b8a6',
               }
             },
             fontFamily: {
@@ -58,7 +69,7 @@
 }
 </script>
 </head>
-  <body class="bg-white text-slate-900 font-sans antialiased">
+  <body class="bg-white text-ink font-sans antialiased">
     <div id="root"></div>
     <script type="module" src="/index.tsx"></script>
   </body>

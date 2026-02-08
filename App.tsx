@@ -33,7 +33,7 @@ import {
   LearningStyle,
   AppState,
   AppContextType,
-  LekoResponse,
+  LoopResponse,
   UserProfile,
   Note,
   FlashcardDeck,
@@ -99,7 +99,7 @@ const initialState: AppState = {
     level: 2,
     streak: 5,
     challenges: [],
-    pet: { name: "Leko", stage: "BABY", mood: "HAPPY" },
+    pet: { name: "Loop", stage: "BABY", mood: "HAPPY" },
   },
   pomodoro: {
     timeLeft: 25 * 60,
@@ -151,7 +151,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     setState((prev) => ({ ...prev, userProfile: profile }));
   const setLearningStyle = (style: LearningStyle) =>
     setState((prev) => ({ ...prev, learningStyle: style }));
-  const setResult = (result: LekoResponse) => {
+  const setResult = (result: LoopResponse) => {
     setState((prev) => {
       const history = prev.aiHistory.filter((h) => h.id !== result.id);
       return {
@@ -169,7 +169,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   // Actions
   const setNotebookHistory = (notes: Note[]) =>
     setState((prev) => ({ ...prev, notebookHistory: notes }));
-  const setAiHistory = (guides: LekoResponse[]) =>
+  const setAiHistory = (guides: LoopResponse[]) =>
     setState((prev) => ({ ...prev, aiHistory: guides }));
   const addNote = (note: Note) =>
     setState((prev) => ({ ...prev, notebookHistory: [note, ...prev.notebookHistory] }));
@@ -335,7 +335,7 @@ const SettingsGate: React.FC = () => {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="animate-spin rounded-full h-10 w-10 border-4 border-[#001d3d]/20 border-t-[#001d3d]" />
+        <div className="animate-spin rounded-full h-10 w-10 border-4 border-primary/20 border-t-primary" />
       </div>
     );
   }

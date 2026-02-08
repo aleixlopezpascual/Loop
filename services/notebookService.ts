@@ -1,6 +1,6 @@
 import { supabase, isSupabaseConfigured } from "./supabase";
 import type { Note, AttachmentItem } from "../types";
-import type { LekoResponse } from "../types";
+import type { LoopResponse } from "../types";
 
 type NotebookRow = {
   id: string;
@@ -96,7 +96,7 @@ export async function deleteNotebook(userId: string, id: string): Promise<void> 
   if (error) throw error;
 }
 
-export async function getStudyGuides(userId: string): Promise<LekoResponse[]> {
+export async function getStudyGuides(userId: string): Promise<LoopResponse[]> {
   if (!isSupabaseConfigured || !supabase) return [];
   const { data, error } = await supabase
     .from("study_guides")
@@ -104,14 +104,14 @@ export async function getStudyGuides(userId: string): Promise<LekoResponse[]> {
     .eq("user_id", userId)
     .order("created_at", { ascending: false });
   if (error) throw error;
-  return (data ?? []).map((row: { content: LekoResponse }) => row.content);
+  return (data ?? []).map((row: { content: LoopResponse }) => row.content);
 }
 
 /** Returns an existing study guide for this notebook if one was already generated. */
 export async function getStudyGuideByNotebookId(
   userId: string,
   notebookId: string
-): Promise<LekoResponse | null> {
+): Promise<LoopResponse | null> {
   if (!isSupabaseConfigured || !supabase) return null;
   const { data, error } = await supabase
     .from("study_guides")
@@ -133,7 +133,7 @@ export async function deleteStudyGuide(userId: string, id: string): Promise<void
 
 export async function saveStudyGuide(
   userId: string,
-  result: LekoResponse,
+  result: LoopResponse,
   sourceNotebookId?: string | null
 ): Promise<void> {
   if (!isSupabaseConfigured || !supabase) return;

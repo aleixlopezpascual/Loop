@@ -70,7 +70,7 @@ export interface QuizQuestion {
   explanation?: string;
 }
 
-export interface LekoResponse {
+export interface LoopResponse {
   id: string; // Added ID for history tracking
   title: string;
   summary: string;
@@ -180,12 +180,12 @@ export interface PomodoroState {
 export interface AppState {
   userProfile: UserProfile;
   learningStyle: LearningStyle;
-  currentResult: LekoResponse | null;
+  currentResult: LoopResponse | null;
   isGenerating: boolean;
   activeMission: Mission | null;
 
   // History States
-  aiHistory: LekoResponse[];
+  aiHistory: LoopResponse[];
   notebookHistory: Note[];
   flashcardsHistory: FlashcardDeck[];
   studyPlan: StudyTask[]; // Active custom plan
@@ -238,7 +238,7 @@ export interface Mission {
   dueDate?: string;
   createdAt: number;
   updatedAt: number;
-  content: LekoResponse;
+  content: LoopResponse;
   sourceUrl?: string;
   sourceNotes?: string;
   sourceFiles?: { path: string; name: string; url?: string }[];
@@ -380,13 +380,13 @@ export type AppContextType = {
   state: AppState;
   setUserProfile: (profile: UserProfile) => void;
   setLearningStyle: (style: LearningStyle) => void;
-  setResult: (result: LekoResponse) => void;
+  setResult: (result: LoopResponse) => void;
   setIsGenerating: (isGenerating: boolean) => void;
   setActiveMission: (mission: Mission | null) => void;
 
   // Actions
   setNotebookHistory: (notes: Note[]) => void;
-  setAiHistory: (guides: LekoResponse[]) => void;
+  setAiHistory: (guides: LoopResponse[]) => void;
   addNote: (note: Note) => void;
   deleteNote: (id: string) => void;
   deleteFlashcardDeck: (id: string) => void;

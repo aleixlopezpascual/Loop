@@ -182,8 +182,8 @@ const TeacherDashboard: React.FC = () => {
     <div className="space-y-8 pb-10">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h2 className="text-3xl font-extrabold text-[#3e2723] font-display">Command Center</h2>
-          <p className="text-[#3e2723]/70 font-display">
+          <h2 className="text-3xl font-extrabold text-ink font-display">Command Center</h2>
+          <p className="text-ink/70 font-display">
             Welcome {profile?.name || "Teacher"}! Create classes and assign AI missions.
           </p>
         </div>
@@ -191,9 +191,9 @@ const TeacherDashboard: React.FC = () => {
 
       <section
         id="class-create"
-        className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6 space-y-4"
+        className="bg-teal-50 rounded-3xl border border-teal-200 shadow-sm p-6 space-y-4"
       >
-        <div className="flex items-center gap-2 text-[#001d3d] font-bold">
+        <div className="flex items-center gap-2 text-teal-700 font-bold">
           <Users size={18} /> Create a class
         </div>
         <div className="grid gap-4 md:grid-cols-3">
@@ -202,28 +202,28 @@ const TeacherDashboard: React.FC = () => {
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Class name (e.g. Grade 5 Science)"
-            className="rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+            className="rounded-xl border border-teal-200 p-3 focus:outline-none focus:ring-2 focus:ring-teal-400"
           />
           <input
             type="text"
             value={grade}
             onChange={(event) => setGrade(event.target.value)}
             placeholder="Grade (required, e.g. 5th, Year 3)"
-            className="rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+            className="rounded-xl border border-teal-200 p-3 focus:outline-none focus:ring-2 focus:ring-teal-400"
           />
           <input
             type="text"
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
             placeholder="Subject (e.g. Math)"
-            className="rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+            className="rounded-xl border border-teal-200 p-3 focus:outline-none focus:ring-2 focus:ring-teal-400"
           />
         </div>
         <button
           onClick={handleCreateClass}
           disabled={isCreating || !name.trim()}
           className={`w-full md:w-auto px-6 py-3 rounded-xl font-bold text-white transition-colors ${
-            isCreating || !name.trim() ? "bg-[#3e2723]/40" : "bg-[#001d3d] hover:bg-[#002855]"
+            isCreating || !name.trim() ? "bg-ink/40" : "bg-teal-500 hover:bg-teal-600"
           }`}
         >
           {isCreating ? "Creating..." : "Create class"}
@@ -236,13 +236,13 @@ const TeacherDashboard: React.FC = () => {
       </section>
 
       {showCreatedBanner && recentClass && (
-        <section className="bg-[#f0f9ff] border border-[#001d3d]/10 rounded-2xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <section className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
           <div>
-            <p className="text-sm font-bold text-[#001d3d]">Class created</p>
-            <p className="text-sm text-[#3e2723]/70">
+            <p className="text-sm font-bold text-emerald-700">Class created</p>
+            <p className="text-sm text-ink/70">
               {recentClass.name} · Join code {recentClass.joinCode}
             </p>
-            <p className="text-xs text-[#3e2723]/60 mt-1">
+            <p className="text-xs text-ink/60 mt-1">
               All learning material for this class will be adapted for Grade{" "}
               {recentClass.grade || "this"} students.
             </p>
@@ -250,19 +250,19 @@ const TeacherDashboard: React.FC = () => {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => handleCopyCode(recentClass.joinCode)}
-              className="px-3 py-2 rounded-lg bg-white text-[#001d3d] font-bold text-sm border border-[#001d3d]/10 hover:bg-[#001d3d]/5"
+              className="px-3 py-2 rounded-lg bg-white text-emerald-700 font-bold text-sm border border-emerald-200 hover:bg-emerald-50"
             >
               Copy code
             </button>
             <button
               onClick={() => navigate(`/teacher/class/${recentClass.id}`)}
-              className="px-3 py-2 rounded-lg bg-[#001d3d] text-white font-bold text-sm hover:bg-[#002855]"
+              className="px-3 py-2 rounded-lg bg-emerald-500 text-white font-bold text-sm hover:bg-emerald-600"
             >
               Open class
             </button>
             <button
               onClick={handleDismissBanner}
-              className="px-3 py-2 rounded-lg text-[#3e2723]/60 text-sm font-semibold hover:text-[#3e2723]"
+              className="px-3 py-2 rounded-lg text-ink/60 text-sm font-semibold hover:text-ink"
             >
               Dismiss
             </button>
@@ -271,55 +271,55 @@ const TeacherDashboard: React.FC = () => {
       )}
 
       <section className="space-y-4">
-        <h3 className="text-xl font-bold text-[#3e2723] font-display">Your classes</h3>
+        <h3 className="text-xl font-bold text-ink font-display">Your classes</h3>
         {loadError && (
           <div className="rounded-xl bg-red-50 border border-red-100 text-red-700 text-sm font-semibold px-4 py-3">
             {loadError}
           </div>
         )}
         {editingClassId && (
-          <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6 space-y-4">
+          <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6 space-y-4">
             <div className="flex items-center justify-between">
-              <h4 className="text-lg font-bold text-[#3e2723]">Edit class</h4>
+              <h4 className="text-lg font-bold text-ink">Edit class</h4>
               <button
                 onClick={handleCancelEdit}
-                className="text-sm font-semibold text-[#3e2723]/60 hover:text-[#3e2723]"
+                className="text-sm font-semibold text-ink/60 hover:text-ink"
               >
                 Cancel
               </button>
             </div>
             <div className="grid gap-4 md:grid-cols-3">
               <div className="space-y-2">
-                <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+                <label className="text-xs font-bold text-ink uppercase tracking-wide">
                   Class name
                 </label>
                 <input
                   type="text"
                   value={editName}
                   onChange={(event) => setEditName(event.target.value)}
-                  className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                  className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+                <label className="text-xs font-bold text-ink uppercase tracking-wide">
                   Grade (required)
                 </label>
                 <input
                   type="text"
                   value={editGrade}
                   onChange={(event) => setEditGrade(event.target.value)}
-                  className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                  className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+                <label className="text-xs font-bold text-ink uppercase tracking-wide">
                   Subject
                 </label>
                 <input
                   type="text"
                   value={editSubject}
                   onChange={(event) => setEditSubject(event.target.value)}
-                  className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                  className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 />
               </div>
             </div>
@@ -332,7 +332,7 @@ const TeacherDashboard: React.FC = () => {
               onClick={handleSaveClass}
               disabled={isSaving}
               className={`px-5 py-2 rounded-xl font-bold text-white transition-colors ${
-                isSaving ? "bg-[#3e2723]/40" : "bg-[#001d3d] hover:bg-[#002855]"
+                isSaving ? "bg-ink/40" : "bg-primary hover:bg-primary-hover"
               }`}
             >
               {isSaving ? "Saving..." : "Save changes"}
@@ -340,88 +340,128 @@ const TeacherDashboard: React.FC = () => {
           </div>
         )}
         {isLoading ? (
-          <div className="flex items-center gap-2 text-[#3e2723]/60">
+          <div className="flex items-center gap-2 text-ink/60">
             <Loader2 className="animate-spin" size={18} /> Loading classes...
           </div>
         ) : classes.length === 0 ? (
-          <div className="rounded-2xl bg-[#f8fafc] border border-dashed border-[#3e2723]/20 p-6 text-[#3e2723]/70">
+          <div className="rounded-2xl bg-amber-50 border border-dashed border-amber-200 p-6 text-ink/70">
             No classes yet. Create your first class to get started.
           </div>
         ) : (
           <div className="grid md:grid-cols-2 gap-4">
-            {classes.map((classroom) => (
-              <div
-                key={classroom.id}
-                className="bg-white border border-[#3e2723]/10 rounded-2xl p-5 shadow-sm space-y-3"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div className="min-w-0">
-                    <h4 className="text-lg font-bold text-[#3e2723] truncate">{classroom.name}</h4>
-                    <p className="text-sm text-[#3e2723]/60">
-                      {classroom.grade || "Grade"} · {classroom.subject || "Subject"}
-                    </p>
+            {classes.map((classroom, idx) => {
+              const cardColors = [
+                "border-l-4 border-l-violet-500 bg-violet-50/40",
+                "border-l-4 border-l-amber-500 bg-amber-50/40",
+                "border-l-4 border-l-rose-400 bg-rose-50/40",
+                "border-l-4 border-l-teal-500 bg-teal-50/40",
+              ];
+              const accents = [
+                {
+                  joinCode: "text-violet-700",
+                  copy: "text-violet-600 hover:text-violet-800",
+                  edit: "text-violet-600 hover:text-violet-800 hover:bg-violet-100",
+                  button:
+                    "border-violet-500 text-violet-700 bg-violet-50 hover:bg-violet-500 hover:text-white",
+                },
+                {
+                  joinCode: "text-amber-700",
+                  copy: "text-amber-600 hover:text-amber-800",
+                  edit: "text-amber-600 hover:text-amber-800 hover:bg-amber-100",
+                  button:
+                    "border-amber-500 text-amber-700 bg-amber-50 hover:bg-amber-500 hover:text-white",
+                },
+                {
+                  joinCode: "text-rose-700",
+                  copy: "text-rose-600 hover:text-rose-800",
+                  edit: "text-rose-600 hover:text-rose-800 hover:bg-rose-100",
+                  button:
+                    "border-rose-500 text-rose-700 bg-rose-50 hover:bg-rose-500 hover:text-white",
+                },
+                {
+                  joinCode: "text-teal-700",
+                  copy: "text-teal-600 hover:text-teal-800",
+                  edit: "text-teal-600 hover:text-teal-800 hover:bg-teal-100",
+                  button:
+                    "border-teal-500 text-teal-700 bg-teal-50 hover:bg-teal-500 hover:text-white",
+                },
+              ];
+              const cardStyle = cardColors[idx % cardColors.length];
+              const accent = accents[idx % accents.length];
+              return (
+                <div
+                  key={classroom.id}
+                  className={`border border-ink/10 rounded-2xl p-5 shadow-sm space-y-3 ${cardStyle}`}
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <h4 className="text-lg font-bold text-ink truncate">{classroom.name}</h4>
+                      <p className="text-sm text-ink/60">
+                        {classroom.grade || "Grade"} · {classroom.subject || "Subject"}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => handleEditClass(classroom)}
+                        className={`p-1.5 rounded-md ${accent.edit}`}
+                        aria-label="Edit class"
+                      >
+                        <Pencil size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPendingDeleteClassId(classroom.id)}
+                        className="p-1.5 rounded-md text-red-400 hover:text-red-600 hover:bg-red-50"
+                        aria-label="Delete class"
+                        disabled={deletingClassId === classroom.id}
+                      >
+                        <Trash2 size={14} />
+                      </button>
+                    </div>
                   </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => handleEditClass(classroom)}
-                      className="p-1.5 rounded-md text-[#001d3d]/70 hover:text-[#001d3d] hover:bg-[#001d3d]/10"
-                      aria-label="Edit class"
-                    >
-                      <Pencil size={14} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPendingDeleteClassId(classroom.id)}
-                      className="p-1.5 rounded-md text-red-400 hover:text-red-600 hover:bg-red-50"
-                      aria-label="Delete class"
-                      disabled={deletingClassId === classroom.id}
-                    >
-                      <Trash2 size={14} />
-                    </button>
-                  </div>
-                </div>
-                {pendingDeleteClassId === classroom.id && (
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-[#3e2723]/70">
-                    <span className="rounded-full bg-red-50 text-red-600 px-2 py-1">
-                      Confirm delete?
+                  {pendingDeleteClassId === classroom.id && (
+                    <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-ink/70">
+                      <span className="rounded-full bg-red-50 text-red-600 px-2 py-1">
+                        Confirm delete?
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteClass(classroom.id)}
+                        className="px-2.5 py-1 rounded-full bg-red-600 text-white hover:bg-red-700"
+                        disabled={deletingClassId === classroom.id}
+                      >
+                        Delete
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setPendingDeleteClassId(null)}
+                        className="px-2.5 py-1 rounded-full border border-ink/20 text-ink hover:bg-surface"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                  <div className="flex items-center justify-between bg-white/80 rounded-xl px-3 py-2">
+                    <span className={`text-sm font-bold ${accent.joinCode}`}>
+                      Join code: {classroom.joinCode}
                     </span>
                     <button
-                      type="button"
-                      onClick={() => handleDeleteClass(classroom.id)}
-                      className="px-2.5 py-1 rounded-full bg-red-600 text-white hover:bg-red-700"
-                      disabled={deletingClassId === classroom.id}
+                      onClick={() => handleCopyCode(classroom.joinCode)}
+                      className={`flex items-center gap-1 text-xs font-bold ${accent.copy}`}
                     >
-                      Delete
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setPendingDeleteClassId(null)}
-                      className="px-2.5 py-1 rounded-full border border-[#3e2723]/20 text-[#3e2723] hover:bg-[#f0f2f5]"
-                    >
-                      Cancel
+                      <Copy size={12} /> Copy
                     </button>
                   </div>
-                )}
-                <div className="flex items-center justify-between bg-[#f0f2f5] rounded-xl px-3 py-2">
-                  <span className="text-sm font-bold text-[#001d3d]">
-                    Join code: {classroom.joinCode}
-                  </span>
                   <button
-                    onClick={() => handleCopyCode(classroom.joinCode)}
-                    className="flex items-center gap-1 text-xs font-bold text-[#001d3d] hover:text-[#002855]"
+                    onClick={() => navigate(`/teacher/class/${classroom.id}`)}
+                    className={`w-full py-2 rounded-xl border-2 font-bold transition-colors ${accent.button}`}
                   >
-                    <Copy size={12} /> Copy
+                    Open class
                   </button>
                 </div>
-                <button
-                  onClick={() => navigate(`/teacher/class/${classroom.id}`)}
-                  className="w-full py-2 rounded-xl border border-[#001d3d] text-[#001d3d] font-bold hover:bg-[#001d3d] hover:text-white transition-colors"
-                >
-                  Open class
-                </button>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </section>

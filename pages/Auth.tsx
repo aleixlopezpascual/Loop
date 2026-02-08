@@ -76,15 +76,15 @@ const LinkingInviteView: React.FC<{
   if (error) {
     return (
       <div className="max-w-3xl mx-auto py-10">
-        <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-8 text-center">
-          <p className="text-[#3e2723]/70 font-display mb-4">{error}</p>
+        <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-8 text-center">
+          <p className="text-ink/70 font-display mb-4">{error}</p>
           <button
             type="button"
             onClick={() => {
               onClearPending();
               window.location.hash = "#/student";
             }}
-            className="rounded-xl py-3 font-bold text-[#001d3d] border-2 border-[#001d3d] hover:bg-[#001d3d]/5"
+            className="rounded-xl py-3 font-bold text-primary border-2 border-primary hover:bg-primary/5"
           >
             Go to Mission Control
           </button>
@@ -95,7 +95,7 @@ const LinkingInviteView: React.FC<{
 
   return (
     <div className="max-w-3xl mx-auto py-10">
-      <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-8 text-center text-[#3e2723]/70">
+      <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-8 text-center text-ink/70">
         Linking your account to your parent…
       </div>
     </div>
@@ -286,11 +286,11 @@ const Auth: React.FC = () => {
       <div className="max-w-3xl mx-auto py-10">
         <Link
           to="/"
-          className="inline-block text-[#001d3d] font-display font-medium hover:underline mb-6"
+          className="inline-block text-primary font-display font-medium hover:underline mb-6"
         >
           ← Back to Home
         </Link>
-        <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-8 text-center text-[#3e2723]/70">
+        <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-8 text-center text-ink/70">
           Loading invite...
         </div>
       </div>
@@ -302,24 +302,24 @@ const Auth: React.FC = () => {
       <div className="max-w-3xl mx-auto py-10">
         <Link
           to="/"
-          className="inline-block text-[#001d3d] font-display font-medium hover:underline mb-6"
+          className="inline-block text-primary font-display font-medium hover:underline mb-6"
         >
           ← Back to Home
         </Link>
-        <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-8">
+        <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-8">
           <div className="text-center mb-4">
-            <h1 className="text-3xl font-extrabold text-[#3e2723] font-display">Leko Classroom</h1>
-            <p className="text-[#3e2723]/70 font-display mt-2">{inviteError}</p>
+            <h1 className="text-3xl font-extrabold text-ink font-display">Loop Classroom</h1>
+            <p className="text-ink/70 font-display mt-2">{inviteError}</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Link to="/auth" className="text-center font-bold text-[#001d3d] hover:underline">
+            <Link to="/auth" className="text-center font-bold text-primary hover:underline">
               Back to sign in
             </Link>
             {user && role === "PARENT" && (
               <button
                 type="button"
                 onClick={() => navigate("/parent")}
-                className="font-bold text-[#001d3d] hover:underline"
+                className="font-bold text-primary hover:underline"
               >
                 Back to my dashboard
               </button>
@@ -334,18 +334,18 @@ const Auth: React.FC = () => {
     <div className="max-w-3xl mx-auto py-10">
       <Link
         to="/"
-        className="inline-block text-[#001d3d] font-display font-medium hover:underline mb-6"
+        className="inline-block text-primary font-display font-medium hover:underline mb-6"
       >
         ← Back to Home
       </Link>
-      <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-8">
+      <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-extrabold text-[#3e2723] font-display">Leko Classroom</h1>
-          <p className="text-[#3e2723]/70 font-display mt-2">
+          <h1 className="text-3xl font-extrabold text-ink font-display">Loop Classroom</h1>
+          <p className="text-ink/70 font-display mt-2">
             {invite ? "Create student account" : isSignUp ? "Create your account" : "Welcome back"}
           </p>
           {invite && user && role === "PARENT" && (
-            <p className="text-sm text-[#3e2723]/60 font-display mt-2">
+            <p className="text-sm text-ink/60 font-display mt-2">
               You're creating an account for your child. After you submit, they will be logged in
               and linked to you; you can sign in again as parent from the sign in page.
             </p>
@@ -358,7 +358,7 @@ const Auth: React.FC = () => {
               type="button"
               onClick={() => setIsSignUp(false)}
               className={`px-4 py-2 rounded-full text-sm font-bold transition-colors ${
-                !isSignUp ? "bg-[#001d3d] text-white" : "bg-[#f0f2f5] text-[#3e2723]"
+                !isSignUp ? "bg-primary text-white" : "bg-surface text-ink"
               }`}
             >
               Log in
@@ -372,7 +372,7 @@ const Auth: React.FC = () => {
                 setError("");
               }}
               className={`px-4 py-2 rounded-full text-sm font-bold transition-colors ${
-                isSignUp ? "bg-[#001d3d] text-white" : "bg-[#f0f2f5] text-[#3e2723]"
+                isSignUp ? "bg-primary text-white" : "bg-surface text-ink"
               }`}
             >
               Sign up
@@ -388,8 +388,8 @@ const Auth: React.FC = () => {
                 onClick={() => setSelectedRole("TEACHER")}
                 className={`rounded-2xl border-2 px-4 py-3 text-left font-bold transition-colors ${
                   selectedRole === "TEACHER"
-                    ? "border-[#001d3d] bg-[#001d3d]/5 text-[#001d3d]"
-                    : "border-[#3e2723]/10 text-[#3e2723]"
+                    ? "border-primary bg-primary/5 text-primary"
+                    : "border-ink/10 text-ink"
                 }`}
               >
                 I am a Teacher
@@ -399,8 +399,8 @@ const Auth: React.FC = () => {
                 onClick={() => setSelectedRole("PARENT")}
                 className={`rounded-2xl border-2 px-4 py-3 text-left font-bold transition-colors ${
                   selectedRole === "PARENT"
-                    ? "border-[#001d3d] bg-[#001d3d]/5 text-[#001d3d]"
-                    : "border-[#3e2723]/10 text-[#3e2723]"
+                    ? "border-primary bg-primary/5 text-primary"
+                    : "border-ink/10 text-ink"
                 }`}
               >
                 I am a Parent
@@ -409,47 +409,42 @@ const Auth: React.FC = () => {
           )}
 
           {isSignUp && !invite && (
-            <div className="rounded-2xl bg-[#f8fafc] border border-[#3e2723]/10 p-4 text-sm text-[#3e2723]/70 space-y-1">
+            <div className="rounded-2xl bg-surface border border-ink/10 p-4 text-sm text-ink/70 space-y-1">
               <p>
-                <span className="font-bold text-[#001d3d]">Teachers</span> create classes and assign
+                <span className="font-bold text-primary">Teachers</span> create classes and assign
                 missions.
               </p>
               <p>
-                <span className="font-bold text-[#001d3d]">Parents</span> link to their children,
-                view reports and chat with teachers.
+                <span className="font-bold text-primary">Parents</span> link to their children, view
+                reports and chat with teachers.
               </p>
             </div>
           )}
 
           {!isSignUp && (
-            <div className="rounded-2xl border border-[#3e2723]/10 bg-[#f8fafc] p-4 space-y-3">
+            <div className="rounded-2xl border border-ink/10 bg-surface p-4 space-y-3">
               <div>
-                <p className="text-xs font-bold uppercase tracking-wide text-[#3e2723]">
-                  Demo logins
-                </p>
-                <p className="text-sm text-[#3e2723]/70">
-                  Use these credentials to explore quickly.
-                </p>
+                <p className="text-xs font-bold uppercase tracking-wide text-ink">Demo logins</p>
+                <p className="text-sm text-ink/70">Use these credentials to explore quickly.</p>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {(invite ? DEMO_STUDENT_CREDENTIALS : DEMO_CREDENTIALS).map((credential) => (
                   <div
                     key={credential.id}
-                    className="rounded-xl border border-[#3e2723]/10 bg-white p-3 space-y-2"
+                    className="rounded-xl border border-ink/10 bg-white p-3 space-y-2"
                   >
-                    <p className="text-sm font-bold text-[#001d3d]">{credential.label}</p>
-                    <p className="text-xs text-[#3e2723]/70">
-                      Email:{" "}
-                      <span className="font-semibold text-[#3e2723]">{credential.email}</span>
+                    <p className="text-sm font-bold text-primary">{credential.label}</p>
+                    <p className="text-xs text-ink/70">
+                      Email: <span className="font-semibold text-ink">{credential.email}</span>
                     </p>
-                    <p className="text-xs text-[#3e2723]/70">
+                    <p className="text-xs text-ink/70">
                       Password:{" "}
-                      <span className="font-semibold text-[#3e2723]">{credential.password}</span>
+                      <span className="font-semibold text-ink">{credential.password}</span>
                     </p>
                     <button
                       type="button"
                       onClick={() => fillDemoCredentials(credential.email, credential.password)}
-                      className="text-xs font-bold uppercase tracking-wide text-[#001d3d] hover:text-[#002855]"
+                      className="text-xs font-bold uppercase tracking-wide text-primary hover:text-primary-hover"
                     >
                       Use demo
                     </button>
@@ -461,21 +456,21 @@ const Auth: React.FC = () => {
 
           {isSignUp && (
             <div>
-              <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wide mb-1.5">
                 Full name
               </label>
               <input
                 type="text"
                 value={name}
                 onChange={(event) => setName(event.target.value)}
-                className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 placeholder="Teacher or parent name"
               />
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5">
+            <label className="block text-xs font-bold text-ink uppercase tracking-wide mb-1.5">
               Email
             </label>
             <input
@@ -483,37 +478,35 @@ const Auth: React.FC = () => {
               value={email}
               onChange={(event) => !invite && setEmail(event.target.value)}
               readOnly={!!invite}
-              className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40 disabled:bg-[#f0f2f5] disabled:cursor-not-allowed"
+              className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40 disabled:bg-surface disabled:cursor-not-allowed"
               placeholder="name@example.com"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5">
+            <label className="block text-xs font-bold text-ink uppercase tracking-wide mb-1.5">
               Password
             </label>
             <input
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
-              className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+              className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
               placeholder="••••••••"
             />
-            {isSignUp && (
-              <p className="text-xs text-[#3e2723]/50 mt-1">Use at least 6 characters.</p>
-            )}
+            {isSignUp && <p className="text-xs text-ink/50 mt-1">Use at least 6 characters.</p>}
           </div>
 
           {isSignUp && (
             <div>
-              <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wide mb-1.5">
                 Confirm password
               </label>
               <input
                 type="password"
                 value={confirmPassword}
                 onChange={(event) => setConfirmPassword(event.target.value)}
-                className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 placeholder="••••••••"
               />
             </div>
@@ -531,7 +524,7 @@ const Auth: React.FC = () => {
                     setIsSignUp(false);
                     setError("");
                   }}
-                  className="w-full rounded-xl py-3 font-bold text-[#001d3d] border-2 border-[#001d3d] hover:bg-[#001d3d]/5 transition-colors"
+                  className="w-full rounded-xl py-3 font-bold text-primary border-2 border-primary hover:bg-primary/5 transition-colors"
                 >
                   Log in to link account
                 </button>
@@ -540,12 +533,12 @@ const Auth: React.FC = () => {
           )}
 
           {invite && isSignUp && !error && (
-            <p className="text-sm text-[#3e2723]/70 text-center">
+            <p className="text-sm text-ink/70 text-center">
               Already have a student account?{" "}
               <button
                 type="button"
                 onClick={() => setIsSignUp(false)}
-                className="font-bold text-[#001d3d] hover:underline"
+                className="font-bold text-primary hover:underline"
               >
                 Log in to link it
               </button>
@@ -553,14 +546,14 @@ const Auth: React.FC = () => {
           )}
 
           {invite && !isSignUp && (
-            <p className="text-sm text-[#3e2723]/70 text-center">
+            <p className="text-sm text-ink/70 text-center">
               <button
                 type="button"
                 onClick={() => {
                   setIsSignUp(true);
                   setError("");
                 }}
-                className="font-bold text-[#001d3d] hover:underline"
+                className="font-bold text-primary hover:underline"
               >
                 Back to create account for student
               </button>
@@ -571,7 +564,7 @@ const Auth: React.FC = () => {
             type="submit"
             disabled={isSubmitting}
             className={`w-full rounded-xl py-3 font-bold text-white transition-colors ${
-              isSubmitting ? "bg-[#3e2723]/40" : "bg-[#001d3d] hover:bg-[#002855]"
+              isSubmitting ? "bg-ink/40" : "bg-primary hover:bg-primary-hover"
             }`}
           >
             {isSubmitting ? "Please wait..." : isSignUp ? "Create account" : "Log in"}

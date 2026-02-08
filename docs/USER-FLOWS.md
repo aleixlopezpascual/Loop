@@ -1,4 +1,4 @@
-# Leko – App user flows
+# Loop – App user flows
 
 High-level flows by role. Routes and components are in [CODEBASE.md](CODEBASE.md).
 
@@ -6,7 +6,7 @@ High-level flows by role. Routes and components are in [CODEBASE.md](CODEBASE.md
 
 ## Anonymous
 
-- **Landing** (`/`) → “Enter Leko Classroom” → **Sign in** (`/auth`).
+- **Landing** (`/`) → “Enter Loop Classroom” → **Sign in** (`/auth`).
 - **Sign in** (`/auth`) → Choose role (Teacher / Student / Parent), sign up or log in → redirect to role dashboard.
 - **Parent invite** → Parent shares link `/#/auth?invite=<token>`. Child opens it → invite is loaded (email/name pre-filled), child signs up as Student → account is linked to parent in `parent_students`; redirect to `/student`.
 

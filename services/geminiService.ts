@@ -2,7 +2,7 @@ import { GoogleGenAI, Type } from "@google/genai";
 import {
   ClassInsights,
   LearningStyle,
-  LekoResponse,
+  LoopResponse,
   QuizQuestion,
   StudentInterventions,
 } from "../types";
@@ -222,7 +222,7 @@ const buildSystemInstruction = (
   learningStyle: LearningStyle,
   evaluationCriteria?: string
 ) => {
-  let systemInstruction = `You are Leko, an AI Educational Assistant.`;
+  let systemInstruction = `You are Loop, an AI Educational Assistant.`;
 
   if (grade) {
     systemInstruction += ` The class grade is ${grade}. Adapt vocabulary, depth, and examples to match this grade level.`;
@@ -243,9 +243,9 @@ const buildSystemInstruction = (
   return systemInstruction;
 };
 
-const parseLekoResponse = (text: string | null | undefined, errorMessage: string): LekoResponse => {
+const parseLoopResponse = (text: string | null | undefined, errorMessage: string): LoopResponse => {
   if (!text) throw new Error(errorMessage);
-  return JSON.parse(text) as LekoResponse;
+  return JSON.parse(text) as LoopResponse;
 };
 
 /** User-facing message when the AI is rate limited. */
@@ -310,7 +310,7 @@ export const generateStudyMaterial = async (
   learningStyle: LearningStyle,
   imageBase64?: string,
   options?: GenerationOptions
-): Promise<LekoResponse> => {
+): Promise<LoopResponse> => {
   const systemInstruction = buildSystemInstruction(
     grade,
     learningStyle,
@@ -391,7 +391,7 @@ export const generateStudyMaterial = async (
       },
     });
 
-    return parseLekoResponse(response.text, "No response generated");
+    return parseLoopResponse(response.text, "No response generated");
   } catch (error) {
     console.error("Gemini Generation Error:", error);
     throw normalizeGeminiError(error);
@@ -399,12 +399,12 @@ export const generateStudyMaterial = async (
 };
 
 export const reviseStudyMaterial = async (
-  currentResult: LekoResponse,
+  currentResult: LoopResponse,
   revisionRequest: string,
   grade: string | undefined,
   learningStyle: LearningStyle,
   evaluationCriteria?: string
-): Promise<LekoResponse> => {
+): Promise<LoopResponse> => {
   const systemInstruction = buildSystemInstruction(grade, learningStyle, evaluationCriteria);
   const prompt = `You are revising an existing study guide JSON. Apply the requested changes while preserving the exact JSON structure and keys. Only update content that is necessary to satisfy the request.\n\nRequested changes:\n${revisionRequest}\n\nCurrent JSON:\n${JSON.stringify(
     currentResult
@@ -425,7 +425,7 @@ export const reviseStudyMaterial = async (
       },
     });
 
-    return parseLekoResponse(response.text, "No response generated");
+    return parseLoopResponse(response.text, "No response generated");
   } catch (error) {
     console.error("Gemini Revision Error:", error);
     throw normalizeGeminiError(error);
@@ -441,7 +441,7 @@ export const gradeActivityResponse = async (params: {
   evaluationAttachments?: Array<{ mimeType: string; data: string; name?: string }>;
   grade?: string;
 }): Promise<{ score: number; feedback: string }> => {
-  let systemInstruction = `You are Leko, an AI Educational Assistant. Evaluate student activity responses.`;
+  let systemInstruction = `You are Loop, an AI Educational Assistant. Evaluate student activity responses.`;
   if (params.grade) {
     systemInstruction += ` The class grade is ${params.grade}. Use grade-appropriate expectations.`;
   }
@@ -512,7 +512,7 @@ export const explainQuizResults = async (
 ): Promise<string[]> => {
   if (questions.length === 0) return [];
 
-  const systemInstruction = `You are Leko, an AI Educational Assistant. For each quiz question, write one brief explanation (1-2 sentences) that helps the student learn: explain why the correct answer is correct. If the student chose a wrong answer, you may briefly mention why that choice was incorrect. Keep explanations clear and educational. Return exactly one explanation per question, in the same order as the questions.`;
+  const systemInstruction = `You are Loop, an AI Educational Assistant. For each quiz question, write one brief explanation (1-2 sentences) that helps the student learn: explain why the correct answer is correct. If the student chose a wrong answer, you may briefly mention why that choice was incorrect. Keep explanations clear and educational. Return exactly one explanation per question, in the same order as the questions.`;
 
   const promptParts = questions.map((q, i) => {
     const correctText = q.options[q.correctAnswer];
@@ -558,7 +558,7 @@ export const generateClassInsights = async (params: {
   grade?: string;
 }): Promise<ClassInsights> => {
   let systemInstruction =
-    "You are Leko, an AI Educational Assistant helping teachers interpret class analytics.";
+    "You are Loop, an AI Educational Assistant helping teachers interpret class analytics.";
   if (params.grade) {
     systemInstruction += ` The class grade is ${params.grade}. Use grade-appropriate language.`;
   }
@@ -597,7 +597,7 @@ export const generateStudentInterventions = async (params: {
   grade?: string;
 }): Promise<StudentInterventions> => {
   let systemInstruction =
-    "You are Leko, an AI Educational Assistant helping teachers support individual students.";
+    "You are Loop, an AI Educational Assistant helping teachers support individual students.";
   if (params.grade) {
     systemInstruction += ` The student's class grade is ${params.grade}. Use grade-appropriate language.`;
   }
@@ -663,9 +663,9 @@ export const summarizeLiveSession = async (params: {
 };
 
 export const translateStudyMaterial = async (
-  currentResult: LekoResponse,
+  currentResult: LoopResponse,
   targetLanguage: string
-): Promise<LekoResponse> => {
+): Promise<LoopResponse> => {
   const prompt = `Translate the following study guide JSON into ${targetLanguage}. Maintain the exact same JSON structure and keys. Only translate the values (text content).`;
 
   try {
@@ -683,15 +683,15 @@ export const translateStudyMaterial = async (
 
     const text = response.text;
     if (!text) throw new Error("Translation failed");
-    return JSON.parse(text) as LekoResponse;
+    return JSON.parse(text) as LoopResponse;
   } catch (error) {
     console.error("Translation Error:", error);
     throw normalizeGeminiError(error);
   }
 };
 
-/** Ask Leko text mode: chat Q&A with mission context using Gemini 3 Flash. */
-export const askLekoText = async (params: {
+/** Ask Loop text mode: chat Q&A with mission context using Gemini 3 Flash. */
+export const askLoopText = async (params: {
   messages: Array<{ role: "user" | "model"; text: string }>;
   missionTitle?: string;
   missionSummary?: string;
@@ -702,15 +702,15 @@ export const askLekoText = async (params: {
       : params.missionTitle
         ? `This conversation is about the mission: ${params.missionTitle}.`
         : "Answer as a helpful tutor.";
-  const systemInstruction = `You are Leko, an AI educational assistant. ${missionContext} Answer concisely and help the student learn.`;
+  const systemInstruction = `You are Loop, an AI educational assistant. ${missionContext} Answer concisely and help the student learn.`;
 
   const conversation =
     params.messages.length > 0
       ? params.messages
-          .map((m) => (m.role === "user" ? `User: ${m.text}` : `Leko: ${m.text}`))
-          .join("\n\n") + "\n\nLeko:"
+          .map((m) => (m.role === "user" ? `User: ${m.text}` : `Loop: ${m.text}`))
+          .join("\n\n") + "\n\nLoop:"
       : "";
-  const prompt = conversation || "Leko:";
+  const prompt = conversation || "Loop:";
 
   try {
     const response = await generateContentWithFallback({
@@ -726,10 +726,10 @@ export const askLekoText = async (params: {
       },
     });
     const text = response.text;
-    if (!text) throw new Error("Ask Leko text response empty");
+    if (!text) throw new Error("Ask Loop text response empty");
     return text.trim();
   } catch (error) {
-    console.error("Ask Leko Text Error:", error);
+    console.error("Ask Loop Text Error:", error);
     throw normalizeGeminiError(error);
   }
 };

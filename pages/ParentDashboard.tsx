@@ -75,23 +75,23 @@ const ParentDashboard: React.FC = () => {
   return (
     <div className="space-y-8 pb-10">
       <div>
-        <h2 className="text-3xl font-extrabold text-[#3e2723] font-display">
+        <h2 className="text-3xl font-extrabold text-ink font-display">
           {profile?.name ? `${profile.name}'s dashboard` : "Parent dashboard"}
         </h2>
-        <p className="text-[#3e2723]/70 font-display mt-1">
+        <p className="text-ink/70 font-display mt-1">
           View your children&apos;s reports and chat with their teachers.
         </p>
       </div>
 
-      <section className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6 space-y-4">
+      <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-[#001d3d] font-bold">
+          <div className="flex items-center gap-2 text-primary font-bold">
             <FileText size={18} /> My children
           </div>
           <button
             type="button"
             onClick={() => setShowAddChild(!showAddChild)}
-            className="flex items-center gap-2 rounded-xl bg-[#001d3d] text-white px-4 py-2 text-sm font-bold hover:bg-[#002855] transition-colors"
+            className="flex items-center gap-2 rounded-xl bg-primary text-white px-4 py-2 text-sm font-bold hover:bg-primary-hover transition-colors"
           >
             <UserPlus size={18} /> Add a child
           </button>
@@ -102,12 +102,12 @@ const ParentDashboard: React.FC = () => {
           </div>
         )}
         {isLoading ? (
-          <div className="flex items-center gap-2 text-[#3e2723]/60">
+          <div className="flex items-center gap-2 text-ink/60">
             <Loader2 className="animate-spin" size={18} /> Loading...
           </div>
         ) : students.length === 0 && !showAddChild ? (
-          <p className="text-sm text-[#3e2723]/60">
-            No children linked yet. Add a child to send them an invite link to join Leko.
+          <p className="text-sm text-ink/60">
+            No children linked yet. Add a child to send them an invite link to join Loop.
           </p>
         ) : (
           <div className="space-y-2">
@@ -116,12 +116,12 @@ const ParentDashboard: React.FC = () => {
                 key={student.userId}
                 type="button"
                 onClick={() => navigate(`/parent/reports/student/${student.userId}`)}
-                className="w-full text-left rounded-xl border border-[#3e2723]/10 px-4 py-3 hover:bg-[#f0f2f5] transition-colors"
+                className="w-full text-left rounded-xl border border-ink/10 px-4 py-3 hover:bg-surface transition-colors"
               >
-                <p className="font-semibold text-[#3e2723]">{student.name}</p>
-                <p className="text-sm text-[#3e2723]/60">{student.email}</p>
+                <p className="font-semibold text-ink">{student.name}</p>
+                <p className="text-sm text-ink/60">{student.email}</p>
                 {student.classIds.length > 0 && (
-                  <p className="text-xs text-[#3e2723]/50 mt-1">
+                  <p className="text-xs text-ink/50 mt-1">
                     {student.classIds.length} class
                     {student.classIds.length !== 1 ? "es" : ""} · View report
                   </p>
@@ -132,13 +132,10 @@ const ParentDashboard: React.FC = () => {
         )}
 
         {showAddChild && (
-          <form
-            onSubmit={handleAddChild}
-            className="mt-6 pt-6 border-t border-[#3e2723]/10 space-y-4"
-          >
-            <p className="text-sm font-bold text-[#3e2723]">Send an invite to your child</p>
+          <form onSubmit={handleAddChild} className="mt-6 pt-6 border-t border-ink/10 space-y-4">
+            <p className="text-sm font-bold text-ink">Send an invite to your child</p>
             <div>
-              <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wide mb-1">
                 Child&apos;s email
               </label>
               <input
@@ -146,12 +143,12 @@ const ParentDashboard: React.FC = () => {
                 value={childEmail}
                 onChange={(e) => setChildEmail(e.target.value)}
                 placeholder="child@example.com"
-                className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
                 required
               />
             </div>
             <div>
-              <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1">
+              <label className="block text-xs font-bold text-ink uppercase tracking-wide mb-1">
                 Child&apos;s name (optional)
               </label>
               <input
@@ -159,7 +156,7 @@ const ParentDashboard: React.FC = () => {
                 value={childName}
                 onChange={(e) => setChildName(e.target.value)}
                 placeholder="First name"
-                className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
             </div>
             {inviteError && (
@@ -185,7 +182,7 @@ const ParentDashboard: React.FC = () => {
                         setTimeout(() => setCopiedLink(false), 2000);
                       });
                     }}
-                    className="shrink-0 rounded-xl px-3 py-2 text-xs font-bold bg-[#001d3d] text-white hover:bg-[#002855] whitespace-nowrap"
+                    className="shrink-0 rounded-xl px-3 py-2 text-xs font-bold bg-primary text-white hover:bg-primary-hover whitespace-nowrap"
                   >
                     {copiedLink ? "Copied!" : "Copy link"}
                   </button>
@@ -195,7 +192,7 @@ const ParentDashboard: React.FC = () => {
             <button
               type="submit"
               disabled={isSending}
-              className="rounded-xl bg-[#001d3d] text-white px-4 py-2 font-bold hover:bg-[#002855] disabled:opacity-50"
+              className="rounded-xl bg-primary text-white px-4 py-2 font-bold hover:bg-primary-hover disabled:opacity-50"
             >
               {isSending ? "Creating invite..." : "Create invite link"}
             </button>

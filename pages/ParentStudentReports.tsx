@@ -47,15 +47,15 @@ const ParentStudentReports: React.FC = () => {
   return (
     <div className="space-y-8 pb-10">
       <div>
-        <h2 className="text-3xl font-extrabold text-[#3e2723] font-display">Student reports</h2>
-        <p className="text-[#3e2723]/70 font-display mt-1">
+        <h2 className="text-3xl font-extrabold text-ink font-display">Student reports</h2>
+        <p className="text-ink/70 font-display mt-1">
           View your children&apos;s detailed reports: classes, missions, results, and intervention
           suggestions.
         </p>
       </div>
 
-      <section className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6 space-y-4">
-        <div className="flex items-center gap-2 text-[#001d3d] font-bold">
+      <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6 space-y-4">
+        <div className="flex items-center gap-2 text-[loop-500] font-bold">
           <FileText size={18} /> Search students
         </div>
         {loadError && (
@@ -64,30 +64,27 @@ const ParentStudentReports: React.FC = () => {
           </div>
         )}
         {isLoading ? (
-          <div className="flex items-center gap-2 text-[#3e2723]/60">
+          <div className="flex items-center gap-2 text-ink/60">
             <Loader2 className="animate-spin" size={18} /> Loading students...
           </div>
         ) : students.length === 0 ? (
-          <p className="text-sm text-[#3e2723]/60">
+          <p className="text-sm text-ink/60">
             No linked children yet. Add a child from your dashboard to see their reports here.
           </p>
         ) : (
           <>
             <div className="relative">
-              <Search
-                className="absolute left-3 top-1/2 -translate-y-1/2 text-[#3e2723]/40"
-                size={18}
-              />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-ink/40" size={18} />
               <input
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search by name or email..."
-                className="w-full rounded-xl border border-[#3e2723]/20 pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                className="w-full rounded-xl border border-ink/20 pl-10 pr-4 py-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
               />
             </div>
             {filtered.length === 0 ? (
-              <p className="text-sm text-[#3e2723]/60">No matches.</p>
+              <p className="text-sm text-ink/60">No matches.</p>
             ) : (
               <div className="space-y-2">
                 {filtered.map((student) => (
@@ -95,12 +92,12 @@ const ParentStudentReports: React.FC = () => {
                     key={student.userId}
                     type="button"
                     onClick={() => navigate(`/parent/reports/student/${student.userId}`)}
-                    className="w-full text-left rounded-xl border border-[#3e2723]/10 px-4 py-3 hover:bg-[#f0f2f5] transition-colors"
+                    className="w-full text-left rounded-xl border border-ink/10 px-4 py-3 hover:bg-surface transition-colors"
                   >
-                    <p className="font-semibold text-[#3e2723]">{student.name}</p>
-                    <p className="text-sm text-[#3e2723]/60">{student.email}</p>
+                    <p className="font-semibold text-ink">{student.name}</p>
+                    <p className="text-sm text-ink/60">{student.email}</p>
                     {student.classIds.length > 0 && (
-                      <p className="text-xs text-[#3e2723]/50 mt-1">
+                      <p className="text-xs text-ink/50 mt-1">
                         {student.classIds.length} class
                         {student.classIds.length !== 1 ? "es" : ""}
                       </p>

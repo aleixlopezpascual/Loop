@@ -25,7 +25,7 @@ const MissionDetail: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-[#3e2723]/60">
+      <div className="flex items-center gap-2 text-ink/60">
         <Loader2 className="animate-spin" size={18} /> Loading mission...
       </div>
     );
@@ -36,11 +36,11 @@ const MissionDetail: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => navigate("/student")}
-          className="flex items-center gap-2 text-[#001d3d] font-bold"
+          className="flex items-center gap-2 text-primary font-bold"
         >
           <ChevronLeft size={18} /> Back to missions
         </button>
-        <p className="text-[#3e2723]/70">Mission not found.</p>
+        <p className="text-ink/70">Mission not found.</p>
       </div>
     );
   }
@@ -63,17 +63,17 @@ const MissionDetail: React.FC = () => {
     <div className="space-y-8 pb-12">
       <button
         onClick={() => navigate("/student")}
-        className="flex items-center gap-2 text-[#001d3d] font-bold"
+        className="flex items-center gap-2 text-primary font-bold"
       >
         <ChevronLeft size={18} /> Back to missions
       </button>
 
-      <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6 space-y-4">
-        <h2 className="text-3xl font-extrabold text-[#3e2723] font-display">{mission.title}</h2>
-        <p className="text-[#3e2723]/70 font-display">Due {mission.dueDate || "flexible"}</p>
+      <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6 space-y-4">
+        <h2 className="text-3xl font-extrabold text-ink font-display">{mission.title}</h2>
+        <p className="text-ink/70 font-display">Due {mission.dueDate || "flexible"}</p>
         {mission.sourceFiles && mission.sourceFiles.length > 0 && (
-          <div className="rounded-2xl border border-[#3e2723]/10 bg-white p-4 space-y-2">
-            <p className="text-sm text-[#3e2723]/60 uppercase font-bold">Source files</p>
+          <div className="rounded-2xl border border-ink/10 bg-white p-4 space-y-2">
+            <p className="text-sm text-ink/60 uppercase font-bold">Source files</p>
             <div className="space-y-2">
               {mission.sourceFiles.map((file) => (
                 <a
@@ -82,7 +82,7 @@ const MissionDetail: React.FC = () => {
                   target={file.url ? "_blank" : undefined}
                   rel={file.url ? "noreferrer" : undefined}
                   className={`block text-sm font-semibold ${
-                    file.url ? "text-[#001d3d] hover:underline" : "text-[#3e2723]/60"
+                    file.url ? "text-primary hover:underline" : "text-ink/60"
                   }`}
                 >
                   {file.name}
@@ -91,24 +91,20 @@ const MissionDetail: React.FC = () => {
             </div>
           </div>
         )}
-        <div className="rounded-2xl border border-[#3e2723]/10 bg-white p-4 space-y-3">
+        <div className="rounded-2xl border border-ink/10 bg-white p-4 space-y-3">
           <div>
-            <p className="text-sm text-[#3e2723]/60 uppercase font-bold mb-2">Mission summary</p>
-            <p className="text-[#3e2723]">{mission.content.summary}</p>
+            <p className="text-sm text-ink/60 uppercase font-bold mb-2">Mission summary</p>
+            <p className="text-ink">{mission.content.summary}</p>
           </div>
-          <div className="flex flex-wrap gap-2 text-xs font-semibold text-[#001d3d]">
-            <span className="bg-[#f0f2f5] px-2 py-1 rounded-full">
-              Flashcards: {flashcardCount}
-            </span>
-            <span className="bg-[#f0f2f5] px-2 py-1 rounded-full">Quiz: {quizCount} questions</span>
-            <span className="bg-[#f0f2f5] px-2 py-1 rounded-full">
-              Activities: {activitiesCount}
-            </span>
+          <div className="flex flex-wrap gap-2 text-xs font-semibold text-primary">
+            <span className="bg-surface px-2 py-1 rounded-full">Flashcards: {flashcardCount}</span>
+            <span className="bg-surface px-2 py-1 rounded-full">Quiz: {quizCount} questions</span>
+            <span className="bg-surface px-2 py-1 rounded-full">Activities: {activitiesCount}</span>
           </div>
         </div>
         <button
           onClick={() => handleOpenToolkit()}
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#001d3d] text-white font-bold hover:bg-[#002855] transition-colors"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-white font-bold hover:bg-primary-hover transition-colors"
         >
           <Rocket size={18} /> Start mission
         </button>

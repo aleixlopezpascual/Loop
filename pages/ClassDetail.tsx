@@ -288,7 +288,7 @@ const ClassDetail: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-[#3e2723]/60">
+      <div className="flex items-center gap-2 text-ink/60">
         <Loader2 className="animate-spin" size={18} /> Loading class...
       </div>
     );
@@ -299,7 +299,7 @@ const ClassDetail: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => navigate("/teacher")}
-          className="flex items-center gap-2 text-[#001d3d] font-bold"
+          className="flex items-center gap-2 text-primary font-bold"
         >
           <ChevronLeft size={18} /> Back to classes
         </button>
@@ -308,7 +308,7 @@ const ClassDetail: React.FC = () => {
             {loadError}
           </div>
         ) : (
-          <p className="text-[#3e2723]/70">Class not found.</p>
+          <p className="text-ink/70">Class not found.</p>
         )}
       </div>
     );
@@ -331,30 +331,30 @@ const ClassDetail: React.FC = () => {
         <div>
           <button
             onClick={() => navigate("/teacher")}
-            className="flex items-center gap-2 text-[#001d3d] font-bold mb-2"
+            className="flex items-center gap-2 text-primary font-bold mb-2"
           >
             <ChevronLeft size={18} /> Back to classes
           </button>
-          <h2 className="text-3xl font-extrabold text-[#3e2723] font-display">{classroom.name}</h2>
-          <p className="text-[#3e2723]/70 font-display">
+          <h2 className="text-3xl font-extrabold text-ink font-display">{classroom.name}</h2>
+          <p className="text-ink/70 font-display">
             {classroom.grade || "Grade"} · {classroom.subject || "Subject"} · {memberCount} students
           </p>
         </div>
         <button
           onClick={() => navigate(`/teacher/class/${classroom.id}/mission/new`)}
-          className="inline-flex items-center gap-2 bg-[#001d3d] text-white px-4 py-2 rounded-xl font-bold hover:bg-[#002855] transition-colors"
+          className="inline-flex items-center gap-2 bg-primary text-white px-4 py-2 rounded-xl font-bold hover:bg-primary-hover transition-colors"
         >
           <PlusCircle size={18} /> New mission
         </button>
       </div>
 
       <section className="grid lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-1 bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-5 space-y-4">
-          <div className="flex items-center gap-2 text-[#001d3d] font-bold">
+        <div className="lg:col-span-1 bg-white rounded-3xl border border-ink/10 shadow-sm p-5 space-y-4">
+          <div className="flex items-center gap-2 text-primary font-bold">
             <BookOpen size={18} /> Mission packs
           </div>
           {missions.length === 0 ? (
-            <p className="text-sm text-[#3e2723]/60">No missions assigned yet.</p>
+            <p className="text-sm text-ink/60">No missions assigned yet.</p>
           ) : (
             <div className="space-y-2">
               {missions.map((mission) => (
@@ -363,16 +363,14 @@ const ClassDetail: React.FC = () => {
                   onClick={() => setActiveMissionId(mission.id)}
                   className={`w-full text-left rounded-xl border px-4 py-3 font-semibold transition-colors ${
                     activeMissionId === mission.id
-                      ? "border-[#001d3d] bg-[#001d3d]/5 text-[#001d3d]"
-                      : "border-[#3e2723]/10 text-[#3e2723] hover:bg-[#f0f2f5]"
+                      ? "border-primary bg-primary/5 text-primary"
+                      : "border-ink/10 text-ink hover:bg-surface"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="text-sm truncate">{mission.title}</p>
-                      <p className="text-xs text-[#3e2723]/60">
-                        Due {mission.dueDate || "flexible"}
-                      </p>
+                      <p className="text-xs text-ink/60">Due {mission.dueDate || "flexible"}</p>
                     </div>
                     <div className="flex items-center gap-2">
                       <button
@@ -381,7 +379,7 @@ const ClassDetail: React.FC = () => {
                           event.stopPropagation();
                           handleEditMission(mission);
                         }}
-                        className="p-1.5 rounded-md text-[#001d3d]/70 hover:text-[#001d3d] hover:bg-[#001d3d]/10"
+                        className="p-1.5 rounded-md text-primary/70 hover:text-primary hover:bg-primary/10"
                         aria-label="Edit mission"
                       >
                         <Pencil size={14} />
@@ -401,7 +399,7 @@ const ClassDetail: React.FC = () => {
                     </div>
                   </div>
                   {pendingDeleteMissionId === mission.id && (
-                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-[#3e2723]/70">
+                    <div className="mt-3 flex flex-wrap items-center gap-2 text-xs font-semibold text-ink/70">
                       <span className="rounded-full bg-red-50 text-red-600 px-2 py-1">
                         Confirm delete?
                       </span>
@@ -422,7 +420,7 @@ const ClassDetail: React.FC = () => {
                           event.stopPropagation();
                           setPendingDeleteMissionId(null);
                         }}
-                        className="px-2.5 py-1 rounded-full border border-[#3e2723]/20 text-[#3e2723] hover:bg-[#f0f2f5]"
+                        className="px-2.5 py-1 rounded-full border border-ink/20 text-ink hover:bg-surface"
                       >
                         Cancel
                       </button>
@@ -436,37 +434,37 @@ const ClassDetail: React.FC = () => {
 
         <div className="lg:col-span-2 space-y-6">
           {editingMissionId && (
-            <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6 space-y-4">
+            <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6 space-y-4">
               <div className="flex items-center justify-between">
-                <h4 className="text-lg font-bold text-[#3e2723]">Edit mission</h4>
+                <h4 className="text-lg font-bold text-ink">Edit mission</h4>
                 <button
                   onClick={handleCancelEdit}
-                  className="text-sm font-semibold text-[#3e2723]/60 hover:text-[#3e2723]"
+                  className="text-sm font-semibold text-ink/60 hover:text-ink"
                 >
                   Cancel
                 </button>
               </div>
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+                  <label className="text-xs font-bold text-ink uppercase tracking-wide">
                     Mission name
                   </label>
                   <input
                     type="text"
                     value={editTitle}
                     onChange={(event) => setEditTitle(event.target.value)}
-                    className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                    className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
                   />
                 </div>
                 <div className="space-y-2">
-                  <label className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+                  <label className="text-xs font-bold text-ink uppercase tracking-wide">
                     Mission deadline (optional)
                   </label>
                   <input
                     type="date"
                     value={editDueDate}
                     onChange={(event) => setEditDueDate(event.target.value)}
-                    className="w-full rounded-xl border border-[#3e2723]/20 p-3 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                    className="w-full rounded-xl border border-ink/20 p-3 focus:outline-none focus:ring-2 focus:ring-primary/40"
                   />
                 </div>
               </div>
@@ -479,7 +477,7 @@ const ClassDetail: React.FC = () => {
                 onClick={handleSaveEdit}
                 disabled={isSaving}
                 className={`px-5 py-2 rounded-xl font-bold text-white transition-colors ${
-                  isSaving ? "bg-[#3e2723]/40" : "bg-[#001d3d] hover:bg-[#002855]"
+                  isSaving ? "bg-ink/40" : "bg-primary hover:bg-primary-hover"
                 }`}
               >
                 {isSaving ? "Saving..." : "Save changes"}
@@ -487,21 +485,21 @@ const ClassDetail: React.FC = () => {
             </div>
           )}
 
-          <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6">
-            <div className="flex items-center gap-2 text-[#001d3d] font-bold mb-4">
+          <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6">
+            <div className="flex items-center gap-2 text-primary font-bold mb-4">
               <BarChart3 size={18} /> Live pulse
             </div>
             {!activeMission ? (
-              <p className="text-sm text-[#3e2723]/60">Select a mission to see analytics.</p>
+              <p className="text-sm text-ink/60">Select a mission to see analytics.</p>
             ) : (
               <div className="grid md:grid-cols-4 gap-4">
                 <div className="bg-[#f0f9ff] rounded-2xl p-4">
-                  <p className="text-xs font-bold text-[#001d3d]/60 uppercase">Completion</p>
-                  <p className="text-3xl font-extrabold text-[#001d3d]">{completionRate}%</p>
+                  <p className="text-xs font-bold text-primary/60 uppercase">Completion</p>
+                  <p className="text-3xl font-extrabold text-primary">{completionRate}%</p>
                 </div>
                 <div className="bg-[#fef9c3] rounded-2xl p-4">
-                  <p className="text-xs font-bold text-[#3e2723]/60 uppercase">Quiz average</p>
-                  <p className="text-3xl font-extrabold text-[#3e2723]">{averageScore}%</p>
+                  <p className="text-xs font-bold text-ink/60 uppercase">Quiz average</p>
+                  <p className="text-3xl font-extrabold text-ink">{averageScore}%</p>
                 </div>
                 <div className="bg-[#ecfeff] rounded-2xl p-4">
                   <p className="text-xs font-bold text-[#0f766e]/60 uppercase">Activity average</p>
@@ -516,10 +514,10 @@ const ClassDetail: React.FC = () => {
               </div>
             )}
             {activeMission && (pulse?.completionRate || 0) === 0 && (
-              <div className="mt-4 rounded-2xl border border-dashed border-[#3e2723]/15 bg-[#f8fafc] p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+              <div className="mt-4 rounded-2xl border border-dashed border-ink/15 bg-surface p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                 <div>
-                  <p className="text-sm font-bold text-[#3e2723]">No data yet</p>
-                  <p className="text-sm text-[#3e2723]/60">
+                  <p className="text-sm font-bold text-ink">No data yet</p>
+                  <p className="text-sm text-ink/60">
                     Share the join code and ask students to complete the mission to unlock
                     analytics.
                   </p>
@@ -528,10 +526,10 @@ const ClassDetail: React.FC = () => {
             )}
           </div>
 
-          <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6">
-            <h4 className="text-lg font-bold text-[#3e2723] mb-4">AI insights</h4>
+          <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6">
+            <h4 className="text-lg font-bold text-ink mb-4">AI insights</h4>
             {insightsLoading ? (
-              <div className="flex items-center gap-2 text-[#3e2723]/60">
+              <div className="flex items-center gap-2 text-ink/60">
                 <Loader2 className="animate-spin" size={18} /> Generating insights...
               </div>
             ) : insightsError ? (
@@ -539,56 +537,52 @@ const ClassDetail: React.FC = () => {
                 {insightsError}
               </div>
             ) : !insights ? (
-              <p className="text-sm text-[#3e2723]/60">Not enough data yet for AI insights.</p>
+              <p className="text-sm text-ink/60">Not enough data yet for AI insights.</p>
             ) : (
-              <div className="space-y-4 text-sm text-[#3e2723]/80">
+              <div className="space-y-4 text-sm text-ink/80">
                 <div>
-                  <p className="text-xs font-bold text-[#3e2723]/60 uppercase">
-                    Key misconceptions
-                  </p>
+                  <p className="text-xs font-bold text-ink/60 uppercase">Key misconceptions</p>
                   {insights.keyMisconceptions.length ? (
                     <ul className="mt-2 space-y-1">
                       {insights.keyMisconceptions.map((item, index) => (
                         <li key={`${item}-${index}`} className="flex items-start gap-2">
-                          <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#001d3d]/70"></span>
+                          <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary/70"></span>
                           <span>{item}</span>
                         </li>
                       ))}
                     </ul>
                   ) : (
-                    <p className="mt-2 text-[#3e2723]/60">No misconceptions detected yet.</p>
+                    <p className="mt-2 text-ink/60">No misconceptions detected yet.</p>
                   )}
                 </div>
                 <div className="grid md:grid-cols-2 gap-4">
-                  <div className="rounded-2xl bg-[#f8fafc] p-4">
-                    <p className="text-xs font-bold text-[#3e2723]/60 uppercase">Reteach concept</p>
-                    <p className="mt-2 font-semibold text-[#3e2723]">
+                  <div className="rounded-2xl bg-surface p-4">
+                    <p className="text-xs font-bold text-ink/60 uppercase">Reteach concept</p>
+                    <p className="mt-2 font-semibold text-ink">
                       {insights.recommendedReteachConcept}
                     </p>
                   </div>
-                  <div className="rounded-2xl bg-[#f8fafc] p-4">
-                    <p className="text-xs font-bold text-[#3e2723]/60 uppercase">
-                      Suggested follow-up
-                    </p>
+                  <div className="rounded-2xl bg-surface p-4">
+                    <p className="text-xs font-bold text-ink/60 uppercase">Suggested follow-up</p>
                     <p className="mt-2">{insights.suggestedFollowUpActivity}</p>
                   </div>
                 </div>
                 <div>
-                  <p className="text-xs font-bold text-[#3e2723]/60 uppercase">Students at risk</p>
+                  <p className="text-xs font-bold text-ink/60 uppercase">Students at risk</p>
                   {insights.studentsAtRisk.length ? (
                     <div className="mt-2 space-y-2">
                       {insights.studentsAtRisk.map((student, index) => (
                         <div
                           key={`${student.name}-${index}`}
-                          className="rounded-xl border border-[#3e2723]/10 bg-white px-3 py-2"
+                          className="rounded-xl border border-ink/10 bg-white px-3 py-2"
                         >
-                          <p className="font-semibold text-[#3e2723]">{student.name}</p>
-                          <p className="text-xs text-[#3e2723]/60">{student.reason}</p>
+                          <p className="font-semibold text-ink">{student.name}</p>
+                          <p className="text-xs text-ink/60">{student.reason}</p>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-2 text-[#3e2723]/60">No students flagged yet.</p>
+                    <p className="mt-2 text-ink/60">No students flagged yet.</p>
                   )}
                 </div>
               </div>
@@ -596,8 +590,8 @@ const ClassDetail: React.FC = () => {
           </div>
 
           {activeMission?.sourceFiles && activeMission.sourceFiles.length > 0 && (
-            <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6">
-              <h4 className="text-lg font-bold text-[#3e2723] mb-4">Source files</h4>
+            <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6">
+              <h4 className="text-lg font-bold text-ink mb-4">Source files</h4>
               <div className="space-y-2">
                 {activeMission.sourceFiles.map((file) => (
                   <a
@@ -606,7 +600,7 @@ const ClassDetail: React.FC = () => {
                     target={file.url ? "_blank" : undefined}
                     rel={file.url ? "noreferrer" : undefined}
                     className={`block text-sm font-semibold ${
-                      file.url ? "text-[#001d3d] hover:underline" : "text-[#3e2723]/60"
+                      file.url ? "text-primary hover:underline" : "text-ink/60"
                     }`}
                   >
                     {file.name}
@@ -616,21 +610,21 @@ const ClassDetail: React.FC = () => {
             </div>
           )}
 
-          <div className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6">
-            <h4 className="text-lg font-bold text-[#3e2723] mb-4">Concept gaps</h4>
+          <div className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6">
+            <h4 className="text-lg font-bold text-ink mb-4">Concept gaps</h4>
             {!pulse || pulse.conceptStats.length === 0 ? (
-              <p className="text-sm text-[#3e2723]/60">No quiz data yet.</p>
+              <p className="text-sm text-ink/60">No quiz data yet.</p>
             ) : (
               <div className="space-y-3">
                 {pulse.conceptStats.map((stat) => (
                   <div key={stat.concept} className="space-y-1">
-                    <div className="flex items-center justify-between text-sm font-semibold text-[#3e2723]">
+                    <div className="flex items-center justify-between text-sm font-semibold text-ink">
                       <span>{stat.concept}</span>
                       <span>{Math.round(stat.accuracy * 100)}%</span>
                     </div>
-                    <div className="h-2 rounded-full bg-[#f0f2f5] overflow-hidden">
+                    <div className="h-2 rounded-full bg-surface overflow-hidden">
                       <div
-                        className="h-2 bg-[#001d3d]"
+                        className="h-2 bg-primary"
                         style={{ width: `${Math.round(stat.accuracy * 100)}%` }}
                       ></div>
                     </div>
@@ -640,7 +634,7 @@ const ClassDetail: React.FC = () => {
             )}
             {activeMission?.content?.activities?.length ? (
               <div className="mt-6 space-y-3">
-                <h5 className="text-sm font-bold text-[#3e2723]/80 uppercase tracking-wide">
+                <h5 className="text-sm font-bold text-ink/80 uppercase tracking-wide">
                   Activity scores
                 </h5>
                 <div className="space-y-3">
@@ -650,14 +644,14 @@ const ClassDetail: React.FC = () => {
                     const submissions = stat?.submissionsCount ?? 0;
                     return (
                       <div key={`${activity.title}-${index}`} className="space-y-1">
-                        <div className="flex items-center justify-between text-sm font-semibold text-[#3e2723]">
+                        <div className="flex items-center justify-between text-sm font-semibold text-ink">
                           <span>{activity.title || `Activity ${index + 1}`}</span>
                           <span>{score}%</span>
                         </div>
-                        <div className="h-2 rounded-full bg-[#f0f2f5] overflow-hidden">
+                        <div className="h-2 rounded-full bg-surface overflow-hidden">
                           <div className="h-2 bg-[#0f766e]" style={{ width: `${score}%` }}></div>
                         </div>
-                        <p className="text-xs text-[#3e2723]/60">
+                        <p className="text-xs text-ink/60">
                           {submissions > 0 ? `${submissions} submissions` : "No submissions yet."}
                         </p>
                       </div>

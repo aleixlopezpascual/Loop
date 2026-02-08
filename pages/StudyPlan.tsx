@@ -570,27 +570,25 @@ const StudyPlan: React.FC = () => {
       )}
       {dataLoading && (
         <div className="absolute inset-0 bg-white/70 z-20 flex items-center justify-center">
-          <span className="text-[#3e2723]/60 font-display">Loading...</span>
+          <span className="text-ink/60 font-display">Loading...</span>
         </div>
       )}
 
       {/* Sidebar - Plan Overview / Legend */}
-      <div className="hidden md:flex flex-col w-64 bg-white border border-[#3e2723]/10 rounded-2xl overflow-hidden flex-shrink-0 h-full">
-        <div className="p-4 bg-[#f0f2f5] border-b border-[#3e2723]/10 flex flex-col gap-0.5">
-          <h3 className="font-bold text-[#3e2723] font-display flex items-center gap-2">
+      <div className="hidden md:flex flex-col w-64 bg-white border border-ink/10 rounded-2xl overflow-hidden flex-shrink-0 h-full">
+        <div className="p-4 bg-violet-50 border-b border-violet-200 flex flex-col gap-0.5">
+          <h3 className="font-bold text-ink font-display flex items-center gap-2">
             <CalendarRange size={16} /> {isStudent ? "Classes" : isTeacher ? "Classes" : "Planner"}
           </h3>
           {(isTeacher || isStudent || (isParent && selectedChildId)) && (
-            <p className="text-xs text-[#3e2723]/70 font-medium">Filter by</p>
+            <p className="text-xs text-ink/70 font-medium">Filter by</p>
           )}
         </div>
         <div className="flex-1 overflow-y-auto p-4 space-y-3">
           {isStudent && (
             <>
               <div className="flex items-center justify-between mb-1 mt-1">
-                <div className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
-                  My classes
-                </div>
+                <div className="text-xs font-bold text-ink uppercase tracking-wide">My classes</div>
                 {Object.keys(classMap).length > 0 && (
                   <div className="flex flex-nowrap gap-2 text-xs">
                     <button
@@ -604,11 +602,11 @@ const StudyPlan: React.FC = () => {
                           return { ...prev, classIds: next };
                         })
                       }
-                      className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                      className="text-primary hover:underline font-medium whitespace-nowrap"
                     >
                       Select all
                     </button>
-                    <span className="text-[#3e2723]/40">|</span>
+                    <span className="text-ink/40">|</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -620,7 +618,7 @@ const StudyPlan: React.FC = () => {
                           return { ...prev, classIds: next };
                         })
                       }
-                      className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                      className="text-primary hover:underline font-medium whitespace-nowrap"
                     >
                       Clear all
                     </button>
@@ -628,7 +626,7 @@ const StudyPlan: React.FC = () => {
                 )}
               </div>
               {Object.entries(classMap).length === 0 ? (
-                <p className="text-xs text-[#3e2723]/50">No classes yet</p>
+                <p className="text-xs text-ink/50">No classes yet</p>
               ) : (
                 <div className="space-y-0.5">
                   {Object.entries(classMap)
@@ -655,7 +653,7 @@ const StudyPlan: React.FC = () => {
                               }));
                             }
                           }}
-                          className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${checked ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                          className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${checked ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                         >
                           <div
                             className="w-4 h-4 rounded-full flex-shrink-0 border border-white shadow-sm"
@@ -665,7 +663,7 @@ const StudyPlan: React.FC = () => {
                             }}
                           />
                           <span
-                            className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]"
+                            className="font-bold text-ink text-sm truncate max-w-[160px]"
                             title={name}
                           >
                             {name}
@@ -675,8 +673,8 @@ const StudyPlan: React.FC = () => {
                     })}
                 </div>
               )}
-              <div className="flex items-center justify-between mb-1 mt-4 pt-3 border-t border-[#3e2723]/10">
-                <div className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+              <div className="flex items-center justify-between mb-1 mt-4 pt-3 border-t border-ink/10">
+                <div className="text-xs font-bold text-ink uppercase tracking-wide">
                   Event types
                 </div>
                 <div className="flex flex-nowrap gap-2 text-xs">
@@ -690,11 +688,11 @@ const StudyPlan: React.FC = () => {
                         doctorAppointment: true,
                       }))
                     }
-                    className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                    className="text-primary hover:underline font-medium whitespace-nowrap"
                   >
                     Select all
                   </button>
-                  <span className="text-[#3e2723]/40">|</span>
+                  <span className="text-ink/40">|</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -705,7 +703,7 @@ const StudyPlan: React.FC = () => {
                         doctorAppointment: false,
                       }))
                     }
-                    className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                    className="text-primary hover:underline font-medium whitespace-nowrap"
                   >
                     Clear all
                   </button>
@@ -730,16 +728,16 @@ const StudyPlan: React.FC = () => {
                       }));
                     }
                   }}
-                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.extracurricular ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.extracurricular ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                 >
                   <div
-                    className="w-4 h-4 rounded-full flex-shrink-0 border border-gray-300 shadow-sm"
+                    className="w-4 h-4 rounded-full flex-shrink-0 border border-ink/20 shadow-sm"
                     style={{
                       backgroundColor: `${EVENT_TYPE_GREY}99`,
                       borderColor: EVENT_TYPE_GREY,
                     }}
                   />
-                  <span className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]">
+                  <span className="font-bold text-ink text-sm truncate max-w-[160px]">
                     {formatEventTypeLabel("EXTRACURRICULAR")}
                   </span>
                 </div>
@@ -755,16 +753,16 @@ const StudyPlan: React.FC = () => {
                       setPlannerEventFilters((prev) => ({ ...prev, sickDay: !prev.sickDay }));
                     }
                   }}
-                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.sickDay ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.sickDay ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                 >
                   <div
-                    className="w-4 h-4 rounded-full flex-shrink-0 border border-gray-300 shadow-sm"
+                    className="w-4 h-4 rounded-full flex-shrink-0 border border-ink/20 shadow-sm"
                     style={{
                       backgroundColor: `${EVENT_TYPE_GREY}99`,
                       borderColor: EVENT_TYPE_GREY,
                     }}
                   />
-                  <span className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]">
+                  <span className="font-bold text-ink text-sm truncate max-w-[160px]">
                     {formatEventTypeLabel("SICK_DAY")}
                   </span>
                 </div>
@@ -786,16 +784,16 @@ const StudyPlan: React.FC = () => {
                       }));
                     }
                   }}
-                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.doctorAppointment ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.doctorAppointment ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                 >
                   <div
-                    className="w-4 h-4 rounded-full flex-shrink-0 border border-gray-300 shadow-sm"
+                    className="w-4 h-4 rounded-full flex-shrink-0 border border-ink/20 shadow-sm"
                     style={{
                       backgroundColor: `${EVENT_TYPE_GREY}99`,
                       borderColor: EVENT_TYPE_GREY,
                     }}
                   />
-                  <span className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]">
+                  <span className="font-bold text-ink text-sm truncate max-w-[160px]">
                     {formatEventTypeLabel("DOCTOR_APPOINTMENT")}
                   </span>
                 </div>
@@ -805,9 +803,7 @@ const StudyPlan: React.FC = () => {
           {isTeacher && (
             <>
               <div className="flex items-center justify-between mb-1 mt-1">
-                <div className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
-                  Classes
-                </div>
+                <div className="text-xs font-bold text-ink uppercase tracking-wide">Classes</div>
                 <div className="flex flex-nowrap gap-2 text-xs">
                   <button
                     type="button"
@@ -820,11 +816,11 @@ const StudyPlan: React.FC = () => {
                         return { ...prev, classIds: next };
                       })
                     }
-                    className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                    className="text-primary hover:underline font-medium whitespace-nowrap"
                   >
                     Select all
                   </button>
-                  <span className="text-[#3e2723]/40">|</span>
+                  <span className="text-ink/40">|</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -836,7 +832,7 @@ const StudyPlan: React.FC = () => {
                         return { ...prev, classIds: next };
                       })
                     }
-                    className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                    className="text-primary hover:underline font-medium whitespace-nowrap"
                   >
                     Clear all
                   </button>
@@ -869,14 +865,14 @@ const StudyPlan: React.FC = () => {
                           }));
                         }
                       }}
-                      className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${checked ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                      className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${checked ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                     >
                       <div
                         className="w-4 h-4 rounded-full flex-shrink-0 border border-white shadow-sm"
                         style={{ backgroundColor: color, opacity: checked ? 0.9 : 0.5 }}
                       />
                       <span
-                        className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]"
+                        className="font-bold text-ink text-sm truncate max-w-[160px]"
                         title={c.name}
                       >
                         {c.name}
@@ -885,8 +881,8 @@ const StudyPlan: React.FC = () => {
                   );
                 })}
               </div>
-              <div className="flex items-center justify-between mb-1 mt-4 pt-3 border-t border-[#3e2723]/10">
-                <div className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+              <div className="flex items-center justify-between mb-1 mt-4 pt-3 border-t border-ink/10">
+                <div className="text-xs font-bold text-ink uppercase tracking-wide">
                   Event types
                 </div>
                 <div className="flex flex-nowrap gap-2 text-xs">
@@ -900,11 +896,11 @@ const StudyPlan: React.FC = () => {
                         doctorAppointment: true,
                       }))
                     }
-                    className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                    className="text-primary hover:underline font-medium whitespace-nowrap"
                   >
                     Select all
                   </button>
-                  <span className="text-[#3e2723]/40">|</span>
+                  <span className="text-ink/40">|</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -915,7 +911,7 @@ const StudyPlan: React.FC = () => {
                         doctorAppointment: false,
                       }))
                     }
-                    className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                    className="text-primary hover:underline font-medium whitespace-nowrap"
                   >
                     Clear all
                   </button>
@@ -940,16 +936,16 @@ const StudyPlan: React.FC = () => {
                       }));
                     }
                   }}
-                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.extracurricular ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.extracurricular ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                 >
                   <div
-                    className="w-4 h-4 rounded-full flex-shrink-0 border border-gray-300 shadow-sm"
+                    className="w-4 h-4 rounded-full flex-shrink-0 border border-ink/20 shadow-sm"
                     style={{
                       backgroundColor: `${EVENT_TYPE_GREY}99`,
                       borderColor: EVENT_TYPE_GREY,
                     }}
                   />
-                  <span className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]">
+                  <span className="font-bold text-ink text-sm truncate max-w-[160px]">
                     {formatEventTypeLabel("EXTRACURRICULAR")}
                   </span>
                 </div>
@@ -965,16 +961,16 @@ const StudyPlan: React.FC = () => {
                       setPlannerEventFilters((prev) => ({ ...prev, sickDay: !prev.sickDay }));
                     }
                   }}
-                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.sickDay ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.sickDay ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                 >
                   <div
-                    className="w-4 h-4 rounded-full flex-shrink-0 border border-gray-300 shadow-sm"
+                    className="w-4 h-4 rounded-full flex-shrink-0 border border-ink/20 shadow-sm"
                     style={{
                       backgroundColor: `${EVENT_TYPE_GREY}99`,
                       borderColor: EVENT_TYPE_GREY,
                     }}
                   />
-                  <span className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]">
+                  <span className="font-bold text-ink text-sm truncate max-w-[160px]">
                     {formatEventTypeLabel("SICK_DAY")}
                   </span>
                 </div>
@@ -996,24 +992,22 @@ const StudyPlan: React.FC = () => {
                       }));
                     }
                   }}
-                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.doctorAppointment ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.doctorAppointment ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                 >
                   <div
-                    className="w-4 h-4 rounded-full flex-shrink-0 border border-gray-300 shadow-sm"
+                    className="w-4 h-4 rounded-full flex-shrink-0 border border-ink/20 shadow-sm"
                     style={{
                       backgroundColor: `${EVENT_TYPE_GREY}99`,
                       borderColor: EVENT_TYPE_GREY,
                     }}
                   />
-                  <span className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]">
+                  <span className="font-bold text-ink text-sm truncate max-w-[160px]">
                     {formatEventTypeLabel("DOCTOR_APPOINTMENT")}
                   </span>
                 </div>
               </div>
-              <div className="flex items-center justify-between mb-1 mt-4 pt-3 border-t border-[#3e2723]/10">
-                <div className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
-                  Students
-                </div>
+              <div className="flex items-center justify-between mb-1 mt-4 pt-3 border-t border-ink/10">
+                <div className="text-xs font-bold text-ink uppercase tracking-wide">Students</div>
                 {teacherStudents.length > 0 && (
                   <div className="flex flex-nowrap gap-2 text-xs">
                     <button
@@ -1027,11 +1021,11 @@ const StudyPlan: React.FC = () => {
                           return { ...prev, studentIds: next };
                         })
                       }
-                      className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                      className="text-primary hover:underline font-medium whitespace-nowrap"
                     >
                       Select all
                     </button>
-                    <span className="text-[#3e2723]/40">|</span>
+                    <span className="text-ink/40">|</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -1043,7 +1037,7 @@ const StudyPlan: React.FC = () => {
                           return { ...prev, studentIds: next };
                         })
                       }
-                      className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                      className="text-primary hover:underline font-medium whitespace-nowrap"
                     >
                       Clear all
                     </button>
@@ -1073,13 +1067,13 @@ const StudyPlan: React.FC = () => {
                           }));
                         }
                       }}
-                      className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${checked ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                      className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${checked ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                     >
-                      <div className="w-4 h-4 rounded-full flex-shrink-0 flex items-center justify-center bg-[#3e2723]/10 text-[#3e2723]/70">
+                      <div className="w-4 h-4 rounded-full flex-shrink-0 flex items-center justify-center bg-ink/10 text-ink/70">
                         <User size={10} strokeWidth={2.5} />
                       </div>
                       <span
-                        className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]"
+                        className="font-bold text-ink text-sm truncate max-w-[160px]"
                         title={s.name}
                       >
                         {s.name}
@@ -1093,7 +1087,7 @@ const StudyPlan: React.FC = () => {
           {isParent && selectedChildId && (
             <>
               <div className="flex items-center justify-between mb-1 mt-1">
-                <div className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+                <div className="text-xs font-bold text-ink uppercase tracking-wide">
                   Child&apos;s classes
                 </div>
                 {Object.keys(classMap).length > 0 && (
@@ -1109,11 +1103,11 @@ const StudyPlan: React.FC = () => {
                           return { ...prev, classIds: next };
                         })
                       }
-                      className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                      className="text-primary hover:underline font-medium whitespace-nowrap"
                     >
                       Select all
                     </button>
-                    <span className="text-[#3e2723]/40">|</span>
+                    <span className="text-ink/40">|</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -1125,7 +1119,7 @@ const StudyPlan: React.FC = () => {
                           return { ...prev, classIds: next };
                         })
                       }
-                      className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                      className="text-primary hover:underline font-medium whitespace-nowrap"
                     >
                       Clear all
                     </button>
@@ -1133,7 +1127,7 @@ const StudyPlan: React.FC = () => {
                 )}
               </div>
               {Object.entries(classMap).length === 0 ? (
-                <p className="text-xs text-[#3e2723]/50">No classes yet</p>
+                <p className="text-xs text-ink/50">No classes yet</p>
               ) : (
                 <div className="space-y-0.5">
                   {Object.entries(classMap)
@@ -1160,7 +1154,7 @@ const StudyPlan: React.FC = () => {
                               }));
                             }
                           }}
-                          className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${checked ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                          className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${checked ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                         >
                           <div
                             className="w-4 h-4 rounded-full flex-shrink-0 border border-white shadow-sm"
@@ -1170,7 +1164,7 @@ const StudyPlan: React.FC = () => {
                             }}
                           />
                           <span
-                            className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]"
+                            className="font-bold text-ink text-sm truncate max-w-[160px]"
                             title={name}
                           >
                             {name}
@@ -1180,8 +1174,8 @@ const StudyPlan: React.FC = () => {
                     })}
                 </div>
               )}
-              <div className="flex items-center justify-between mb-1 mt-4 pt-3 border-t border-[#3e2723]/10">
-                <div className="text-xs font-bold text-[#3e2723] uppercase tracking-wide">
+              <div className="flex items-center justify-between mb-1 mt-4 pt-3 border-t border-ink/10">
+                <div className="text-xs font-bold text-ink uppercase tracking-wide">
                   Event types
                 </div>
                 <div className="flex flex-nowrap gap-2 text-xs">
@@ -1195,11 +1189,11 @@ const StudyPlan: React.FC = () => {
                         doctorAppointment: true,
                       }))
                     }
-                    className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                    className="text-primary hover:underline font-medium whitespace-nowrap"
                   >
                     Select all
                   </button>
-                  <span className="text-[#3e2723]/40">|</span>
+                  <span className="text-ink/40">|</span>
                   <button
                     type="button"
                     onClick={() =>
@@ -1210,7 +1204,7 @@ const StudyPlan: React.FC = () => {
                         doctorAppointment: false,
                       }))
                     }
-                    className="text-[#001d3d] hover:underline font-medium whitespace-nowrap"
+                    className="text-primary hover:underline font-medium whitespace-nowrap"
                   >
                     Clear all
                   </button>
@@ -1235,16 +1229,16 @@ const StudyPlan: React.FC = () => {
                       }));
                     }
                   }}
-                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.extracurricular ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.extracurricular ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                 >
                   <div
-                    className="w-4 h-4 rounded-full flex-shrink-0 border border-gray-300 shadow-sm"
+                    className="w-4 h-4 rounded-full flex-shrink-0 border border-ink/20 shadow-sm"
                     style={{
                       backgroundColor: `${EVENT_TYPE_GREY}99`,
                       borderColor: EVENT_TYPE_GREY,
                     }}
                   />
-                  <span className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]">
+                  <span className="font-bold text-ink text-sm truncate max-w-[160px]">
                     {formatEventTypeLabel("EXTRACURRICULAR")}
                   </span>
                 </div>
@@ -1260,16 +1254,16 @@ const StudyPlan: React.FC = () => {
                       setPlannerEventFilters((prev) => ({ ...prev, sickDay: !prev.sickDay }));
                     }
                   }}
-                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.sickDay ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.sickDay ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                 >
                   <div
-                    className="w-4 h-4 rounded-full flex-shrink-0 border border-gray-300 shadow-sm"
+                    className="w-4 h-4 rounded-full flex-shrink-0 border border-ink/20 shadow-sm"
                     style={{
                       backgroundColor: `${EVENT_TYPE_GREY}99`,
                       borderColor: EVENT_TYPE_GREY,
                     }}
                   />
-                  <span className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]">
+                  <span className="font-bold text-ink text-sm truncate max-w-[160px]">
                     {formatEventTypeLabel("SICK_DAY")}
                   </span>
                 </div>
@@ -1291,16 +1285,16 @@ const StudyPlan: React.FC = () => {
                       }));
                     }
                   }}
-                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.doctorAppointment ? "bg-[#3e2723]/5" : "opacity-60 hover:opacity-80"}`}
+                  className={`flex items-center gap-3 cursor-pointer rounded-lg py-1.5 px-2 -mx-2 transition-colors ${plannerEventFilters.doctorAppointment ? "bg-ink/5" : "opacity-60 hover:opacity-80"}`}
                 >
                   <div
-                    className="w-4 h-4 rounded-full flex-shrink-0 border border-gray-300 shadow-sm"
+                    className="w-4 h-4 rounded-full flex-shrink-0 border border-ink/20 shadow-sm"
                     style={{
                       backgroundColor: `${EVENT_TYPE_GREY}99`,
                       borderColor: EVENT_TYPE_GREY,
                     }}
                   />
-                  <span className="font-bold text-[#3e2723] text-sm truncate max-w-[160px]">
+                  <span className="font-bold text-ink text-sm truncate max-w-[160px]">
                     {formatEventTypeLabel("DOCTOR_APPOINTMENT")}
                   </span>
                 </div>
@@ -1308,18 +1302,18 @@ const StudyPlan: React.FC = () => {
             </>
           )}
         </div>
-        <div className="p-4 border-t border-[#3e2723]/10 space-y-2">
+        <div className="flex-shrink-0 p-4 border-t border-ink/10 space-y-2">
           {isStudent && canAddTask && (
             <>
               <button
                 onClick={() => openSubjectModal()}
-                className="w-full py-2 bg-white border border-[#3e2723]/20 text-[#3e2723] rounded-xl font-bold font-display hover:bg-slate-50 flex items-center justify-center gap-2 text-sm"
+                className="w-full py-2 bg-white border border-ink/20 text-ink rounded-xl font-bold font-display hover:bg-surface flex items-center justify-center gap-2 text-sm"
               >
                 <Plus size={16} /> New Subject
               </button>
               <button
                 onClick={() => setShowAddModal(true)}
-                className="w-full py-3 bg-[#001d3d] text-white rounded-xl font-bold font-display shadow-md hover:bg-[#002855] flex items-center justify-center gap-2"
+                className="w-full py-3 bg-[primary] text-white rounded-xl font-bold font-display shadow-md hover:bg-[#002855] flex items-center justify-center gap-2"
               >
                 <Plus size={18} /> Add Task
               </button>
@@ -1335,7 +1329,7 @@ const StudyPlan: React.FC = () => {
                 setNewEventAllDay(false);
                 setShowAddEventModal(true);
               }}
-              className="w-full py-3 bg-[#001d3d] text-white rounded-xl font-bold font-display shadow-md hover:bg-[#002855] flex items-center justify-center gap-2"
+              className="w-full py-3 bg-primary/50 text-white rounded-xl font-bold font-display shadow-md hover:bg-primary flex items-center justify-center gap-2 transition-colors"
             >
               <Plus size={18} /> Add Event
             </button>
@@ -1344,17 +1338,17 @@ const StudyPlan: React.FC = () => {
       </div>
 
       {/* Main Calendar Area */}
-      <div className="flex-1 flex flex-col bg-white rounded-3xl border border-[#3e2723]/10 overflow-hidden shadow-sm min-w-0">
+      <div className="flex-1 flex flex-col bg-white rounded-3xl border border-ink/10 overflow-hidden shadow-sm min-w-0">
         {/* Calendar Header with View Switcher */}
-        <div className="px-6 py-4 border-b border-[#3e2723]/10 flex flex-col md:flex-row justify-between items-center bg-white sticky top-0 z-20 gap-4">
+        <div className="px-6 py-4 border-b border-ink/10 flex flex-col md:flex-row justify-between items-center bg-white sticky top-0 z-20 gap-4">
           <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 w-full md:w-auto">
             {isParent && children.length > 0 && (
               <div className="flex items-center gap-2">
-                <span className="text-sm font-bold text-[#3e2723]/70">Child:</span>
+                <span className="text-sm font-bold text-ink/70">Child:</span>
                 <select
                   value={selectedChildId ?? ""}
                   onChange={(e) => setSelectedChildId(e.target.value || null)}
-                  className="rounded-xl border border-[#3e2723]/20 bg-white px-3 py-2 text-sm font-medium text-[#3e2723] min-w-[140px]"
+                  className="rounded-xl border border-ink/20 bg-white px-3 py-2 text-sm font-medium text-ink min-w-[140px]"
                 >
                   {children.map((child) => (
                     <option key={child.userId} value={child.userId}>
@@ -1365,28 +1359,28 @@ const StudyPlan: React.FC = () => {
               </div>
             )}
             <div className="flex items-center gap-4">
-              <div className="flex items-center bg-[#f0f2f5] rounded-xl p-1">
+              <div className="flex items-center bg-surface rounded-xl p-1">
                 <button
                   onClick={() => setViewMode("DAY")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === "DAY" ? "bg-white shadow-sm text-[#001d3d]" : "text-[#3e2723]/60"}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === "DAY" ? "bg-white shadow-sm text-primary" : "text-ink/60"}`}
                 >
                   Day
                 </button>
                 <button
                   onClick={() => setViewMode("WEEK")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === "WEEK" ? "bg-white shadow-sm text-[#001d3d]" : "text-[#3e2723]/60"}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === "WEEK" ? "bg-white shadow-sm text-primary" : "text-ink/60"}`}
                 >
                   Week
                 </button>
                 <button
                   onClick={() => setViewMode("MONTH")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === "MONTH" ? "bg-white shadow-sm text-[#001d3d]" : "text-[#3e2723]/60"}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === "MONTH" ? "bg-white shadow-sm text-primary" : "text-ink/60"}`}
                 >
                   Month
                 </button>
                 <button
                   onClick={() => setViewMode("YEAR")}
-                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === "YEAR" ? "bg-white shadow-sm text-[#001d3d]" : "text-[#3e2723]/60"}`}
+                  className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${viewMode === "YEAR" ? "bg-white shadow-sm text-primary" : "text-ink/60"}`}
                 >
                   Year
                 </button>
@@ -1394,16 +1388,16 @@ const StudyPlan: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => handleNav("PREV")}
-                  className="p-2 hover:bg-slate-100 rounded-full"
+                  className="p-2 hover:bg-surface rounded-full"
                 >
                   <ChevronLeft size={20} />
                 </button>
-                <h2 className="text-lg font-bold text-[#3e2723] font-display w-32 text-center">
+                <h2 className="text-lg font-bold text-ink font-display w-32 text-center">
                   {getHeaderText()}
                 </h2>
                 <button
                   onClick={() => handleNav("NEXT")}
-                  className="p-2 hover:bg-slate-100 rounded-full"
+                  className="p-2 hover:bg-surface rounded-full"
                 >
                   <ChevronRight size={20} />
                 </button>
@@ -1412,7 +1406,7 @@ const StudyPlan: React.FC = () => {
                     setCurrentDate(new Date());
                     setViewMode("DAY");
                   }}
-                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[#001d3d] text-white hover:bg-[#002855] transition-colors"
+                  className="px-3 py-1.5 rounded-lg text-xs font-bold bg-[primary] text-white hover:bg-[#002855] transition-colors"
                 >
                   Today
                 </button>
@@ -1429,7 +1423,7 @@ const StudyPlan: React.FC = () => {
                 setNewEventAllDay(false);
                 setShowAddEventModal(true);
               }}
-              className="md:hidden p-2 bg-[#001d3d] text-white rounded-lg"
+              className="md:hidden p-2 bg-primary/50 text-white rounded-lg hover:bg-primary transition-colors"
             >
               <Plus size={20} />
             </button>
@@ -1439,7 +1433,7 @@ const StudyPlan: React.FC = () => {
         {/* --- VIEW CONTENT --- */}
         <div className="flex-1 overflow-y-auto flex flex-col relative">
           {isParent && children.length === 0 && !dataLoading && (
-            <div className="p-6 text-center text-[#3e2723]/70 font-display">
+            <div className="p-6 text-center text-ink/70 font-display">
               <p className="font-bold">No children linked</p>
               <p className="text-sm mt-1">
                 Add a child from your dashboard to view their schedule and add events here.
@@ -1461,7 +1455,7 @@ const StudyPlan: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setSelectedDeadline(dl)}
-                          className="text-left w-full text-sm font-medium text-[#3e2723] hover:text-[#001d3d] hover:underline cursor-pointer rounded px-1 -mx-1 py-0.5"
+                          className="text-left w-full text-sm font-medium text-ink hover:text-primary hover:underline cursor-pointer rounded px-1 -mx-1 py-0.5"
                         >
                           {dl.title}
                           {dl.className ? ` (${dl.className})` : ""}
@@ -1498,12 +1492,12 @@ const StudyPlan: React.FC = () => {
                               onClick={() => canAddEvent && openEditEventModal(ev)}
                               className="flex-1 text-left min-w-0"
                             >
-                              <p className="text-sm font-bold text-[#3e2723]">{ev.title}</p>
-                              <span className="text-[10px] text-[#3e2723]/60 block mt-0.5">
+                              <p className="text-sm font-bold text-ink">{ev.title}</p>
+                              <span className="text-[10px] text-ink/60 block mt-0.5">
                                 {formatEventTypeLabel(ev.type)}
                               </span>
                               {ev.studentId && studentNameById.get(ev.studentId) && (
-                                <span className="text-[10px] text-[#3e2723]/50 block mt-0.5">
+                                <span className="text-[10px] text-ink/50 block mt-0.5">
                                   {studentNameById.get(ev.studentId)}
                                 </span>
                               )}
@@ -1515,7 +1509,7 @@ const StudyPlan: React.FC = () => {
                                   e.stopPropagation();
                                   openEditEventModal(ev);
                                 }}
-                                className="p-1.5 bg-white rounded-lg shadow-sm hover:bg-slate-50 hover:text-[#001d3d] transition-colors flex-shrink-0"
+                                className="p-1.5 bg-white rounded-lg shadow-sm hover:bg-surface hover:text-primary transition-colors flex-shrink-0"
                                 title="Edit event"
                               >
                                 <Pencil size={12} />
@@ -1541,13 +1535,13 @@ const StudyPlan: React.FC = () => {
                     return (
                       <React.Fragment key={hour}>
                         <div
-                          className="pr-2 text-right font-bold text-[#3e2723]/40 text-sm pt-2"
+                          className="pr-2 text-right font-bold text-ink/40 text-sm pt-2"
                           style={{ gridRow: hourIndex + 1, gridColumn: 1 }}
                         >
                           {hour > 12 ? `${hour - 12} PM` : `${hour} ${hour === 12 ? "PM" : "AM"}`}
                         </div>
                         <div
-                          className="rounded-lg border-2 border-dashed border-[#3e2723]/5 p-2 relative min-h-[80px]"
+                          className="rounded-lg border-2 border-dashed border-[ink]/5 p-2 relative min-h-[80px]"
                           style={{ gridRow: hourIndex + 1, gridColumn: 2 }}
                         >
                           {(() => {
@@ -1560,11 +1554,11 @@ const StudyPlan: React.FC = () => {
                               <>
                                 {task && (
                                   <div
-                                    className="absolute inset-0 bg-[#f0f2f5] rounded-lg m-1 border-l-4 p-3 shadow-sm flex flex-col justify-center"
+                                    className="absolute inset-0 bg-surface rounded-lg m-1 border-l-4 p-3 shadow-sm flex flex-col justify-center"
                                     style={{ borderLeftColor: task.subject.color }}
                                   >
-                                    <p className="font-bold text-[#3e2723]">{task.title}</p>
-                                    <span className="text-xs px-2 py-0.5 rounded-full bg-white text-[#3e2723]/60 w-fit mt-1">
+                                    <p className="font-bold text-ink">{task.title}</p>
+                                    <span className="text-xs px-2 py-0.5 rounded-full bg-white text-ink/60 w-fit mt-1">
                                       {task.subject.name}
                                     </span>
                                     {canAddTask && (
@@ -1592,9 +1586,9 @@ const StudyPlan: React.FC = () => {
                                       setNewEventHour(hour);
                                       setShowAddEventModal(true);
                                     }}
-                                    className="absolute inset-0 cursor-pointer hover:bg-slate-50 transition-colors flex items-center justify-center opacity-0 hover:opacity-100 rounded-lg"
+                                    className="absolute inset-0 cursor-pointer hover:bg-surface transition-colors flex items-center justify-center opacity-0 hover:opacity-100 rounded-lg"
                                   >
-                                    <Plus className="text-[#3e2723]/20" />
+                                    <Plus className="text-ink/20" />
                                   </div>
                                 )}
                               </>
@@ -1652,18 +1646,15 @@ const StudyPlan: React.FC = () => {
                                 backgroundColor: `${evColor}20`,
                               }}
                             >
-                              <p
-                                className="text-xs font-bold text-[#3e2723] truncate"
-                                title={ev.title}
-                              >
+                              <p className="text-xs font-bold text-ink truncate" title={ev.title}>
                                 {ev.title}
                               </p>
-                              <span className="text-[10px] text-[#3e2723]/60 block truncate">
+                              <span className="text-[10px] text-ink/60 block truncate">
                                 <span className="block">{formatEventTypeLabel(ev.type)}</span>
                                 {formatEventTime(ev)}
                               </span>
                               {ev.studentId && studentNameById.get(ev.studentId) && (
-                                <span className="text-[10px] text-[#3e2723]/50 block mt-0.5 truncate">
+                                <span className="text-[10px] text-ink/50 block mt-0.5 truncate">
                                   {studentNameById.get(ev.studentId)}
                                 </span>
                               )}
@@ -1674,7 +1665,7 @@ const StudyPlan: React.FC = () => {
                                     e.stopPropagation();
                                     openEditEventModal(ev);
                                   }}
-                                  className="absolute top-1 right-1 p-1 bg-white rounded shadow-sm opacity-0 group-hover/ev:opacity-100 hover:text-[#001d3d]"
+                                  className="absolute top-1 right-1 p-1 bg-white rounded shadow-sm opacity-0 group-hover/ev:opacity-100 hover:text-primary"
                                   title="Edit event"
                                 >
                                   <Pencil size={12} />
@@ -1695,10 +1686,10 @@ const StudyPlan: React.FC = () => {
           {!(isParent && children.length === 0) && viewMode === "WEEK" && (
             <div className="flex-1 flex flex-col min-w-[800px]">
               <div
-                className="grid border-b border-[#3e2723]/10 sticky top-0 bg-white z-10"
+                className="grid border-b border-ink/10 sticky top-0 bg-white z-10"
                 style={{ gridTemplateColumns: "4rem repeat(7, 1fr)" }}
               >
-                <div className="border-r border-[#3e2723]/10 bg-gray-50 min-w-0" />
+                <div className="border-r border-ink/10 bg-surface min-w-0" />
                 {DAYS.map((day, dayIndex) => {
                   const weekStart = getMonday(currentDate);
                   const dayDate = new Date(weekStart);
@@ -1711,10 +1702,10 @@ const StudyPlan: React.FC = () => {
                         setCurrentDate(dayDate);
                         setViewMode("DAY");
                       }}
-                      className={`py-3 text-center border-[#3e2723]/10 bg-gray-50 hover:bg-slate-100 transition-colors cursor-pointer min-w-0 ${dayIndex < DAYS.length - 1 ? "border-r" : ""}`}
+                      className={`py-3 text-center border-ink/10 bg-surface hover:bg-surface transition-colors cursor-pointer min-w-0 ${dayIndex < DAYS.length - 1 ? "border-r" : ""}`}
                     >
-                      <p className="text-xs font-bold text-[#3e2723]/40 uppercase mb-1">{day}</p>
-                      <p className="text-[10px] text-[#3e2723]/50">{dayDate.getDate()}</p>
+                      <p className="text-xs font-bold text-ink/40 uppercase mb-1">{day}</p>
+                      <p className="text-[10px] text-ink/50">{dayDate.getDate()}</p>
                     </button>
                   );
                 })}
@@ -1728,10 +1719,10 @@ const StudyPlan: React.FC = () => {
                 });
                 return hasAllDay ? (
                   <div
-                    className="grid border-b border-[#3e2723]/10 bg-slate-50/80"
+                    className="grid border-b border-ink/10 bg-surface/80"
                     style={{ gridTemplateColumns: "4rem repeat(7, 1fr)" }}
                   >
-                    <div className="border-r border-[#3e2723]/10 text-[10px] text-[#3e2723]/50 font-bold py-2.5 px-2 text-right flex items-center justify-end min-w-0">
+                    <div className="border-r border-ink/10 text-[10px] text-ink/50 font-bold py-2.5 px-2 text-right flex items-center justify-end min-w-0">
                       All day
                     </div>
                     {DAYS.map((day, dayIndex) => {
@@ -1741,7 +1732,7 @@ const StudyPlan: React.FC = () => {
                       return (
                         <div
                           key={day}
-                          className={`p-2 min-h-[52px] flex flex-col gap-1.5 min-w-0 ${dayIndex < DAYS.length - 1 ? "border-r border-[#3e2723]/10" : ""}`}
+                          className={`p-2 min-h-[52px] flex flex-col gap-1.5 min-w-0 ${dayIndex < DAYS.length - 1 ? "border-r border-ink/10" : ""}`}
                         >
                           {allDay.map((ev) => {
                             const evColor = getEventColor(ev);
@@ -1750,21 +1741,19 @@ const StudyPlan: React.FC = () => {
                                 key={ev.id}
                                 type="button"
                                 onClick={() => openEditEventModal(ev)}
-                                className="w-full text-left rounded-lg border-l-4 py-2 px-3 shadow-sm hover:shadow transition-shadow focus:outline-none focus:ring-2 focus:ring-[#001d3d]/20 focus:ring-offset-1"
+                                className="w-full text-left rounded-lg border-l-4 py-2 px-3 shadow-sm hover:shadow transition-shadow focus:outline-none focus:ring-2 focus:ring-[primary]/20 focus:ring-offset-1"
                                 style={{
                                   borderLeftColor: evColor,
                                   backgroundColor: `${evColor}15`,
                                 }}
                                 title={`${ev.title} · ${formatEventTypeLabel(ev.type)}`}
                               >
-                                <p className="text-xs font-bold text-[#3e2723] truncate">
-                                  {ev.title}
-                                </p>
-                                <p className="text-[10px] text-[#3e2723]/60 mt-0.5">
+                                <p className="text-xs font-bold text-ink truncate">{ev.title}</p>
+                                <p className="text-[10px] text-ink/60 mt-0.5">
                                   {formatEventTypeLabel(ev.type)}
                                 </p>
                                 {ev.studentId && studentNameById.get(ev.studentId) && (
-                                  <p className="text-[10px] text-[#3e2723]/50 mt-0.5">
+                                  <p className="text-[10px] text-ink/50 mt-0.5">
                                     {studentNameById.get(ev.studentId)}
                                   </p>
                                 )}
@@ -1787,10 +1776,10 @@ const StudyPlan: React.FC = () => {
                 if (!hasDeadlinesInWeek) return null;
                 return (
                   <div
-                    className="grid border-b border-[#3e2723]/10 bg-amber-50/80"
+                    className="grid border-b border-ink/10 bg-amber-50/80"
                     style={{ gridTemplateColumns: "4rem repeat(7, 1fr)" }}
                   >
-                    <div className="border-r border-[#3e2723]/10 text-[10px] text-amber-800 font-bold py-2.5 px-2 text-right flex items-center justify-end gap-1 min-w-0">
+                    <div className="border-r border-ink/10 text-[10px] text-amber-800 font-bold py-2.5 px-2 text-right flex items-center justify-end gap-1 min-w-0">
                       <Flag size={12} /> Deadlines
                     </div>
                     {DAYS.map((day, dayIndex) => {
@@ -1800,7 +1789,7 @@ const StudyPlan: React.FC = () => {
                       return (
                         <div
                           key={day}
-                          className={`p-2 min-h-[52px] flex flex-col gap-1.5 min-w-0 ${dayIndex < DAYS.length - 1 ? "border-r border-[#3e2723]/10" : ""}`}
+                          className={`p-2 min-h-[52px] flex flex-col gap-1.5 min-w-0 ${dayIndex < DAYS.length - 1 ? "border-r border-ink/10" : ""}`}
                         >
                           {dayDeadlines.map((dl) => (
                             <div
@@ -1817,7 +1806,7 @@ const StudyPlan: React.FC = () => {
                               className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-1.5 cursor-pointer hover:bg-amber-100 hover:border-amber-300 transition-colors"
                               title={dl.className ? `${dl.title} (${dl.className})` : dl.title}
                             >
-                              <p className="text-[10px] font-medium text-[#3e2723] truncate">
+                              <p className="text-[10px] font-medium text-ink truncate">
                                 {dl.title}
                                 {dl.className ? ` (${dl.className})` : ""}
                               </p>
@@ -1842,7 +1831,7 @@ const StudyPlan: React.FC = () => {
                     return (
                       <React.Fragment key={hour}>
                         <div
-                          className="border-b border-r border-[#3e2723]/10 text-xs text-[#3e2723]/40 font-bold p-2 text-right bg-gray-50/50"
+                          className="border-b border-r border-ink/10 text-xs text-ink/40 font-bold p-2 text-right bg-surface/50"
                           style={{ gridRow: hourIndex + 1, gridColumn: 1 }}
                         >
                           {hour > 12 ? `${hour - 12} PM` : `${hour} ${hour === 12 ? "PM" : "AM"}`}
@@ -1860,7 +1849,7 @@ const StudyPlan: React.FC = () => {
                               key={`${day}-${hour}`}
                               data-day={day}
                               data-hour={hour}
-                              className={`border-b p-1 relative transition-colors ${dayIndex < DAYS.length - 1 ? "border-r border-[#3e2723]/10" : ""} ${canAddEvent || canAddTask ? "group hover:bg-slate-50 cursor-pointer" : ""}`}
+                              className={`border-b p-1 relative transition-colors ${dayIndex < DAYS.length - 1 ? "border-r border-ink/10" : ""} ${canAddEvent || canAddTask ? "group hover:bg-surface cursor-pointer" : ""}`}
                               style={{ gridRow: hourIndex + 1, gridColumn: dayIndex + 2 }}
                               onDragOver={canAddTask ? handleDragOver : undefined}
                               onDrop={canAddTask ? (e) => handleDrop(e, day, hour) : undefined}
@@ -1884,7 +1873,7 @@ const StudyPlan: React.FC = () => {
                             >
                               {!hasContent && (canAddEvent || canAddTask) && (
                                 <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 pointer-events-none">
-                                  <Plus size={20} className="text-[#001d3d]/20" />
+                                  <Plus size={20} className="text-primary/20" />
                                 </div>
                               )}
                               {task && (
@@ -2006,17 +1995,17 @@ const StudyPlan: React.FC = () => {
                               }}
                             >
                               <p
-                                className="text-[10px] font-bold truncate text-[#3e2723]"
+                                className="text-[10px] font-bold truncate text-ink"
                                 title={ev.title}
                               >
                                 {ev.title}
                               </p>
-                              <span className="text-[9px] text-[#3e2723]/60 block truncate">
+                              <span className="text-[9px] text-ink/60 block truncate">
                                 <span className="block">{formatEventTypeLabel(ev.type)}</span>
                                 {formatEventTime(ev)}
                               </span>
                               {ev.studentId && studentNameById.get(ev.studentId) && (
-                                <span className="text-[9px] text-[#3e2723]/50 block mt-0.5 truncate">
+                                <span className="text-[9px] text-ink/50 block mt-0.5 truncate">
                                   {studentNameById.get(ev.studentId)}
                                 </span>
                               )}
@@ -2027,7 +2016,7 @@ const StudyPlan: React.FC = () => {
                                     e.stopPropagation();
                                     openEditEventModal(ev);
                                   }}
-                                  className="absolute top-0.5 right-0.5 p-0.5 bg-white rounded opacity-0 group-hover/ev:opacity-100 hover:text-[#001d3d]"
+                                  className="absolute top-0.5 right-0.5 p-0.5 bg-white rounded opacity-0 group-hover/ev:opacity-100 hover:text-primary"
                                   title="Edit event"
                                 >
                                   <Pencil size={10} />
@@ -2051,7 +2040,7 @@ const StudyPlan: React.FC = () => {
                 {DAYS.map((d) => (
                   <div
                     key={d}
-                    className="text-center text-xs font-bold text-[#3e2723]/40 uppercase py-2 bg-gray-50 rounded-t-lg"
+                    className="text-center text-xs font-bold text-ink/40 uppercase py-2 bg-surface rounded-t-lg"
                   >
                     {d}
                   </div>
@@ -2073,7 +2062,7 @@ const StudyPlan: React.FC = () => {
                   const grid = [];
                   // Blanks
                   for (let i = 0; i < (startDay === -1 ? 6 : startDay); i++) {
-                    grid.push(<div key={`blank-${i}`} className="bg-gray-50/50 rounded-lg"></div>);
+                    grid.push(<div key={`blank-${i}`} className="bg-surface/50 rounded-lg"></div>);
                   }
 
                   for (let d = 1; d <= monthEnd.getDate(); d++) {
@@ -2109,10 +2098,10 @@ const StudyPlan: React.FC = () => {
                             setViewMode("DAY");
                           }
                         }}
-                        className="bg-white border border-[#3e2723]/10 rounded-lg p-2 min-h-[80px] overflow-hidden flex flex-col gap-1 relative hover:border-[#001d3d] transition-colors cursor-pointer"
+                        className="bg-white border border-ink/10 rounded-lg p-2 min-h-[80px] overflow-hidden flex flex-col gap-1 relative hover:border-[primary] transition-colors cursor-pointer"
                       >
                         <span
-                          className={`text-sm font-bold ${d === new Date().getDate() && currentDate.getMonth() === new Date().getMonth() ? "bg-[#001d3d] text-white w-6 h-6 flex items-center justify-center rounded-full" : "text-[#3e2723]"}`}
+                          className={`text-sm font-bold ${d === new Date().getDate() && currentDate.getMonth() === new Date().getMonth() ? "bg-[primary] text-white w-6 h-6 flex items-center justify-center rounded-full" : "text-ink"}`}
                         >
                           {d}
                         </span>
@@ -2155,7 +2144,7 @@ const StudyPlan: React.FC = () => {
                             />
                           ))}
                           {(dailyTasks.length > 0 || dayEvents.length > 0) && (
-                            <span className="text-[10px] text-gray-400">
+                            <span className="text-[10px] text-ink/60">
                               +{dailyTasks.length + dayEvents.length}
                             </span>
                           )}
@@ -2183,18 +2172,18 @@ const StudyPlan: React.FC = () => {
                 return (
                   <div
                     key={i}
-                    className="bg-white border border-[#3e2723]/10 rounded-xl p-4 hover:shadow-md transition-shadow cursor-pointer"
+                    className="bg-white border border-ink/10 rounded-xl p-4 hover:shadow-md transition-shadow cursor-pointer"
                     onClick={() => {
                       setCurrentDate(monthDate);
                       setViewMode("MONTH");
                     }}
                   >
-                    <h4 className="font-bold text-[#001d3d] mb-2">{monthName}</h4>
+                    <h4 className="font-bold text-primary mb-2">{monthName}</h4>
                     <div className="grid grid-cols-7 gap-0.5">
                       {Array.from({ length: 35 }, (_, d) => (
                         <div
                           key={d}
-                          className={`w-full h-1.5 rounded-sm ${d % 7 > 4 ? "bg-gray-100" : "bg-[#001d3d]/10"}`}
+                          className={`w-full h-1.5 rounded-sm ${d % 7 > 4 ? "bg-ink/10" : "bg-[primary]/10"}`}
                         ></div> // Dummy visual for year view
                       ))}
                     </div>
@@ -2215,7 +2204,7 @@ const StudyPlan: React.FC = () => {
               return (
                 <>
                   <div className="px-6 pt-6 pb-1 flex justify-between items-center">
-                    <h3 className="text-xl font-bold text-[#3e2723] font-display">
+                    <h3 className="text-xl font-bold text-ink font-display">
                       {isReadOnlyEvent
                         ? "Event details"
                         : editingEvent
@@ -2229,7 +2218,7 @@ const StudyPlan: React.FC = () => {
                         setShowAddEventModal(false);
                         setEditingEvent(null);
                       }}
-                      className="p-2 -m-2 hover:bg-slate-100 rounded-full text-[#3e2723]/60 hover:text-[#3e2723] transition-colors"
+                      className="p-2 -m-2 hover:bg-surface rounded-full text-ink/60 hover:text-ink transition-colors"
                       aria-label="Close"
                     >
                       <X size={20} />
@@ -2237,23 +2226,21 @@ const StudyPlan: React.FC = () => {
                   </div>
                   <div className="px-6 py-5 space-y-5">
                     {editingEvent?.studentId && studentNameById.get(editingEvent.studentId) && (
-                      <p className="text-sm text-[#3e2723]/70">
-                        <span className="font-semibold text-[#3e2723]">
+                      <p className="text-sm text-ink/70">
+                        <span className="font-semibold text-ink">
                           {studentNameById.get(editingEvent.studentId)}
                         </span>
                       </p>
                     )}
                     <div className="space-y-4">
                       <div>
-                        <label className="block text-sm font-semibold text-[#3e2723] mb-1.5">
-                          Title
-                        </label>
+                        <label className="block text-sm font-semibold text-ink mb-1.5">Title</label>
                         <input
                           type="text"
                           autoFocus={!editingEvent}
                           readOnly={isReadOnlyEvent}
                           disabled={isReadOnlyEvent}
-                          className="w-full px-4 py-3 border border-[#3e2723]/15 rounded-xl bg-white text-[#3e2723] placeholder:text-[#3e2723]/40 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/30 focus:border-[#001d3d]/50 transition-shadow disabled:bg-slate-50 disabled:cursor-default"
+                          className="w-full px-4 py-3 border border-ink/15 rounded-xl bg-white text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-shadow disabled:bg-surface disabled:cursor-default"
                           placeholder={
                             isTeacher
                               ? "e.g. Quiz Review"
@@ -2269,14 +2256,14 @@ const StudyPlan: React.FC = () => {
                       </div>
                       {isParent && (
                         <div>
-                          <label className="block text-sm font-semibold text-[#3e2723] mb-1.5">
+                          <label className="block text-sm font-semibold text-ink mb-1.5">
                             Type
                           </label>
                           <select
                             value={newEventType}
                             onChange={(e) => setNewEventType(e.target.value as PlannerEventType)}
                             disabled={isReadOnlyEvent}
-                            className="w-full px-4 py-3 border border-[#3e2723]/15 rounded-xl bg-white text-[#3e2723] focus:outline-none focus:ring-2 focus:ring-[#001d3d]/30 focus:border-[#001d3d]/50 transition-shadow disabled:bg-slate-50 disabled:cursor-default"
+                            className="w-full px-4 py-3 border border-ink/15 rounded-xl bg-white text-ink focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-shadow disabled:bg-surface disabled:cursor-default"
                           >
                             {PARENT_EVENT_TYPES.map((t) => (
                               <option key={t} value={t}>
@@ -2288,14 +2275,14 @@ const StudyPlan: React.FC = () => {
                       )}
                       {isTeacher && !editingEvent && (
                         <div>
-                          <label className="block text-sm font-semibold text-[#3e2723] mb-1.5">
+                          <label className="block text-sm font-semibold text-ink mb-1.5">
                             Class
                           </label>
                           <select
                             value={newEventClassId}
                             onChange={(e) => setNewEventClassId(e.target.value)}
                             disabled={isReadOnlyEvent}
-                            className="w-full px-4 py-3 border border-[#3e2723]/15 rounded-xl bg-white text-[#3e2723] focus:outline-none focus:ring-2 focus:ring-[#001d3d]/30 focus:border-[#001d3d]/50 transition-shadow disabled:bg-slate-50 disabled:cursor-default"
+                            className="w-full px-4 py-3 border border-ink/15 rounded-xl bg-white text-ink focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 transition-shadow disabled:bg-surface disabled:cursor-default"
                           >
                             <option value="">Select class</option>
                             {teacherClasses.map((c) => (
@@ -2308,8 +2295,8 @@ const StudyPlan: React.FC = () => {
                       )}
                     </div>
 
-                    <div className="pt-1 border-t border-[#3e2723]/10">
-                      <p className="text-sm font-semibold text-[#3e2723] mb-3">When</p>
+                    <div className="pt-1 border-t border-ink/10">
+                      <p className="text-sm font-semibold text-ink mb-3">When</p>
                       <div className="flex gap-6 mb-4">
                         <label
                           className={`flex items-center gap-2.5 ${isReadOnlyEvent ? "" : "cursor-pointer group"}`}
@@ -2320,9 +2307,9 @@ const StudyPlan: React.FC = () => {
                             checked={isRecurringEvent}
                             onChange={() => setIsRecurringEvent(true)}
                             disabled={isReadOnlyEvent}
-                            className="w-4 h-4 text-[#001d3d] border-[#3e2723]/30 focus:ring-[#001d3d]/40"
+                            className="w-4 h-4 text-primary border-[ink]/30 focus:ring-[primary]/40"
                           />
-                          <span className="text-sm text-[#3e2723] group-hover:text-[#001d3d]">
+                          <span className="text-sm text-ink group-hover:text-primary">
                             Recurring (every week)
                           </span>
                         </label>
@@ -2335,36 +2322,36 @@ const StudyPlan: React.FC = () => {
                             checked={!isRecurringEvent}
                             onChange={() => setIsRecurringEvent(false)}
                             disabled={isReadOnlyEvent}
-                            className="w-4 h-4 text-[#001d3d] border-[#3e2723]/30 focus:ring-[#001d3d]/40"
+                            className="w-4 h-4 text-primary border-[ink]/30 focus:ring-[primary]/40"
                           />
-                          <span className="text-sm text-[#3e2723] group-hover:text-[#001d3d]">
+                          <span className="text-sm text-ink group-hover:text-primary">
                             One-time
                           </span>
                         </label>
                       </div>
                       <label
-                        className={`flex items-center gap-2.5 mb-4 p-3 rounded-xl bg-slate-50/80 w-fit ${isReadOnlyEvent ? "" : "cursor-pointer hover:bg-slate-100/80 transition-colors"}`}
+                        className={`flex items-center gap-2.5 mb-4 p-3 rounded-xl bg-surface/80 w-fit ${isReadOnlyEvent ? "" : "cursor-pointer hover:bg-surface/80 transition-colors"}`}
                       >
                         <input
                           type="checkbox"
                           checked={newEventAllDay}
                           onChange={(e) => setNewEventAllDay(e.target.checked)}
                           disabled={isReadOnlyEvent}
-                          className="w-4 h-4 rounded border-[#3e2723]/30 text-[#001d3d] focus:ring-[#001d3d]/40"
+                          className="w-4 h-4 rounded border-[ink]/30 text-primary focus:ring-[primary]/40"
                         />
-                        <span className="text-sm font-medium text-[#3e2723]">All day</span>
+                        <span className="text-sm font-medium text-ink">All day</span>
                       </label>
                       {isRecurringEvent ? (
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-xs font-semibold text-[#3e2723]/70 mb-1.5">
+                            <label className="block text-xs font-semibold text-ink/70 mb-1.5">
                               Day
                             </label>
                             <select
                               value={newEventDay}
                               onChange={(e) => setNewEventDay(e.target.value)}
                               disabled={isReadOnlyEvent}
-                              className="w-full px-4 py-2.5 border border-[#3e2723]/15 rounded-xl bg-white text-[#3e2723] text-sm focus:outline-none focus:ring-2 focus:ring-[#001d3d]/30 focus:border-[#001d3d]/50 disabled:bg-slate-50 disabled:cursor-default"
+                              className="w-full px-4 py-2.5 border border-ink/15 rounded-xl bg-white text-ink text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 disabled:bg-surface disabled:cursor-default"
                             >
                               {DAYS.map((d) => (
                                 <option key={d} value={d}>
@@ -2376,7 +2363,7 @@ const StudyPlan: React.FC = () => {
                           {!newEventAllDay && (
                             <>
                               <div>
-                                <label className="block text-xs font-semibold text-[#3e2723]/70 mb-1.5">
+                                <label className="block text-xs font-semibold text-ink/70 mb-1.5">
                                   Start time
                                 </label>
                                 <select
@@ -2391,7 +2378,7 @@ const StudyPlan: React.FC = () => {
                                     );
                                   }}
                                   disabled={isReadOnlyEvent}
-                                  className="w-full px-4 py-2.5 border border-[#3e2723]/15 rounded-xl bg-white text-[#3e2723] text-sm focus:outline-none focus:ring-2 focus:ring-[#001d3d]/30 focus:border-[#001d3d]/50 disabled:bg-slate-50 disabled:cursor-default"
+                                  className="w-full px-4 py-2.5 border border-ink/15 rounded-xl bg-white text-ink text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 disabled:bg-surface disabled:cursor-default"
                                 >
                                   {HOURS.map((h) => (
                                     <option key={h} value={h}>
@@ -2401,7 +2388,7 @@ const StudyPlan: React.FC = () => {
                                 </select>
                               </div>
                               <div className="col-span-2">
-                                <label className="block text-xs font-semibold text-[#3e2723]/70 mb-1.5">
+                                <label className="block text-xs font-semibold text-ink/70 mb-1.5">
                                   End time (optional)
                                 </label>
                                 <select
@@ -2412,7 +2399,7 @@ const StudyPlan: React.FC = () => {
                                     )
                                   }
                                   disabled={isReadOnlyEvent}
-                                  className="w-full px-4 py-2.5 border border-[#3e2723]/15 rounded-xl bg-white text-[#3e2723] text-sm focus:outline-none focus:ring-2 focus:ring-[#001d3d]/30 focus:border-[#001d3d]/50 disabled:bg-slate-50 disabled:cursor-default"
+                                  className="w-full px-4 py-2.5 border border-ink/15 rounded-xl bg-white text-ink text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 disabled:bg-surface disabled:cursor-default"
                                 >
                                   <option value="">Same as start</option>
                                   {HOURS.filter((h) => h >= newEventHour).map((h) => (
@@ -2428,7 +2415,7 @@ const StudyPlan: React.FC = () => {
                       ) : (
                         <div className="grid grid-cols-2 gap-4">
                           <div>
-                            <label className="block text-xs font-semibold text-[#3e2723]/70 mb-1.5">
+                            <label className="block text-xs font-semibold text-ink/70 mb-1.5">
                               Date
                             </label>
                             <input
@@ -2437,13 +2424,13 @@ const StudyPlan: React.FC = () => {
                               onChange={(e) => setNewEventDate(e.target.value)}
                               readOnly={isReadOnlyEvent}
                               disabled={isReadOnlyEvent}
-                              className="w-full px-4 py-2.5 border border-[#3e2723]/15 rounded-xl bg-white text-[#3e2723] text-sm focus:outline-none focus:ring-2 focus:ring-[#001d3d]/30 focus:border-[#001d3d]/50 disabled:bg-slate-50 disabled:cursor-default"
+                              className="w-full px-4 py-2.5 border border-ink/15 rounded-xl bg-white text-ink text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 disabled:bg-surface disabled:cursor-default"
                             />
                           </div>
                           {!newEventAllDay && (
                             <>
                               <div>
-                                <label className="block text-xs font-semibold text-[#3e2723]/70 mb-1.5">
+                                <label className="block text-xs font-semibold text-ink/70 mb-1.5">
                                   Start time
                                 </label>
                                 <select
@@ -2458,7 +2445,7 @@ const StudyPlan: React.FC = () => {
                                     );
                                   }}
                                   disabled={isReadOnlyEvent}
-                                  className="w-full px-4 py-2.5 border border-[#3e2723]/15 rounded-xl bg-white text-[#3e2723] text-sm focus:outline-none focus:ring-2 focus:ring-[#001d3d]/30 focus:border-[#001d3d]/50 disabled:bg-slate-50 disabled:cursor-default"
+                                  className="w-full px-4 py-2.5 border border-ink/15 rounded-xl bg-white text-ink text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 disabled:bg-surface disabled:cursor-default"
                                 >
                                   {HOURS.map((h) => (
                                     <option key={h} value={h}>
@@ -2468,7 +2455,7 @@ const StudyPlan: React.FC = () => {
                                 </select>
                               </div>
                               <div className="col-span-2">
-                                <label className="block text-xs font-semibold text-[#3e2723]/70 mb-1.5">
+                                <label className="block text-xs font-semibold text-ink/70 mb-1.5">
                                   End time (optional)
                                 </label>
                                 <select
@@ -2479,7 +2466,7 @@ const StudyPlan: React.FC = () => {
                                     )
                                   }
                                   disabled={isReadOnlyEvent}
-                                  className="w-full px-4 py-2.5 border border-[#3e2723]/15 rounded-xl bg-white text-[#3e2723] text-sm focus:outline-none focus:ring-2 focus:ring-[#001d3d]/30 focus:border-[#001d3d]/50 disabled:bg-slate-50 disabled:cursor-default"
+                                  className="w-full px-4 py-2.5 border border-ink/15 rounded-xl bg-white text-ink text-sm focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/50 disabled:bg-surface disabled:cursor-default"
                                 >
                                   <option value="">Same as start</option>
                                   {HOURS.filter((h) => h >= newEventHour).map((h) => (
@@ -2504,7 +2491,7 @@ const StudyPlan: React.FC = () => {
                           (!editingEvent && isTeacher && !newEventClassId) ||
                           (!editingEvent && isParent && !selectedChildId)
                         }
-                        className="w-full py-3.5 bg-[#001d3d] text-white rounded-xl font-semibold font-display hover:bg-[#002855] focus:outline-none focus:ring-2 focus:ring-[#001d3d] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                        className="w-full py-3.5 bg-primary/50 text-white rounded-xl font-semibold font-display hover:bg-primary focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                       >
                         {editingEvent ? "Update event" : "Add event"}
                       </button>
@@ -2531,18 +2518,18 @@ const StudyPlan: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 backdrop-blur-sm">
           <div className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden">
             <div className="px-6 pt-6 pb-1 flex justify-between items-center">
-              <h3 className="text-xl font-bold text-[#3e2723] font-display">Mission deadline</h3>
+              <h3 className="text-xl font-bold text-ink font-display">Mission deadline</h3>
               <button
                 onClick={() => setSelectedDeadline(null)}
-                className="p-2 -m-2 hover:bg-slate-100 rounded-full text-[#3e2723]/60 hover:text-[#3e2723] transition-colors"
+                className="p-2 -m-2 hover:bg-surface rounded-full text-ink/60 hover:text-ink transition-colors"
                 aria-label="Close"
               >
                 <X size={20} />
               </button>
             </div>
             <div className="px-6 py-5 space-y-4">
-              <p className="text-base font-semibold text-[#3e2723]">{selectedDeadline.title}</p>
-              <p className="text-sm text-[#3e2723]/70">
+              <p className="text-base font-semibold text-ink">{selectedDeadline.title}</p>
+              <p className="text-sm text-ink/70">
                 Due{" "}
                 {new Date(selectedDeadline.dueDate).toLocaleDateString(undefined, {
                   weekday: "short",
@@ -2552,7 +2539,7 @@ const StudyPlan: React.FC = () => {
                 })}
               </p>
               {selectedDeadline.className && (
-                <p className="text-sm text-[#3e2723]/70">Class: {selectedDeadline.className}</p>
+                <p className="text-sm text-ink/70">Class: {selectedDeadline.className}</p>
               )}
             </div>
             <div className="px-6 pb-6 pt-1 flex gap-3">
@@ -2566,7 +2553,7 @@ const StudyPlan: React.FC = () => {
                         setSelectedDeadline(null);
                         navigate(`/teacher/class/${mission.classId}`);
                       }}
-                      className="flex-1 py-3 bg-[#001d3d] text-white rounded-xl font-semibold font-display hover:bg-[#001d3d]/90 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40 focus:ring-offset-2 transition-colors"
+                      className="flex-1 py-3 bg-[primary] text-white rounded-xl font-semibold font-display hover:bg-[primary]/90 focus:outline-none focus:ring-2 focus:ring-[primary]/40 focus:ring-offset-2 transition-colors"
                     >
                       View class
                     </button>
@@ -2579,7 +2566,7 @@ const StudyPlan: React.FC = () => {
                     setSelectedDeadline(null);
                     navigate(`/student/mission/${selectedDeadline.id}`);
                   }}
-                  className="flex-1 py-3 bg-[#001d3d] text-white rounded-xl font-semibold font-display hover:bg-[#001d3d]/90 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40 focus:ring-offset-2 transition-colors"
+                  className="flex-1 py-3 bg-[primary] text-white rounded-xl font-semibold font-display hover:bg-[primary]/90 focus:outline-none focus:ring-2 focus:ring-[primary]/40 focus:ring-offset-2 transition-colors"
                 >
                   View mission
                 </button>
@@ -2591,7 +2578,7 @@ const StudyPlan: React.FC = () => {
                     setSelectedDeadline(null);
                     navigate(`/student/mission/${selectedDeadline.id}`);
                   }}
-                  className="flex-1 py-3 bg-[#001d3d] text-white rounded-xl font-semibold font-display hover:bg-[#001d3d]/90 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40 focus:ring-offset-2 transition-colors"
+                  className="flex-1 py-3 bg-[primary] text-white rounded-xl font-semibold font-display hover:bg-[primary]/90 focus:outline-none focus:ring-2 focus:ring-[primary]/40 focus:ring-offset-2 transition-colors"
                 >
                   View mission
                 </button>
@@ -2606,10 +2593,10 @@ const StudyPlan: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-8 w-full max-w-md shadow-2xl space-y-6">
             <div className="flex justify-between items-center">
-              <h3 className="text-2xl font-bold text-[#3e2723] font-display">New Study Task</h3>
+              <h3 className="text-2xl font-bold text-ink font-display">New Study Task</h3>
               <button
                 onClick={() => setShowAddModal(false)}
-                className="p-2 hover:bg-slate-100 rounded-full"
+                className="p-2 hover:bg-surface rounded-full"
               >
                 <X size={24} />
               </button>
@@ -2617,7 +2604,7 @@ const StudyPlan: React.FC = () => {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-bold text-[#3e2723] mb-1">Task Title</label>
+                <label className="block text-sm font-bold text-ink mb-1">Task Title</label>
                 <input
                   autoFocus
                   type="text"
@@ -2630,7 +2617,7 @@ const StudyPlan: React.FC = () => {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-bold text-[#3e2723] mb-1">Day</label>
+                  <label className="block text-sm font-bold text-ink mb-1">Day</label>
                   <select
                     value={newTaskDay}
                     onChange={(e) => setNewTaskDay(e.target.value)}
@@ -2644,7 +2631,7 @@ const StudyPlan: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-[#3e2723] mb-1">Time</label>
+                  <label className="block text-sm font-bold text-ink mb-1">Time</label>
                   <select
                     value={newTaskHour}
                     onChange={(e) => setNewTaskHour(Number(e.target.value))}
@@ -2661,13 +2648,13 @@ const StudyPlan: React.FC = () => {
 
               <div>
                 <div className="flex justify-between items-center mb-2">
-                  <label className="block text-sm font-bold text-[#3e2723]">Subject</label>
+                  <label className="block text-sm font-bold text-ink">Subject</label>
                   <button
                     onClick={() => {
                       setShowAddModal(false);
                       openSubjectModal();
                     }}
-                    className="text-xs text-[#001d3d] font-bold hover:underline"
+                    className="text-xs text-primary font-bold hover:underline"
                   >
                     + Add Subject
                   </button>
@@ -2678,13 +2665,13 @@ const StudyPlan: React.FC = () => {
                     <button
                       key={sub.name}
                       onClick={() => setSelectedSubject(sub)}
-                      className={`px-3 py-1.5 rounded-full border-2 flex items-center gap-2 transition-all ${selectedSubject?.name === sub.name ? "border-[#3e2723] bg-slate-100" : "border-transparent bg-slate-50"}`}
+                      className={`px-3 py-1.5 rounded-full border-2 flex items-center gap-2 transition-all ${selectedSubject?.name === sub.name ? "border-ink bg-surface" : "border-transparent bg-surface"}`}
                     >
                       <div
                         className="w-3 h-3 rounded-full"
                         style={{ backgroundColor: sub.color }}
                       ></div>
-                      <span className="text-xs font-bold text-[#3e2723]">{sub.name}</span>
+                      <span className="text-xs font-bold text-ink">{sub.name}</span>
                     </button>
                   ))}
                 </div>
@@ -2693,7 +2680,7 @@ const StudyPlan: React.FC = () => {
 
             <button
               onClick={handleAddTask}
-              className="w-full py-4 bg-[#001d3d] text-white rounded-xl font-bold font-display hover:bg-[#002855]"
+              className="w-full py-4 bg-[primary] text-white rounded-xl font-bold font-display hover:bg-[#002855]"
             >
               Add to Schedule
             </button>
@@ -2706,12 +2693,12 @@ const StudyPlan: React.FC = () => {
         <div className="fixed inset-0 bg-black/50 z-[60] flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl p-8 w-full max-w-sm shadow-2xl space-y-6">
             <div className="flex justify-between items-center">
-              <h3 className="text-xl font-bold text-[#3e2723] font-display">
+              <h3 className="text-xl font-bold text-ink font-display">
                 {editingSubjectOldName ? "Edit Subject" : "Add New Subject"}
               </h3>
               <button
                 onClick={() => setShowSubjectModal(false)}
-                className="p-2 hover:bg-slate-100 rounded-full"
+                className="p-2 hover:bg-surface rounded-full"
               >
                 <X size={20} />
               </button>
@@ -2719,7 +2706,7 @@ const StudyPlan: React.FC = () => {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-bold text-[#3e2723] mb-1">Subject Name</label>
+                <label className="block text-sm font-bold text-ink mb-1">Subject Name</label>
                 <input
                   type="text"
                   autoFocus
@@ -2730,7 +2717,7 @@ const StudyPlan: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-[#3e2723] mb-2">Color Tag</label>
+                <label className="block text-sm font-bold text-ink mb-2">Color Tag</label>
                 <div className="flex items-center gap-4">
                   <input
                     type="color"
@@ -2738,14 +2725,14 @@ const StudyPlan: React.FC = () => {
                     onChange={(e) => setSubjectFormColor(e.target.value)}
                     className="w-12 h-12 p-1 rounded-lg cursor-pointer bg-white border"
                   />
-                  <div className="text-sm text-gray-500">Pick a color for the calendar</div>
+                  <div className="text-sm text-ink/70">Pick a color for the calendar</div>
                 </div>
               </div>
             </div>
 
             <button
               onClick={handleSaveSubject}
-              className="w-full py-3 bg-[#001d3d] text-white rounded-xl font-bold font-display hover:bg-[#002855]"
+              className="w-full py-3 bg-[primary] text-white rounded-xl font-bold font-display hover:bg-[#002855]"
             >
               {editingSubjectOldName ? "Update Subject" : "Create Subject"}
             </button>

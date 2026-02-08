@@ -124,8 +124,8 @@ const TeacherParentChat: React.FC = () => {
   return (
     <div className="space-y-6 pb-10">
       <div>
-        <h2 className="text-3xl font-extrabold text-[#3e2723] font-display">Chat with parents</h2>
-        <p className="text-[#3e2723]/70 font-display mt-1">
+        <h2 className="text-3xl font-extrabold text-ink font-display">Chat with parents</h2>
+        <p className="text-ink/70 font-display mt-1">
           Message parents of students in your classes.
         </p>
       </div>
@@ -137,28 +137,28 @@ const TeacherParentChat: React.FC = () => {
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="md:col-span-1 bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-4 space-y-2">
+        <div className="md:col-span-1 bg-white rounded-3xl border border-ink/10 shadow-sm p-4 space-y-2">
           <div className="flex items-center justify-between">
-            <span className="font-bold text-[#001d3d]">Conversations</span>
+            <span className="font-bold text-primary">Conversations</span>
             <button
               type="button"
               onClick={() => setShowNewChat(!showNewChat)}
-              className="flex items-center gap-1 text-sm font-bold text-[#001d3d] hover:underline"
+              className="flex items-center gap-1 text-sm font-bold text-primary hover:underline"
             >
               <UserPlus size={16} /> New
             </button>
           </div>
           {showNewChat && (
-            <div className="space-y-1 pt-2 border-t border-[#3e2723]/10">
+            <div className="space-y-1 pt-2 border-t border-ink/10">
               {parents.length === 0 ? (
-                <p className="text-sm text-[#3e2723]/60">No parents linked to your students yet.</p>
+                <p className="text-sm text-ink/60">No parents linked to your students yet.</p>
               ) : (
                 parents.map((p) => (
                   <button
                     key={p.parentId}
                     type="button"
                     onClick={() => handleStartThread(p.parentId)}
-                    className="w-full text-left rounded-xl border border-[#3e2723]/10 px-3 py-2 text-sm hover:bg-[#f0f2f5]"
+                    className="w-full text-left rounded-xl border border-ink/10 px-3 py-2 text-sm hover:bg-surface"
                   >
                     {p.name}
                   </button>
@@ -167,7 +167,7 @@ const TeacherParentChat: React.FC = () => {
             </div>
           )}
           {isLoadingThreads ? (
-            <div className="flex items-center gap-2 text-[#3e2723]/60 text-sm py-4">
+            <div className="flex items-center gap-2 text-ink/60 text-sm py-4">
               <Loader2 className="animate-spin" size={16} /> Loading...
             </div>
           ) : (
@@ -178,18 +178,14 @@ const TeacherParentChat: React.FC = () => {
                   onClick={() => setSearchParams({ thread: t.id })}
                   className={`rounded-xl px-3 py-2 text-sm transition-colors cursor-pointer flex flex-col gap-2 group ${
                     threadId === t.id
-                      ? "bg-[#001d3d]/10 border border-[#001d3d]/20"
-                      : "border border-transparent hover:bg-[#f0f2f5]"
+                      ? "bg-primary/10 border border-primary/20"
+                      : "border border-transparent hover:bg-surface"
                   }`}
                 >
                   <div className="flex justify-between items-center">
                     <div className="flex-1 min-w-0">
-                      <p className="font-semibold text-[#3e2723] truncate">
-                        {t.parentName ?? "Parent"}
-                      </p>
-                      {t.studentName && (
-                        <p className="text-xs text-[#3e2723]/60">re: {t.studentName}</p>
-                      )}
+                      <p className="font-semibold text-ink truncate">{t.parentName ?? "Parent"}</p>
+                      {t.studentName && <p className="text-xs text-ink/60">re: {t.studentName}</p>}
                     </div>
                     {pendingDeleteThreadId !== t.id ? (
                       <button
@@ -207,7 +203,7 @@ const TeacherParentChat: React.FC = () => {
                   </div>
                   {pendingDeleteThreadId === t.id && (
                     <div
-                      className="flex flex-nowrap items-center gap-1.5 text-[11px] font-semibold text-[#3e2723]/70"
+                      className="flex flex-nowrap items-center gap-1.5 text-[11px] font-semibold text-ink/70"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <span className="shrink-0 rounded-full bg-red-50 text-red-600 px-1.5 py-0.5 whitespace-nowrap">
@@ -230,7 +226,7 @@ const TeacherParentChat: React.FC = () => {
                           e.stopPropagation();
                           setPendingDeleteThreadId(null);
                         }}
-                        className="shrink-0 px-1.5 py-0.5 rounded-full border border-[#3e2723]/20 text-[#3e2723] hover:bg-[#f0f2f5] whitespace-nowrap text-[11px]"
+                        className="shrink-0 px-1.5 py-0.5 rounded-full border border-ink/20 text-ink hover:bg-surface whitespace-nowrap text-[11px]"
                       >
                         Cancel
                       </button>
@@ -242,9 +238,9 @@ const TeacherParentChat: React.FC = () => {
           )}
         </div>
 
-        <div className="md:col-span-2 bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm flex flex-col min-h-[400px]">
+        <div className="md:col-span-2 bg-white rounded-3xl border border-ink/10 shadow-sm flex flex-col min-h-[400px]">
           {!threadId ? (
-            <div className="flex-1 flex items-center justify-center text-[#3e2723]/50 p-8">
+            <div className="flex-1 flex items-center justify-center text-ink/50 p-8">
               <div className="text-center">
                 <MessageCircle size={48} className="mx-auto mb-2 opacity-50" />
                 <p>Select a conversation or start a new chat with a parent.</p>
@@ -252,16 +248,16 @@ const TeacherParentChat: React.FC = () => {
             </div>
           ) : (
             <>
-              <div className="p-4 border-b border-[#3e2723]/10">
-                <p className="font-bold text-[#3e2723]">{currentThread?.parentName ?? "Parent"}</p>
+              <div className="p-4 border-b border-ink/10">
+                <p className="font-bold text-ink">{currentThread?.parentName ?? "Parent"}</p>
                 {currentThread?.studentName && (
-                  <p className="text-sm text-[#3e2723]/60">re: {currentThread.studentName}</p>
+                  <p className="text-sm text-ink/60">re: {currentThread.studentName}</p>
                 )}
               </div>
               <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0">
                 {isLoadingMessages ? (
                   <div className="flex justify-center py-8">
-                    <Loader2 className="animate-spin text-[#3e2723]/40" size={24} />
+                    <Loader2 className="animate-spin text-ink/40" size={24} />
                   </div>
                 ) : (
                   messages.map((msg) => (
@@ -272,8 +268,8 @@ const TeacherParentChat: React.FC = () => {
                       <div
                         className={`max-w-[80%] rounded-2xl px-4 py-2 ${
                           msg.senderId === user?.id
-                            ? "bg-[#001d3d] text-white"
-                            : "bg-[#f0f2f5] text-[#3e2723]"
+                            ? "bg-primary text-white"
+                            : "bg-surface text-ink"
                         }`}
                       >
                         <p className="text-sm whitespace-pre-wrap">{msg.body}</p>
@@ -282,19 +278,19 @@ const TeacherParentChat: React.FC = () => {
                   ))
                 )}
               </div>
-              <form onSubmit={handleSend} className="p-4 border-t border-[#3e2723]/10 flex gap-2">
+              <form onSubmit={handleSend} className="p-4 border-t border-ink/10 flex gap-2">
                 <input
                   type="text"
                   value={newMessage}
                   onChange={(e) => setNewMessage(e.target.value)}
                   placeholder="Type a message..."
-                  className="flex-1 rounded-xl border border-[#3e2723]/20 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/40"
+                  className="flex-1 rounded-xl border border-ink/20 px-4 py-2 focus:outline-none focus:ring-2 focus:ring-primary/40"
                   disabled={isSending}
                 />
                 <button
                   type="submit"
                   disabled={isSending || !newMessage.trim()}
-                  className="rounded-xl bg-[#001d3d] text-white p-2 hover:bg-[#002855] disabled:opacity-50"
+                  className="rounded-xl bg-primary text-white p-2 hover:bg-primary-hover disabled:opacity-50"
                 >
                   <Send size={20} />
                 </button>

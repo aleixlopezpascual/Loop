@@ -22,7 +22,7 @@ import {
   deleteLiveSessionById,
   getLiveSessionsByUser,
 } from "../services/classroomService";
-import { summarizeLiveSession, askLekoText } from "../services/geminiService";
+import { summarizeLiveSession, askLoopText } from "../services/geminiService";
 
 type SpeechRecognitionResultLike = {
   isFinal: boolean;
@@ -60,7 +60,7 @@ const LiveClass: React.FC = () => {
   const [isHistoryLoading, setIsHistoryLoading] = useState(false);
   const [historyError, setHistoryError] = useState("");
   const [transcriptEntries, setTranscriptEntries] = useState<
-    Array<{ role: "student" | "leko"; text: string }>
+    Array<{ role: "student" | "loop"; text: string }>
   >([]);
   const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
   const [confirmDeleteSessionId, setConfirmDeleteSessionId] = useState<string | null>(null);
@@ -160,7 +160,7 @@ const LiveClass: React.FC = () => {
     return Array.from(new Set(candidates));
   };
 
-  const appendTranscript = (role: "student" | "leko", text: string) => {
+  const appendTranscript = (role: "student" | "loop", text: string) => {
     const trimmed = text.trim();
     if (!trimmed) return;
     setTranscriptEntries((prev) => [...prev, { role, text: trimmed }]);
@@ -305,7 +305,7 @@ const LiveClass: React.FC = () => {
           speechConfig: {
             voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } },
           },
-          systemInstruction: `You are Leko, a friendly AI teacher. Be encouraging, clear, and fun. ${missionInstruction} ${missionDetails} ${outlineInstruction}`,
+          systemInstruction: `You are Loop, a friendly AI teacher. Be encouraging, clear, and fun. ${missionInstruction} ${missionDetails} ${outlineInstruction}`,
         },
       };
 
@@ -409,7 +409,7 @@ const LiveClass: React.FC = () => {
                     .join(" ")
                 : "";
               if (textParts) {
-                appendTranscript("leko", textParts);
+                appendTranscript("loop", textParts);
               }
               if (base64Audio && audioContextRef.current) {
                 try {
@@ -536,7 +536,7 @@ const LiveClass: React.FC = () => {
       const endedAt = Date.now();
       const transcriptText = transcriptEntries.length
         ? transcriptEntries
-            .map((entry) => `${entry.role === "student" ? "Student" : "Leko"}: ${entry.text}`)
+            .map((entry) => `${entry.role === "student" ? "Student" : "Loop"}: ${entry.text}`)
             .join("\n")
         : "Transcript unavailable.";
 
@@ -690,7 +690,7 @@ const LiveClass: React.FC = () => {
     setTextInput("");
     setTextLoading(true);
     try {
-      const reply = await askLekoText({
+      const reply = await askLoopText({
         messages: newMessages,
         missionTitle: missionTitle !== "General Class" ? missionTitle : undefined,
         missionSummary: missionSummary || undefined,
@@ -723,7 +723,7 @@ const LiveClass: React.FC = () => {
     const endedAt = Date.now();
     const durationMs = Math.max(0, endedAt - startedAt);
     const transcriptText = textMessages
-      .map((m) => `${m.role === "user" ? "User" : "Leko"}: ${m.text}`)
+      .map((m) => `${m.role === "user" ? "User" : "Loop"}: ${m.text}`)
       .join("\n");
 
     let summary: string | null = null;
@@ -741,7 +741,7 @@ const LiveClass: React.FC = () => {
         userId: user.id,
         classId,
         missionId,
-        topic: missionTitle !== "General Class" ? `${missionTitle} (text)` : "Ask Leko (text)",
+        topic: missionTitle !== "General Class" ? `${missionTitle} (text)` : "Ask Loop (text)",
         durationMs,
         startedAt,
         endedAt,
@@ -800,7 +800,7 @@ const LiveClass: React.FC = () => {
       }
       flushList();
       blocks.push(
-        <p key={`p-${blocks.length}`} className="text-sm text-[#3e2723] whitespace-pre-wrap">
+        <p key={`p-${blocks.length}`} className="text-sm text-ink whitespace-pre-wrap">
           {renderInlineMarkdown(rawLine)}
         </p>
       );
@@ -813,21 +813,21 @@ const LiveClass: React.FC = () => {
   return (
     <div className="flex h-[calc(100vh-120px)] gap-6 p-4 rounded-3xl bg-white overflow-hidden">
       {/* History Sidebar */}
-      <div className="hidden md:flex flex-col w-64 bg-[#f0f2f5] border border-[#3e2723]/10 rounded-2xl overflow-hidden flex-shrink-0">
-        <div className="p-4 bg-[#001d3d]/5 border-b border-[#3e2723]/10">
-          <h3 className="font-bold text-[#3e2723] font-display flex items-center gap-2">
+      <div className="hidden md:flex flex-col w-64 bg-surface border border-ink/10 rounded-2xl overflow-hidden flex-shrink-0">
+        <div className="p-4 bg-primary/5 border-b border-ink/10">
+          <h3 className="font-bold text-ink font-display flex items-center gap-2">
             <Clock size={16} /> Past Classes
           </h3>
         </div>
         <div className="flex-1 overflow-y-auto p-2 space-y-2">
           {isHistoryLoading && (
-            <p className="text-xs text-center text-gray-400 mt-4">Loading sessions...</p>
+            <p className="text-xs text-center text-ink/60 mt-4">Loading sessions...</p>
           )}
           {!isHistoryLoading && historyError && (
             <p className="text-xs text-center text-red-500 mt-4">{historyError}</p>
           )}
           {!isHistoryLoading && !historyError && liveSessions.length === 0 && (
-            <p className="text-xs text-center text-gray-400 mt-4">No previous classes.</p>
+            <p className="text-xs text-center text-ink/60 mt-4">No previous classes.</p>
           )}
           {liveSessions.map((session) => (
             <div
@@ -838,13 +838,13 @@ const LiveClass: React.FC = () => {
               }}
               className={`p-3 bg-white border rounded-lg transition-all group flex justify-between items-center cursor-pointer ${
                 selectedSessionId === session.id
-                  ? "border-[#001d3d]/40 shadow-sm"
-                  : "border-[#3e2723]/5 hover:border-[#001d3d]/20"
+                  ? "border-primary/40 shadow-sm"
+                  : "border-ink/5 hover:border-primary/20"
               }`}
             >
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-[#3e2723] truncate">{session.topic}</p>
-                <div className="flex items-center gap-2 text-[10px] text-[#3e2723]/60">
+                <p className="text-sm font-bold text-ink truncate">{session.topic}</p>
+                <div className="flex items-center gap-2 text-[10px] text-ink/60">
                   <span className="flex items-center gap-1">
                     <Calendar size={10} /> {session.date}
                   </span>
@@ -853,9 +853,7 @@ const LiveClass: React.FC = () => {
                   </span>
                 </div>
                 {session.summary && (
-                  <p className="text-[10px] text-[#3e2723]/50 mt-1 line-clamp-2">
-                    {session.summary}
-                  </p>
+                  <p className="text-[10px] text-ink/50 mt-1 line-clamp-2">{session.summary}</p>
                 )}
               </div>
               <button
@@ -875,14 +873,14 @@ const LiveClass: React.FC = () => {
       </div>
 
       {/* Main Live Class Area */}
-      <div className="flex-1 bg-white rounded-2xl border border-[#3e2723]/10 relative px-6 py-8">
+      <div className="flex-1 bg-white rounded-2xl border border-ink/10 relative px-6 py-8">
         {confirmDeleteSessionId ? (
           <div className="w-full min-w-0 max-w-3xl mx-auto flex flex-col gap-6 text-left">
-            <p className="text-sm font-semibold text-[#3e2723]">
+            <p className="text-sm font-semibold text-ink">
               Are you sure you want to delete this live class? This cannot be undone.
             </p>
             {sessionToConfirmDelete && (
-              <p className="text-base font-bold text-[#3e2723] break-words">
+              <p className="text-base font-bold text-ink break-words">
                 {sessionToConfirmDelete.topic}
               </p>
             )}
@@ -907,7 +905,7 @@ const LiveClass: React.FC = () => {
                 type="button"
                 onClick={handleCancelDelete}
                 disabled={!!isDeletingSessionId}
-                className="px-4 py-2 rounded-xl font-bold text-sm border border-[#3e2723]/20 text-[#3e2723] hover:bg-[#f0f2f5] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="px-4 py-2 rounded-xl font-bold text-sm border border-ink/20 text-ink hover:bg-surface disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 Cancel
               </button>
@@ -917,20 +915,18 @@ const LiveClass: React.FC = () => {
           <div className="w-full min-w-0 max-w-3xl mx-auto flex flex-col gap-6 text-left">
             <button
               onClick={() => navigate("/live")}
-              className="text-sm font-semibold text-[#001d3d] hover:text-[#002855] w-fit"
+              className="text-sm font-semibold text-primary hover:text-primary-hover w-fit"
             >
-              ← Back to Ask Leko
+              ← Back to Ask Loop
             </button>
             {selectedSession ? (
-              <div className="w-full min-w-0 text-left bg-[#f8fafc] border border-[#3e2723]/10 rounded-2xl p-5 space-y-4 overflow-hidden">
+              <div className="w-full min-w-0 text-left bg-surface border border-ink/10 rounded-2xl p-5 space-y-4 overflow-hidden">
                 <div className="flex flex-col gap-1 min-w-0">
-                  <p className="text-[11px] uppercase tracking-wide text-[#3e2723]/60 font-bold">
+                  <p className="text-[11px] uppercase tracking-wide text-ink/60 font-bold">
                     Past Class Details
                   </p>
-                  <p className="text-2xl font-bold text-[#3e2723] break-words">
-                    {selectedSession.topic}
-                  </p>
-                  <div className="flex flex-wrap gap-3 text-xs text-[#3e2723]/60">
+                  <p className="text-2xl font-bold text-ink break-words">{selectedSession.topic}</p>
+                  <div className="flex flex-wrap gap-3 text-xs text-ink/60">
                     {selectedSession.date && (
                       <span className="flex items-center gap-1">
                         <Calendar size={12} /> {selectedSession.date}
@@ -944,20 +940,18 @@ const LiveClass: React.FC = () => {
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs uppercase tracking-wide text-[#3e2723]/60 font-bold">
-                    Summary
-                  </p>
-                  <div className="mt-2 text-sm text-[#3e2723] break-words overflow-hidden">
+                  <p className="text-xs uppercase tracking-wide text-ink/60 font-bold">Summary</p>
+                  <div className="mt-2 text-sm text-ink break-words overflow-hidden">
                     {renderMarkdownBlocks(
                       selectedSession.summary || "Summary not available for this session yet."
                     )}
                   </div>
                 </div>
                 <div className="min-w-0">
-                  <p className="text-xs uppercase tracking-wide text-[#3e2723]/60 font-bold">
+                  <p className="text-xs uppercase tracking-wide text-ink/60 font-bold">
                     Transcript
                   </p>
-                  <div className="mt-2 text-sm text-[#3e2723]/80 max-h-[420px] overflow-y-auto overflow-x-hidden pr-2 break-words">
+                  <div className="mt-2 text-sm text-ink/80 max-h-[420px] overflow-y-auto overflow-x-hidden pr-2 break-words">
                     {renderMarkdownBlocks(
                       selectedSession.transcript || "Transcript not available for this session yet."
                     )}
@@ -965,28 +959,28 @@ const LiveClass: React.FC = () => {
                 </div>
               </div>
             ) : (
-              <div className="bg-[#f8fafc] border border-[#3e2723]/10 rounded-2xl p-5 text-sm text-[#3e2723]/70">
+              <div className="bg-surface border border-ink/10 rounded-2xl p-5 text-sm text-ink/70">
                 We couldn't find that past class. Try selecting another session.
               </div>
             )}
           </div>
         ) : (
           <div className="w-full max-w-3xl mx-auto flex flex-col gap-6">
-            <h2 className="text-2xl md:text-3xl font-extrabold text-[#3e2723] font-display text-center">
-              Ask Leko
+            <h2 className="text-2xl md:text-3xl font-extrabold text-ink font-display text-center">
+              Ask Loop
             </h2>
-            <p className="text-[#3e2723]/70 font-display text-sm text-center">
-              Switch between voice and text to talk with Leko.
+            <p className="text-ink/70 font-display text-sm text-center">
+              Switch between voice and text to talk with Loop.
             </p>
 
-            <div className="flex gap-2 p-1 bg-[#f0f2f5] rounded-xl w-fit mx-auto">
+            <div className="flex gap-2 p-1 bg-surface rounded-xl w-fit mx-auto">
               <button
                 type="button"
                 onClick={() => setMode("voice")}
                 className={`px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition-all ${
                   mode === "voice"
-                    ? "bg-white text-[#001d3d] shadow-sm"
-                    : "text-[#3e2723]/70 hover:text-[#3e2723]"
+                    ? "bg-white text-primary shadow-sm"
+                    : "text-ink/70 hover:text-ink"
                 }`}
               >
                 <Mic size={16} /> Voice
@@ -995,36 +989,32 @@ const LiveClass: React.FC = () => {
                 type="button"
                 onClick={() => setMode("text")}
                 className={`px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 transition-all ${
-                  mode === "text"
-                    ? "bg-white text-[#001d3d] shadow-sm"
-                    : "text-[#3e2723]/70 hover:text-[#3e2723]"
+                  mode === "text" ? "bg-white text-primary shadow-sm" : "text-ink/70 hover:text-ink"
                 }`}
               >
                 <MessageSquare size={16} /> Text
               </button>
             </div>
 
-            <div className="rounded-2xl bg-[#f8fafc] border border-[#3e2723]/10 p-4 w-full">
-              <p className="text-[11px] uppercase tracking-wide text-[#3e2723]/60 font-bold">
-                Mission
-              </p>
-              <p className="text-base font-semibold text-[#3e2723] mt-1">{missionTitle}</p>
+            <div className="rounded-2xl bg-surface border border-ink/10 p-4 w-full">
+              <p className="text-[11px] uppercase tracking-wide text-ink/60 font-bold">Mission</p>
+              <p className="text-base font-semibold text-ink mt-1">{missionTitle}</p>
               {missionSummary && (
-                <p className="text-[#3e2723]/60 font-display text-sm mt-2 line-clamp-3">
+                <p className="text-ink/60 font-display text-sm mt-2 line-clamp-3">
                   {missionSummary}
                 </p>
               )}
             </div>
 
             {mode === "text" ? (
-              <div className="flex flex-col flex-1 min-h-0 border border-[#3e2723]/10 rounded-2xl bg-[#f8fafc] overflow-hidden">
+              <div className="flex flex-col flex-1 min-h-0 border border-ink/10 rounded-2xl bg-surface overflow-hidden">
                 <div
                   ref={textListRef}
                   className="flex-1 overflow-y-auto p-4 space-y-4 min-h-[240px] max-h-[360px]"
                 >
                   {textMessages.length === 0 && (
-                    <p className="text-sm text-[#3e2723]/50 text-center py-6">
-                      Type a question and press Send. Leko will answer using the mission context.
+                    <p className="text-sm text-ink/50 text-center py-6">
+                      Type a question and press Send. Loop will answer using the mission context.
                     </p>
                   )}
                   {textMessages.map((msg, i) => (
@@ -1035,8 +1025,8 @@ const LiveClass: React.FC = () => {
                       <div
                         className={`min-w-0 max-w-[85%] rounded-2xl px-4 py-2.5 text-sm break-words ${
                           msg.role === "user"
-                            ? "bg-[#001d3d] text-white"
-                            : "bg-white border border-[#3e2723]/10 text-[#3e2723]"
+                            ? "bg-primary text-white"
+                            : "bg-white border border-ink/10 text-ink"
                         }`}
                       >
                         <div className="whitespace-pre-wrap break-words overflow-hidden">
@@ -1047,8 +1037,8 @@ const LiveClass: React.FC = () => {
                   ))}
                   {textLoading && (
                     <div className="flex justify-start min-w-0 max-w-[85%]">
-                      <div className="bg-white border border-[#3e2723]/10 rounded-2xl px-4 py-2.5 text-sm text-[#3e2723]/60 flex items-center gap-2 break-words">
-                        <Loader2 size={16} className="animate-spin flex-shrink-0" /> Leko is
+                      <div className="bg-white border border-ink/10 rounded-2xl px-4 py-2.5 text-sm text-ink/60 flex items-center gap-2 break-words">
+                        <Loader2 size={16} className="animate-spin flex-shrink-0" /> Loop is
                         thinking...
                       </div>
                     </div>
@@ -1065,27 +1055,27 @@ const LiveClass: React.FC = () => {
                       type="button"
                       onClick={handleEndTextChat}
                       disabled={textLoading}
-                      className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold text-[#3e2723]/80 hover:bg-[#3e2723]/10 hover:text-[#3e2723] disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-bold text-ink/80 hover:bg-ink/10 hover:text-ink disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       <StopCircle size={16} /> End chat
                     </button>
                   </div>
                 )}
-                <div className="p-4 border-t border-[#3e2723]/10 flex gap-2">
+                <div className="p-4 border-t border-ink/10 flex gap-2">
                   <input
                     type="text"
                     value={textInput}
                     onChange={(e) => setTextInput(e.target.value)}
                     onKeyDown={(e) => e.key === "Enter" && !e.shiftKey && handleSendText()}
-                    placeholder="Ask Leko..."
+                    placeholder="Ask Loop..."
                     disabled={textLoading || isApiKeyMissing}
-                    className="flex-1 rounded-xl border border-[#3e2723]/10 px-4 py-2.5 text-sm text-[#3e2723] placeholder:text-[#3e2723]/40 focus:outline-none focus:ring-2 focus:ring-[#001d3d]/20"
+                    className="flex-1 rounded-xl border border-ink/10 px-4 py-2.5 text-sm text-ink placeholder:text-ink/40 focus:outline-none focus:ring-2 focus:ring-primary/20"
                   />
                   <button
                     type="button"
                     onClick={handleSendText}
                     disabled={!textInput.trim() || textLoading || isApiKeyMissing}
-                    className="bg-[#001d3d] text-white rounded-xl px-4 py-2.5 font-bold text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-[#002855]"
+                    className="bg-primary text-white rounded-xl px-4 py-2.5 font-bold text-sm flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed hover:bg-primary-hover"
                   >
                     <Send size={16} /> Send
                   </button>
@@ -1099,7 +1089,7 @@ const LiveClass: React.FC = () => {
               </div>
             ) : (
               <div className="flex flex-col items-center gap-6 text-center">
-                <p className="text-[#3e2723]/70 font-display text-sm">
+                <p className="text-ink/70 font-display text-sm">
                   {isConnected
                     ? "Conversation active. Listening..."
                     : "Start a real-time voice conversation."}
@@ -1114,10 +1104,10 @@ const LiveClass: React.FC = () => {
                   <div
                     className={`w-72 h-72 md:w-80 md:h-80 rounded-full flex items-center justify-center transition-all duration-300 bg-white shadow-xl overflow-hidden relative border-8 ${
                       isTalking
-                        ? "border-[#3e2723] shadow-[#3e2723]/20"
+                        ? "border-ink shadow-ink/20"
                         : isConnected
-                          ? "border-slate-200"
-                          : "border-slate-100"
+                          ? "border-ink/10"
+                          : "border-ink/5"
                     }`}
                   >
                     <img
@@ -1137,7 +1127,7 @@ const LiveClass: React.FC = () => {
                   </div>
 
                   {isTalking && (
-                    <div className="absolute inset-0 rounded-full border-4 border-[#3e2723]/10 -z-10 scale-125 animate-ping opacity-20 pointer-events-none"></div>
+                    <div className="absolute inset-0 rounded-full border-4 border-ink/10 -z-10 scale-125 animate-ping opacity-20 pointer-events-none"></div>
                   )}
                 </div>
 
@@ -1155,8 +1145,8 @@ const LiveClass: React.FC = () => {
                       disabled={isConnecting || isApiKeyMissing}
                       className={`px-7 py-3 rounded-full text-lg font-bold font-display shadow-lg transition-all flex items-center gap-3 ${
                         isConnecting || isApiKeyMissing
-                          ? "bg-[#3e2723]/20 text-[#3e2723]/60 cursor-not-allowed"
-                          : "bg-[#001d3d] text-white hover:bg-[#002855] hover:scale-105"
+                          ? "bg-ink/20 text-ink/60 cursor-not-allowed"
+                          : "bg-primary text-white hover:bg-primary-hover hover:scale-105"
                       }`}
                     >
                       <Mic size={22} /> {isConnecting ? "Connecting..." : "Start voice"}
@@ -1164,8 +1154,8 @@ const LiveClass: React.FC = () => {
                   )}
 
                   {isConnected && isTalking && (
-                    <p className="text-[#3e2723] font-bold bg-white/80 px-4 py-1 rounded-full text-sm">
-                      Leko's talking
+                    <p className="text-ink font-bold bg-white/80 px-4 py-1 rounded-full text-sm">
+                      Loop's talking
                     </p>
                   )}
                 </div>

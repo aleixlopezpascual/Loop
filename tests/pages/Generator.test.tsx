@@ -6,7 +6,7 @@ import Generator from "../../pages/Generator";
 import { AppContext } from "../../App";
 import { AuthContext } from "../../context/AuthContext";
 import type { AppContextType } from "../../types";
-import { LearningStyle, LekoResponse } from "../../types";
+import { LearningStyle, LoopResponse } from "../../types";
 
 const mockGenerateStudyMaterial = vi.fn();
 vi.mock("../../services/geminiService", () => ({
@@ -39,7 +39,7 @@ const defaultState = {
     level: 1,
     streak: 0,
     challenges: [],
-    pet: { name: "Leko", stage: "BABY", mood: "HAPPY" },
+    pet: { name: "Loop", stage: "BABY", mood: "HAPPY" },
   },
   pomodoro: { timeLeft: 25 * 60, isActive: false, mode: "FOCUS" as const, completedCount: 0 },
 };
@@ -123,7 +123,7 @@ describe("Generator", () => {
   });
 
   it("submit with text calls generateStudyMaterial, setResult, and setIsGenerating", async () => {
-    const apiResult: LekoResponse = {
+    const apiResult: LoopResponse = {
       id: "api-1",
       title: "API Title",
       summary: "Summary",
@@ -188,7 +188,7 @@ describe("Generator", () => {
   });
 
   it("clicking delete on a history item calls deleteStudyGuide when user is logged in and deleteAiResult", async () => {
-    const historyItem: LekoResponse = {
+    const historyItem: LoopResponse = {
       id: "guide-1",
       title: "To Delete",
       summary: "S",

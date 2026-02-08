@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import type { LekoResponse } from "../../types";
+import type { LoopResponse } from "../../types";
 
 const {
   mockFrom,
@@ -77,7 +77,7 @@ import {
   deleteStudyGuide,
 } from "../../services/notebookService";
 
-const sampleGuide: LekoResponse = {
+const sampleGuide: LoopResponse = {
   id: "guide-1",
   title: "Test Guide",
   summary: "Summary",
@@ -108,7 +108,7 @@ describe("notebookService", () => {
       expect(mockOrder).toHaveBeenCalledWith("created_at", { ascending: false });
     });
 
-    it("returns LekoResponse[] from rows content", async () => {
+    it("returns LoopResponse[] from rows content", async () => {
       mockOrder.mockResolvedValueOnce({
         data: [
           { content: sampleGuide },

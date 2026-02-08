@@ -188,16 +188,16 @@ const Settings: React.FC = () => {
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-10">
-      <div className="text-center md:text-left border-b border-[#3e2723]/10 pb-4">
-        <h2 className="text-3xl font-bold text-[#3e2723] font-display">Settings</h2>
-        <p className="text-[#3e2723]/80 mt-1 font-display text-base">
+      <div className="text-center md:text-left border-b border-slate-200 pb-5">
+        <h2 className="text-3xl font-bold text-slate-800 font-display tracking-tight">Settings</h2>
+        <p className="text-slate-600 mt-1.5 font-display text-base">
           {isParent
             ? "Manage your profile and linked children."
             : "Manage your profile and learning preferences."}
         </p>
         {role && (
-          <div className="mt-2 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-[#001d3d]">
-            <Shield size={14} />{" "}
+          <div className="mt-3 inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-600 border border-slate-200 rounded-full px-3 py-1.5 bg-slate-50">
+            <Shield size={13} className="text-primary" />{" "}
             {role === "TEACHER"
               ? "Teacher account"
               : role === "PARENT"
@@ -208,20 +208,20 @@ const Settings: React.FC = () => {
       </div>
 
       {/* 1. Profile Details */}
-      <section className="bg-white rounded-xl shadow-sm border-2 border-[#3e2723] overflow-hidden">
-        <div className="bg-[#efebe9] border-b border-[#3e2723]/10 p-4 flex items-center gap-3">
-          <div className="w-6 h-6 rounded-full bg-[#001d3d] flex items-center justify-center text-white text-xs font-bold font-sans">
+      <section className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+        <div className="bg-gradient-to-r from-slate-50 to-blue-50/70 border-b border-slate-100 p-4 flex items-center gap-3">
+          <div className="w-7 h-7 rounded-full bg-primary/90 flex items-center justify-center text-white text-xs font-bold font-sans shadow-sm">
             1
           </div>
-          <h3 className="text-lg font-semibold text-[#001d3d] font-display">Profile Details</h3>
+          <h3 className="text-lg font-semibold text-slate-800 font-display">Profile Details</h3>
         </div>
 
         <div className="p-6">
           {isParent ? (
             <form onSubmit={handleParentProfileSave} className="flex flex-col gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5 font-sans">
-                  Full Name <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5 font-sans">
+                  Full Name <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -229,12 +229,12 @@ const Settings: React.FC = () => {
                   value={parentName}
                   onChange={(e) => setParentName(e.target.value)}
                   placeholder={profile?.name ?? "Enter your full name"}
-                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
+                  className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none text-sm font-sans transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5 font-sans">
-                  Email Address <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5 font-sans">
+                  Email Address <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="email"
@@ -242,11 +242,11 @@ const Settings: React.FC = () => {
                   value={parentEmail}
                   onChange={(e) => setParentEmail(e.target.value)}
                   placeholder={profile?.email ?? "name@example.com"}
-                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
+                  className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none text-sm font-sans transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5 font-sans">
+                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5 font-sans">
                   New password
                 </label>
                 <input
@@ -254,11 +254,11 @@ const Settings: React.FC = () => {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Leave blank to keep current password"
-                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
+                  className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none text-sm font-sans transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5 font-sans">
+                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5 font-sans">
                   Confirm new password
                 </label>
                 <input
@@ -266,11 +266,13 @@ const Settings: React.FC = () => {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm new password"
-                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
+                  className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none text-sm font-sans transition-colors"
                 />
               </div>
-              {profileError && <p className="text-sm text-red-600 font-sans">{profileError}</p>}
-              {profileSuccess && <p className="text-sm text-green-600 font-sans">Profile saved.</p>}
+              {profileError && <p className="text-sm text-rose-600 font-sans">{profileError}</p>}
+              {profileSuccess && (
+                <p className="text-sm text-emerald-600 font-sans">Profile saved.</p>
+              )}
               <div className="flex flex-col gap-1">
                 <div
                   className="block w-full"
@@ -279,7 +281,7 @@ const Settings: React.FC = () => {
                   <button
                     type="submit"
                     disabled={profileSaving || isParentDemo}
-                    className="w-full px-6 py-2.5 rounded-lg bg-[#001d3d] text-white font-semibold text-sm font-sans hover:bg-[#001d3d]/90 disabled:opacity-60 flex items-center justify-center gap-2"
+                    className="w-full px-6 py-3 rounded-xl bg-primary text-white font-semibold text-sm font-sans hover:bg-primary/90 disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm transition-all"
                   >
                     {profileSaving ? (
                       <>
@@ -291,15 +293,15 @@ const Settings: React.FC = () => {
                   </button>
                 </div>
                 {isParentDemo && (
-                  <p className="text-sm text-[#3e2723]/70 font-sans">Disabled for demo accounts</p>
+                  <p className="text-sm text-slate-500 font-sans">Disabled for demo accounts</p>
                 )}
               </div>
             </form>
           ) : (
             <form onSubmit={handleTeacherStudentProfileSave} className="flex flex-col gap-4">
               <div>
-                <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5 font-sans">
-                  Full Name <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5 font-sans">
+                  Full Name <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -307,12 +309,12 @@ const Settings: React.FC = () => {
                   value={state.userProfile.name}
                   onChange={handleNameChange}
                   placeholder={profile?.name ?? "Enter your full name"}
-                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
+                  className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none text-sm font-sans transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5 font-sans">
-                  Email Address <span className="text-red-500">*</span>
+                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5 font-sans">
+                  Email Address <span className="text-rose-500">*</span>
                 </label>
                 <input
                   type="email"
@@ -320,11 +322,11 @@ const Settings: React.FC = () => {
                   value={state.userProfile.email}
                   onChange={handleEmailChange}
                   placeholder={profile?.email ?? "name@example.com"}
-                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
+                  className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none text-sm font-sans transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5 font-sans">
+                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5 font-sans">
                   New password
                 </label>
                 <input
@@ -332,11 +334,11 @@ const Settings: React.FC = () => {
                   value={newPassword}
                   onChange={(e) => setNewPassword(e.target.value)}
                   placeholder="Leave blank to keep current password"
-                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
+                  className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none text-sm font-sans transition-colors"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1.5 font-sans">
+                <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1.5 font-sans">
                   Confirm new password
                 </label>
                 <input
@@ -344,11 +346,13 @@ const Settings: React.FC = () => {
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="Confirm new password"
-                  className="w-full p-3 rounded-lg border border-[#3e2723]/20 focus:border-[#001d3d] focus:ring-1 focus:ring-[#001d3d] focus:outline-none bg-white text-[#3e2723] text-sm font-sans"
+                  className="w-full p-3 rounded-xl border border-slate-200 bg-slate-50/50 text-slate-800 placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none text-sm font-sans transition-colors"
                 />
               </div>
-              {profileError && <p className="text-sm text-red-600 font-sans">{profileError}</p>}
-              {profileSuccess && <p className="text-sm text-green-600 font-sans">Profile saved.</p>}
+              {profileError && <p className="text-sm text-rose-600 font-sans">{profileError}</p>}
+              {profileSuccess && (
+                <p className="text-sm text-emerald-600 font-sans">Profile saved.</p>
+              )}
               <div className="flex flex-col gap-1">
                 <div
                   className="block w-full"
@@ -357,7 +361,7 @@ const Settings: React.FC = () => {
                   <button
                     type="submit"
                     disabled={profileSaving || isTeacherDemo}
-                    className="w-full px-6 py-2.5 rounded-lg bg-[#001d3d] text-white font-semibold text-sm font-sans hover:bg-[#001d3d]/90 disabled:opacity-60 flex items-center justify-center gap-2"
+                    className="w-full px-6 py-3 rounded-xl bg-primary text-white font-semibold text-sm font-sans hover:bg-primary/90 disabled:opacity-50 flex items-center justify-center gap-2 shadow-sm transition-all"
                   >
                     {profileSaving ? (
                       <>
@@ -369,7 +373,7 @@ const Settings: React.FC = () => {
                   </button>
                 </div>
                 {isTeacherDemo && (
-                  <p className="text-sm text-[#3e2723]/70 font-sans">Disabled for demo accounts</p>
+                  <p className="text-sm text-slate-500 font-sans">Disabled for demo accounts</p>
                 )}
               </div>
             </form>
@@ -379,27 +383,27 @@ const Settings: React.FC = () => {
 
       {/* 2. Children details (parent only) */}
       {isParent && (
-        <section className="bg-white rounded-xl shadow-sm border-2 border-[#3e2723] overflow-hidden">
-          <div className="bg-[#efebe9] border-b border-[#3e2723]/10 p-4 flex items-center gap-3">
-            <div className="w-6 h-6 rounded-full bg-[#001d3d] flex items-center justify-center text-white text-xs font-bold font-sans">
+        <section className="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+          <div className="bg-gradient-to-r from-slate-50 to-blue-50/70 border-b border-slate-100 p-4 flex items-center gap-3">
+            <div className="w-7 h-7 rounded-full bg-primary/90 flex items-center justify-center text-white text-xs font-bold font-sans shadow-sm">
               2
             </div>
-            <h3 className="text-lg font-semibold text-[#001d3d] font-display">Children details</h3>
+            <h3 className="text-lg font-semibold text-slate-800 font-display">Children details</h3>
           </div>
           <div className="p-6">
             {childrenLoading ? (
-              <div className="flex items-center gap-2 text-[#3e2723]/70 font-sans">
+              <div className="flex items-center gap-2 text-slate-600 font-sans">
                 <Loader2 size={18} className="animate-spin" /> Loading children…
               </div>
             ) : childrenError ? (
-              <p className="text-sm text-red-600 font-sans">{childrenError}</p>
+              <p className="text-sm text-rose-600 font-sans">{childrenError}</p>
             ) : children.length === 0 ? (
               <div className="text-center py-4">
-                <p className="text-sm text-[#3e2723]/70 font-sans mb-3">No children linked yet.</p>
+                <p className="text-sm text-slate-600 font-sans mb-3">No children linked yet.</p>
                 <button
                   type="button"
                   onClick={() => navigate("/parent")}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#001d3d] text-white text-sm font-semibold font-sans hover:bg-[#001d3d]/90"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white text-sm font-semibold font-sans hover:bg-primary/90 shadow-sm transition-all"
                 >
                   <UserPlus size={18} /> Add a child
                 </button>
@@ -409,56 +413,56 @@ const Settings: React.FC = () => {
                 {children.map((child) => (
                   <li
                     key={child.userId}
-                    className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-lg border border-[#3e2723]/10 bg-[#fafafa]"
+                    className="flex flex-col sm:flex-row sm:items-center gap-3 p-4 rounded-xl border border-slate-200 bg-slate-50/50"
                   >
                     <div className="flex-1 min-w-0">
                       {editingChildId === child.userId ? (
                         <div className="space-y-3">
                           <div>
-                            <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1 font-sans">
+                            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1 font-sans">
                               Name
                             </label>
                             <input
                               type="text"
                               value={editingChildName}
                               onChange={(e) => setEditingChildName(e.target.value)}
-                              className="w-full p-2 rounded-lg border border-[#3e2723]/20 text-sm font-sans"
+                              className="w-full p-2 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm font-sans focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                               placeholder="Display name"
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1 font-sans">
+                            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1 font-sans">
                               Email
                             </label>
                             <input
                               type="email"
                               value={editingChildEmail}
                               onChange={(e) => setEditingChildEmail(e.target.value)}
-                              className="w-full p-2 rounded-lg border border-[#3e2723]/20 text-sm font-sans"
+                              className="w-full p-2 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm font-sans focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                               placeholder="child@example.com"
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1 font-sans">
+                            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1 font-sans">
                               New password
                             </label>
                             <input
                               type="password"
                               value={editingChildPassword}
                               onChange={(e) => setEditingChildPassword(e.target.value)}
-                              className="w-full p-2 rounded-lg border border-[#3e2723]/20 text-sm font-sans"
+                              className="w-full p-2 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm font-sans focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                               placeholder="Leave blank to keep current"
                             />
                           </div>
                           <div>
-                            <label className="block text-xs font-bold text-[#3e2723] uppercase tracking-wide mb-1 font-sans">
+                            <label className="block text-xs font-semibold text-slate-600 uppercase tracking-wide mb-1 font-sans">
                               Confirm new password
                             </label>
                             <input
                               type="password"
                               value={editingChildPasswordConfirm}
                               onChange={(e) => setEditingChildPasswordConfirm(e.target.value)}
-                              className="w-full p-2 rounded-lg border border-[#3e2723]/20 text-sm font-sans"
+                              className="w-full p-2 rounded-xl border border-slate-200 bg-white text-slate-800 text-sm font-sans focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
                               placeholder="Confirm new password"
                             />
                           </div>
@@ -472,7 +476,7 @@ const Settings: React.FC = () => {
                                   type="button"
                                   onClick={() => saveChild(child)}
                                   disabled={childSaving || isParentDemo}
-                                  className="px-3 py-1.5 rounded-lg bg-[#001d3d] text-white text-sm font-sans hover:bg-[#001d3d]/90 disabled:opacity-60 flex items-center gap-1"
+                                  className="px-3 py-1.5 rounded-xl bg-primary text-white text-sm font-sans hover:bg-primary/90 disabled:opacity-50 flex items-center gap-1 shadow-sm"
                                 >
                                   {childSaving ? (
                                     <Loader2 size={14} className="animate-spin" />
@@ -484,13 +488,13 @@ const Settings: React.FC = () => {
                                 type="button"
                                 onClick={cancelEditChild}
                                 disabled={childSaving}
-                                className="px-3 py-1.5 rounded-lg border border-[#3e2723]/20 text-sm font-sans hover:bg-[#3e2723]/5 disabled:opacity-60"
+                                className="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-600 text-sm font-sans hover:bg-slate-50 disabled:opacity-60 transition-colors"
                               >
                                 Cancel
                               </button>
                             </div>
                             {isParentDemo && (
-                              <p className="text-sm text-[#3e2723]/70 font-sans">
+                              <p className="text-sm text-slate-500 font-sans">
                                 Disabled for demo accounts
                               </p>
                             )}
@@ -498,12 +502,12 @@ const Settings: React.FC = () => {
                         </div>
                       ) : (
                         <>
-                          <p className="font-semibold text-[#3e2723] font-sans">{child.name}</p>
-                          <p className="text-sm text-[#3e2723]/70 font-sans">{child.email}</p>
+                          <p className="font-semibold text-slate-800 font-sans">{child.name}</p>
+                          <p className="text-sm text-slate-600 font-sans">{child.email}</p>
                           <button
                             type="button"
                             onClick={() => startEditChild(child)}
-                            className="mt-1 text-xs font-semibold text-[#001d3d] hover:underline font-sans"
+                            className="mt-1 text-xs font-semibold text-primary hover:underline font-sans"
                           >
                             Change name, email or password
                           </button>
@@ -513,7 +517,7 @@ const Settings: React.FC = () => {
                   </li>
                 ))}
                 {childSaveError && (
-                  <p className="text-sm text-red-600 font-sans">{childSaveError}</p>
+                  <p className="text-sm text-rose-600 font-sans">{childSaveError}</p>
                 )}
               </ul>
             )}

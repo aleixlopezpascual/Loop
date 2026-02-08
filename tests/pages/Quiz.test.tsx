@@ -5,7 +5,7 @@ import { MemoryRouter, Routes, Route } from "react-router-dom";
 import Quiz from "../../pages/Quiz";
 import { AppContext } from "../../App";
 import type { AppContextType } from "../../types";
-import { LearningStyle, LekoResponse } from "../../types";
+import { LearningStyle, LoopResponse } from "../../types";
 
 const mockExplainQuizResults = vi.fn();
 vi.mock("../../services/geminiService", () => ({
@@ -15,7 +15,7 @@ vi.mock("../../services/geminiService", () => ({
 const defaultState = {
   userProfile: { name: "", email: "", avatar: null, age: 13 },
   learningStyle: LearningStyle.VISUAL,
-  currentResult: null as LekoResponse | null,
+  currentResult: null as LoopResponse | null,
   isGenerating: false,
   activeMission: null,
   aiHistory: [],
@@ -60,7 +60,7 @@ const mockContextValue = {
   switchPomodoroMode: vi.fn(),
 };
 
-const quizResult: LekoResponse = {
+const quizResult: LoopResponse = {
   id: "quiz-result-1",
   title: "Geography Quiz",
   summary: "A short summary.",
@@ -116,7 +116,7 @@ describe("Quiz", () => {
   });
 
   it("shows No Quiz Generated when quiz is empty", () => {
-    const noQuizResult: LekoResponse = {
+    const noQuizResult: LoopResponse = {
       ...quizResult,
       quiz: [],
     };

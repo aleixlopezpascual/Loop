@@ -109,7 +109,7 @@ const Generator: React.FC = () => {
       navigate("/toolkit");
     } catch (error) {
       alert(
-        error instanceof Error ? error.message : "Something went wrong with Leko! Please try again."
+        error instanceof Error ? error.message : "Something went wrong with Loop! Please try again."
       );
     } finally {
       setIsGenerating(false);
@@ -119,20 +119,20 @@ const Generator: React.FC = () => {
   return (
     <div className="flex gap-8 items-start min-h-[80vh]">
       {/* History Sidebar */}
-      <div className="hidden lg:flex flex-col w-64 bg-white border border-[#3e2723]/10 rounded-2xl overflow-hidden flex-shrink-0 h-[600px]">
-        <div className="p-4 bg-[#f0f2f5] border-b border-[#3e2723]/10">
-          <h3 className="font-bold text-[#3e2723] font-display flex items-center gap-2">
+      <div className="hidden lg:flex flex-col w-64 bg-white border border-ink/10 rounded-2xl overflow-hidden flex-shrink-0 h-[600px]">
+        <div className="p-4 bg-surface border-b border-ink/10">
+          <h3 className="font-bold text-ink font-display flex items-center gap-2">
             <History size={16} /> Generation History
           </h3>
         </div>
         <div className="flex-1 overflow-y-auto p-2 space-y-2">
           {aiHistory.length === 0 && (
-            <p className="text-xs text-center text-gray-400 mt-4">No history yet.</p>
+            <p className="text-xs text-center text-ink/60 mt-4">No history yet.</p>
           )}
           {aiHistory.map((item) => (
             <div
               key={item.id}
-              className="p-3 bg-white border border-[#3e2723]/5 rounded-lg hover:border-[#001d3d]/20 transition-all group flex justify-between items-center"
+              className="p-3 bg-white border border-ink/5 rounded-lg hover:border-primary/20 transition-all group flex justify-between items-center"
             >
               <div
                 className="min-w-0 flex-1 cursor-pointer"
@@ -141,8 +141,8 @@ const Generator: React.FC = () => {
                   navigate("/toolkit");
                 }}
               >
-                <p className="text-sm font-bold text-[#3e2723] truncate">{item.title}</p>
-                <p className="text-[10px] text-[#3e2723]/60">
+                <p className="text-sm font-bold text-ink truncate">{item.title}</p>
+                <p className="text-[10px] text-ink/60">
                   {new Date(item.timestamp).toLocaleDateString()}
                 </p>
               </div>
@@ -163,29 +163,29 @@ const Generator: React.FC = () => {
         </div>
       </div>
 
-      <div className="flex-1 max-w-3xl mx-auto space-y-8 bg-white p-8 rounded-3xl border-2 border-[#3e2723]/10 shadow-sm">
+      <div className="flex-1 max-w-3xl mx-auto space-y-8 bg-white p-8 rounded-3xl border-2 border-ink/10 shadow-sm">
         <div className="text-center">
-          <h2 className="text-4xl font-extrabold text-[#3e2723] font-display">
-            <span className="text-[#001d3d]">Create</span> New Outline
+          <h2 className="text-4xl font-extrabold text-ink font-display">
+            <span className="text-primary">Create</span> New Outline
           </h2>
-          <p className="text-[#3e2723]/60 mt-2 font-display text-lg">
+          <p className="text-ink/60 mt-2 font-display text-lg">
             Paste notes, a URL, or scan your notebook.
           </p>
         </div>
 
-        <div className="bg-[#f0f2f5] p-6 rounded-2xl border border-[#3e2723]/10 space-y-8">
+        <div className="bg-surface p-6 rounded-2xl border border-ink/10 space-y-8">
           {/* URL Input */}
           <div>
-            <label className="block text-lg font-bold text-[#3e2723] mb-2 font-display">
+            <label className="block text-lg font-bold text-ink mb-2 font-display">
               Paste URL (Article/Wiki)
             </label>
             <div className="relative">
               <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <LinkIcon size={20} className="text-[#3e2723]/40" />
+                <LinkIcon size={20} className="text-ink/40" />
               </div>
               <input
                 type="url"
-                className="w-full pl-10 p-4 rounded-xl border border-[#3e2723]/20 focus:ring-2 focus:ring-[#001d3d] focus:border-transparent bg-white transition-all text-[#3e2723] placeholder-[#3e2723]/30 font-medium"
+                className="w-full pl-10 p-4 rounded-xl border border-ink/20 focus:ring-2 focus:ring-primary focus:border-transparent bg-white transition-all text-ink placeholder-ink/30 font-medium"
                 placeholder="https://en.wikipedia.org/wiki/Volcano"
                 value={urlInput}
                 onChange={(e) => setUrlInput(e.target.value)}
@@ -195,20 +195,20 @@ const Generator: React.FC = () => {
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[#3e2723]/10"></div>
+              <div className="w-full border-t border-ink/10"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-[#f0f2f5] text-[#3e2723]/60 font-display font-bold">OR</span>
+              <span className="px-2 bg-surface text-ink/60 font-display font-bold">OR</span>
             </div>
           </div>
 
           {/* Text Area */}
           <div>
-            <label className="block text-lg font-bold text-[#3e2723] mb-2 font-display">
+            <label className="block text-lg font-bold text-ink mb-2 font-display">
               Paste Text or Notes
             </label>
             <textarea
-              className="w-full h-32 p-4 rounded-xl border border-[#3e2723]/20 focus:ring-2 focus:ring-[#001d3d] focus:border-transparent resize-none bg-white transition-all text-[#3e2723] placeholder-[#3e2723]/30 font-medium"
+              className="w-full h-32 p-4 rounded-xl border border-ink/20 focus:ring-2 focus:ring-primary focus:border-transparent resize-none bg-white transition-all text-ink placeholder-ink/30 font-medium"
               placeholder="Paste lecture notes, articles, or topics here..."
               value={textInput}
               onChange={(e) => setTextInput(e.target.value)}
@@ -217,16 +217,16 @@ const Generator: React.FC = () => {
 
           <div className="relative">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-[#3e2723]/10"></div>
+              <div className="w-full border-t border-ink/10"></div>
             </div>
             <div className="relative flex justify-center text-sm">
-              <span className="px-2 bg-[#f0f2f5] text-[#3e2723]/60 font-display font-bold">OR</span>
+              <span className="px-2 bg-surface text-ink/60 font-display font-bold">OR</span>
             </div>
           </div>
 
           {/* File Upload / Camera */}
           <div>
-            <label className="block text-lg font-bold text-[#3e2723] mb-2 font-display">
+            <label className="block text-lg font-bold text-ink mb-2 font-display">
               Upload or Scan Notebook
             </label>
 
@@ -234,14 +234,12 @@ const Generator: React.FC = () => {
               {/* Upload File */}
               <div
                 onClick={() => fileInputRef.current?.click()}
-                className="bg-white border-2 border-dashed border-[#3e2723]/20 rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-[#001d3d] transition-colors group"
+                className="bg-white border-2 border-dashed border-ink/20 rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-primary transition-colors group"
               >
-                <div className="p-3 bg-[#001d3d]/5 rounded-full text-[#001d3d] mb-3 group-hover:scale-110 transition-transform">
+                <div className="p-3 bg-primary/5 rounded-full text-primary mb-3 group-hover:scale-110 transition-transform">
                   <Upload size={24} />
                 </div>
-                <p className="text-[#3e2723] font-bold font-display text-sm">
-                  Upload photo or video
-                </p>
+                <p className="text-ink font-bold font-display text-sm">Upload photo or video</p>
                 <input
                   type="file"
                   accept="image/*,video/mp4,video/webm"
@@ -254,12 +252,12 @@ const Generator: React.FC = () => {
               {/* Camera Scan */}
               <div
                 onClick={() => cameraInputRef.current?.click()}
-                className="bg-white border-2 border-dashed border-[#3e2723]/20 rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-[#001d3d] transition-colors group"
+                className="bg-white border-2 border-dashed border-ink/20 rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer hover:border-primary transition-colors group"
               >
-                <div className="p-3 bg-[#001d3d]/5 rounded-full text-[#001d3d] mb-3 group-hover:scale-110 transition-transform">
+                <div className="p-3 bg-primary/5 rounded-full text-primary mb-3 group-hover:scale-110 transition-transform">
                   <Camera size={24} />
                 </div>
-                <p className="text-[#3e2723] font-bold font-display text-sm">Scan with Camera</p>
+                <p className="text-ink font-bold font-display text-sm">Scan with Camera</p>
                 <input
                   type="file"
                   accept="image/*"
@@ -272,7 +270,7 @@ const Generator: React.FC = () => {
             </div>
 
             {previewUrl && selectedFile?.type.startsWith("video/") && (
-              <div className="mt-4 relative w-full h-48 bg-white rounded-xl border border-[#3e2723]/10 p-2">
+              <div className="mt-4 relative w-full h-48 bg-white rounded-xl border border-ink/10 p-2">
                 <video
                   src={previewUrl}
                   controls
@@ -294,7 +292,7 @@ const Generator: React.FC = () => {
               </div>
             )}
             {previewUrl && selectedFile && !selectedFile.type.startsWith("video/") && (
-              <div className="mt-4 relative w-full h-48 bg-white rounded-xl border border-[#3e2723]/10 p-2">
+              <div className="mt-4 relative w-full h-48 bg-white rounded-xl border border-ink/10 p-2">
                 <img
                   src={previewUrl}
                   alt="Preview"
@@ -320,13 +318,13 @@ const Generator: React.FC = () => {
             disabled={state.isGenerating || (!textInput && !selectedFile && !urlInput)}
             className={`w-full py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-2 transition-all font-display ${
               state.isGenerating || (!textInput && !selectedFile && !urlInput)
-                ? "bg-[#3e2723]/10 text-[#3e2723]/50 cursor-not-allowed"
-                : "bg-[#001d3d] hover:bg-[#002855] text-white shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+                ? "bg-ink/10 text-ink/50 cursor-not-allowed"
+                : "bg-primary hover:bg-primary-hover text-white shadow-lg hover:shadow-xl transform hover:-translate-y-1"
             }`}
           >
             {state.isGenerating ? (
               <>
-                <Loader2 className="animate-spin" /> Leko is thinking...
+                <Loader2 className="animate-spin" /> Loop is thinking...
               </>
             ) : (
               <>

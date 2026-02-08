@@ -735,7 +735,7 @@ const SmartNotebook: React.FC = () => {
       navigate("/toolkit");
     } catch (error) {
       alert(
-        error instanceof Error ? error.message : "Something went wrong with Leko! Please try again."
+        error instanceof Error ? error.message : "Something went wrong with Loop! Please try again."
       );
     } finally {
       setIsGenerating(false);
@@ -773,25 +773,25 @@ const SmartNotebook: React.FC = () => {
         <div className="flex items-center gap-4 bg-white p-2 rounded-2xl w-fit shadow-sm mx-auto md:mx-0">
           <button
             onClick={() => setActiveTab("PERSONAL")}
-            className={`flex items-center gap-2 px-6 py-2 rounded-xl font-bold transition-all ${activeTab === "PERSONAL" ? "bg-blue-600 text-white shadow-md" : "text-[#3e2723]/60 hover:bg-slate-50"}`}
+            className={`flex items-center gap-2 px-6 py-2 rounded-xl font-bold transition-all ${activeTab === "PERSONAL" ? "bg-blue-600 text-white shadow-md" : "text-ink/60 hover:bg-surface"}`}
           >
             <PenTool size={18} /> My Notes
           </button>
           <button
             onClick={() => setActiveTab("COMMUNITY")}
-            className={`flex items-center gap-2 px-6 py-2 rounded-xl font-bold transition-all ${activeTab === "COMMUNITY" ? "bg-blue-600 text-white shadow-md" : "text-[#3e2723]/60 hover:bg-slate-50"}`}
+            className={`flex items-center gap-2 px-6 py-2 rounded-xl font-bold transition-all ${activeTab === "COMMUNITY" ? "bg-blue-600 text-white shadow-md" : "text-ink/60 hover:bg-surface"}`}
           >
             <Users size={18} /> Community
           </button>
         </div>
       )}
 
-      <div className="flex flex-1 gap-6 p-4 rounded-3xl bg-white text-[#3e2723] overflow-hidden">
+      <div className="flex flex-1 gap-6 p-4 rounded-3xl bg-white text-ink overflow-hidden">
         {/* Desktop Sidebar (Only for students, Personal tab) */}
         {showPersonalView && (
-          <div className="hidden md:flex flex-col w-64 bg-[#f0f2f5] border border-[#3e2723]/10 rounded-2xl overflow-hidden flex-shrink-0">
-            <div className="p-4 bg-[#001d3d]/5 border-b border-[#3e2723]/10 flex justify-between items-center">
-              <h3 className="font-bold text-[#3e2723] font-display flex items-center gap-2">
+          <div className="hidden md:flex flex-col w-64 bg-surface border border-ink/10 rounded-2xl overflow-hidden flex-shrink-0">
+            <div className="p-4 bg-primary/5 border-b border-ink/10 flex justify-between items-center">
+              <h3 className="font-bold text-ink font-display flex items-center gap-2">
                 <Clock size={16} /> History
               </h3>
               <button
@@ -801,7 +801,7 @@ const SmartNotebook: React.FC = () => {
                   setNoteContent("");
                   setAttachments([]);
                 }}
-                className="p-1 hover:bg-[#3e2723]/10 rounded"
+                className="p-1 hover:bg-ink/10 rounded"
               >
                 <Plus size={16} />
               </button>
@@ -815,10 +815,10 @@ const SmartNotebook: React.FC = () => {
                 >
                   <div className="flex justify-between items-center">
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-bold text-[#3e2723] group-hover:text-[#001d3d] truncate">
+                      <p className="text-sm font-bold text-ink group-hover:text-primary truncate">
                         {note.title}
                       </p>
-                      <p className="text-xs text-[#3e2723]/60">{note.date}</p>
+                      <p className="text-xs text-ink/60">{note.date}</p>
                     </div>
                     {pendingDeleteNoteId !== note.id ? (
                       <button
@@ -836,7 +836,7 @@ const SmartNotebook: React.FC = () => {
                   </div>
                   {pendingDeleteNoteId === note.id && (
                     <div
-                      className="flex flex-nowrap items-center gap-1.5 text-[11px] font-semibold text-[#3e2723]/70 mr-3"
+                      className="flex flex-nowrap items-center gap-1.5 text-[11px] font-semibold text-ink/70 mr-3"
                       onClick={(e) => e.stopPropagation()}
                     >
                       <span className="shrink-0 rounded-full bg-red-50 text-red-600 px-1.5 py-0.5 whitespace-nowrap">
@@ -859,7 +859,7 @@ const SmartNotebook: React.FC = () => {
                           e.stopPropagation();
                           setPendingDeleteNoteId(null);
                         }}
-                        className="shrink-0 px-1.5 py-0.5 rounded-full border border-[#3e2723]/20 text-[#3e2723] hover:bg-[#f0f2f5] whitespace-nowrap text-[11px]"
+                        className="shrink-0 px-1.5 py-0.5 rounded-full border border-ink/20 text-ink hover:bg-surface whitespace-nowrap text-[11px]"
                       >
                         Cancel
                       </button>
@@ -875,11 +875,11 @@ const SmartNotebook: React.FC = () => {
         {showMobileHistory && showPersonalView && (
           <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-end md:hidden">
             <div className="w-80 h-full bg-white shadow-2xl p-4 animate-fade-in flex flex-col">
-              <div className="flex justify-between items-center mb-6 border-b border-[#3e2723]/10 pb-4">
-                <h3 className="font-bold text-lg font-display text-[#3e2723]">My Notes</h3>
+              <div className="flex justify-between items-center mb-6 border-b border-ink/10 pb-4">
+                <h3 className="font-bold text-lg font-display text-ink">My Notes</h3>
                 <button
                   onClick={() => setShowMobileHistory(false)}
-                  className="p-2 hover:bg-slate-100 rounded-full"
+                  className="p-2 hover:bg-surface-alt rounded-full"
                 >
                   <X size={24} />
                 </button>
@@ -892,7 +892,7 @@ const SmartNotebook: React.FC = () => {
                   setAttachments([]);
                   setShowMobileHistory(false);
                 }}
-                className="w-full py-3 bg-[#001d3d] text-white rounded-xl mb-4 font-bold flex items-center justify-center gap-2"
+                className="w-full py-3 bg-primary text-white rounded-xl mb-4 font-bold flex items-center justify-center gap-2"
               >
                 <Plus size={18} /> New Note
               </button>
@@ -901,12 +901,12 @@ const SmartNotebook: React.FC = () => {
                   <div
                     key={note.id}
                     onClick={() => loadNote(note)}
-                    className="p-3 bg-slate-50 rounded-lg cursor-pointer flex flex-col gap-2"
+                    className="p-3 bg-surface rounded-lg cursor-pointer flex flex-col gap-2"
                   >
                     <div className="flex justify-between items-center">
                       <div className="flex-1 min-w-0">
-                        <p className="text-sm font-bold text-[#3e2723] truncate">{note.title}</p>
-                        <p className="text-xs text-[#3e2723]/60">{note.date}</p>
+                        <p className="text-sm font-bold text-ink truncate">{note.title}</p>
+                        <p className="text-xs text-ink/60">{note.date}</p>
                       </div>
                       {pendingDeleteNoteId !== note.id ? (
                         <button
@@ -924,7 +924,7 @@ const SmartNotebook: React.FC = () => {
                     </div>
                     {pendingDeleteNoteId === note.id && (
                       <div
-                        className="flex flex-nowrap items-center gap-1.5 text-[11px] font-semibold text-[#3e2723]/70 mr-3"
+                        className="flex flex-nowrap items-center gap-1.5 text-[11px] font-semibold text-ink/70 mr-3"
                         onClick={(e) => e.stopPropagation()}
                       >
                         <span className="shrink-0 rounded-full bg-red-50 text-red-600 px-1.5 py-0.5 whitespace-nowrap">
@@ -947,7 +947,7 @@ const SmartNotebook: React.FC = () => {
                             e.stopPropagation();
                             setPendingDeleteNoteId(null);
                           }}
-                          className="shrink-0 px-1.5 py-0.5 rounded-full border border-[#3e2723]/20 text-[#3e2723] hover:bg-[#f0f2f5] whitespace-nowrap text-[11px]"
+                          className="shrink-0 px-1.5 py-0.5 rounded-full border border-ink/20 text-ink hover:bg-surface whitespace-nowrap text-[11px]"
                         >
                           Cancel
                         </button>
@@ -968,10 +968,10 @@ const SmartNotebook: React.FC = () => {
               <div className="flex flex-col gap-4 sm:gap-6">
                 <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
                   <div>
-                    <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#3e2723] font-display">
-                      Smart <span className="text-[#001d3d]">Notebook</span>
+                    <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-ink font-display">
+                      Smart <span className="text-primary">Notebook</span>
                     </h1>
-                    <p className="text-[#3e2723]/60 font-display mt-1.5 text-sm md:text-base">
+                    <p className="text-ink/60 font-display mt-1.5 text-sm md:text-base">
                       Write, draw, or speak your ideas.
                     </p>
                   </div>
@@ -979,7 +979,7 @@ const SmartNotebook: React.FC = () => {
                   <div className="flex flex-nowrap items-center gap-2 shrink-0">
                     <button
                       onClick={() => setShowMobileHistory(true)}
-                      className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg bg-[#f0f2f5] text-[#3e2723] hover:bg-[#e5e7eb] transition-colors shrink-0"
+                      className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg bg-surface text-ink hover:bg-[#e5e7eb] transition-colors shrink-0"
                       aria-label="Open notes"
                     >
                       <Menu size={18} />
@@ -992,7 +992,7 @@ const SmartNotebook: React.FC = () => {
                           ? "Add some notes or a picture first."
                           : "Turn into study guide"
                       }
-                      className="flex items-center gap-1.5 h-9 px-3 rounded-lg font-bold text-sm bg-[#001d3d] text-white shadow-md hover:bg-[#002855] transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                      className="flex items-center gap-1.5 h-9 px-3 rounded-lg font-bold text-sm bg-primary text-white shadow-md hover:bg-primary-hover transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                     >
                       {isGenerating ? (
                         <Loader2 size={18} className="animate-spin shrink-0" />
@@ -1009,7 +1009,7 @@ const SmartNotebook: React.FC = () => {
                       title={
                         !currentNoteId ? "Save your note first to share." : "Share to Community"
                       }
-                      className="flex items-center gap-1.5 h-9 px-3 rounded-lg font-bold text-sm border border-[#3e2723]/20 bg-white text-[#3e2723] hover:bg-[#f8f9fa] transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                      className="flex items-center gap-1.5 h-9 px-3 rounded-lg font-bold text-sm border border-ink/20 bg-white text-ink hover:bg-[#f8f9fa] transition-all disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
                     >
                       <Share2 size={18} className="shrink-0" />
                       <span className="whitespace-nowrap">Share</span>
@@ -1033,12 +1033,12 @@ const SmartNotebook: React.FC = () => {
               </div>
 
               {/* Notebook Interface */}
-              <div className="flex-1 bg-[#fafafa] rounded-2xl border border-[#3e2723]/8 shadow-sm overflow-hidden flex flex-col relative min-h-0">
+              <div className="flex-1 bg-[#fafafa] rounded-2xl border border-ink/8 shadow-sm overflow-hidden flex flex-col relative min-h-0">
                 {/* Toolbar */}
-                <div className="bg-[#f0f2f5] px-4 py-3 flex gap-2 overflow-x-auto items-center no-scrollbar border-b border-[#3e2723]/8">
+                <div className="bg-surface px-4 py-3 flex gap-2 overflow-x-auto items-center no-scrollbar border-b border-ink/8">
                   <button
                     onClick={toggleListening}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${isListening ? "bg-red-100 text-red-600" : "text-[#3e2723] hover:bg-white"}`}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${isListening ? "bg-red-100 text-red-600" : "text-ink hover:bg-white"}`}
                   >
                     {isListening ? <MicOff size={18} /> : <Mic size={18} />}
                     {isListening && (
@@ -1046,11 +1046,11 @@ const SmartNotebook: React.FC = () => {
                     )}
                   </button>
 
-                  <div className="w-px h-6 bg-[#3e2723]/15" aria-hidden />
+                  <div className="w-px h-6 bg-ink/15" aria-hidden />
 
                   <button
                     onClick={() => setShowCanvas(true)}
-                    className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${showCanvas ? "bg-[#001d3d] text-white" : "text-[#3e2723] hover:bg-white"}`}
+                    className={`flex items-center gap-2 px-3 py-2 rounded-lg transition-colors ${showCanvas ? "bg-primary text-white" : "text-ink hover:bg-white"}`}
                   >
                     <Palette size={18} />
                     <span className="text-xs font-bold">Draw</span>
@@ -1058,7 +1058,7 @@ const SmartNotebook: React.FC = () => {
 
                   <button
                     onClick={() => cameraInputRef.current?.click()}
-                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-[#3e2723] hover:bg-white transition-colors"
+                    className="flex items-center gap-2 px-3 py-2 rounded-lg text-ink hover:bg-white transition-colors"
                     aria-label="Add photo"
                   >
                     <Camera size={18} />
@@ -1085,7 +1085,7 @@ const SmartNotebook: React.FC = () => {
                       placeholder="Topic Title..."
                       value={title}
                       onChange={(e) => setTitle(e.target.value)}
-                      className="w-full text-3xl font-bold bg-transparent border-none focus:ring-0 focus:outline-none appearance-none placeholder-[#3e2723]/30 text-[#3e2723] mb-4 font-display"
+                      className="w-full text-3xl font-bold bg-transparent border-none focus:ring-0 focus:outline-none appearance-none placeholder-ink/30 text-ink mb-4 font-display"
                     />
 
                     {/* Embedded Attachments (Drawings/Images) – draggable and resizable */}
@@ -1139,7 +1139,7 @@ const SmartNotebook: React.FC = () => {
                                       )
                                     );
                                   }}
-                                  className="group bg-white rounded-lg overflow-hidden shadow-sm cursor-move border border-[#3e2723]/10"
+                                  className="group bg-white rounded-lg overflow-hidden shadow-sm cursor-move border border-ink/10"
                                   dragGrid={[10, 10]}
                                   resizeGrid={[10, 10]}
                                 >
@@ -1163,7 +1163,7 @@ const SmartNotebook: React.FC = () => {
                                         e.stopPropagation();
                                         rotateImage(index);
                                       }}
-                                      className="bg-white/80 hover:bg-white text-[#001d3d] rounded-full p-1.5 shadow-sm"
+                                      className="bg-white/80 hover:bg-white text-primary rounded-full p-1.5 shadow-sm"
                                       title="Rotate 90°"
                                     >
                                       <RotateCw size={14} />
@@ -1189,7 +1189,7 @@ const SmartNotebook: React.FC = () => {
                       value={noteContent}
                       onChange={(e) => setNoteContent(e.target.value)}
                       placeholder="Start typing your notes here..."
-                      className="w-full h-full min-h-[500px] bg-transparent border-none focus:ring-0 focus:outline-none appearance-none resize-none text-lg text-[#3e2723] leading-[2rem] font-medium font-serif"
+                      className="w-full h-full min-h-[500px] bg-transparent border-none focus:ring-0 focus:outline-none appearance-none resize-none text-lg text-ink leading-[2rem] font-medium font-serif"
                     />
                   </div>
 
@@ -1219,7 +1219,7 @@ const SmartNotebook: React.FC = () => {
                     <div
                       className={`${isCanvasFullscreen ? "fixed inset-0 z-50" : "absolute inset-0 z-20"} bg-white/95 flex flex-col transition-all duration-200`}
                     >
-                      <div className="p-3 bg-[#001d3d] flex justify-between items-center text-white shadow-md">
+                      <div className="p-3 bg-primary flex justify-between items-center text-white shadow-md">
                         <span className="font-bold font-display flex items-center gap-2">
                           <Palette size={18} /> Draw & Insert
                         </span>
@@ -1256,7 +1256,7 @@ const SmartNotebook: React.FC = () => {
 
                           <button
                             onClick={insertDrawing}
-                            className="px-4 py-2 bg-[#fbbf24] text-[#3e2723] font-bold rounded-lg hover:bg-[#f59e0b] flex items-center gap-2 transform hover:scale-105 transition-transform"
+                            className="px-4 py-2 bg-[#fbbf24] text-ink font-bold rounded-lg hover:bg-[#f59e0b] flex items-center gap-2 transform hover:scale-105 transition-transform"
                           >
                             <Download size={16} /> Insert to Note
                           </button>
@@ -1266,9 +1266,9 @@ const SmartNotebook: React.FC = () => {
                         </div>
                       </div>
                       <div className="flex flex-1 overflow-hidden">
-                        <div className="w-16 bg-gray-50 border-r border-gray-200 p-2 flex flex-col items-center gap-4 overflow-y-auto">
+                        <div className="w-16 bg-surface border-r border-ink/10 p-2 flex flex-col items-center gap-4 overflow-y-auto">
                           <div className="space-y-2">
-                            <p className="text-[10px] text-center font-bold text-gray-400 uppercase">
+                            <p className="text-[10px] text-center font-bold text-ink/60 uppercase">
                               Color
                             </p>
                             {colors.map((c) => (
@@ -1278,33 +1278,33 @@ const SmartNotebook: React.FC = () => {
                                   setBrushColor(c);
                                   setBrushSize(5);
                                 }}
-                                className={`w-8 h-8 rounded-full border-2 transition-transform ${brushColor === c && brushSize !== 20 ? "border-[#001d3d] scale-110 shadow-sm" : "border-gray-300"}`}
+                                className={`w-8 h-8 rounded-full border-2 transition-transform ${brushColor === c && brushSize !== 20 ? "border-primary scale-110 shadow-sm" : "border-ink/20"}`}
                                 style={{ backgroundColor: c }}
                               />
                             ))}
                           </div>
-                          <div className="w-full h-px bg-gray-200"></div>
+                          <div className="w-full h-px bg-ink/10"></div>
                           <div className="space-y-2 flex flex-col items-center">
-                            <p className="text-[10px] text-center font-bold text-gray-400 uppercase">
+                            <p className="text-[10px] text-center font-bold text-ink/60 uppercase">
                               Size
                             </p>
                             <button
                               onClick={() => setBrushSize(2)}
-                              className={`p-2 rounded-lg ${brushSize === 2 ? "bg-[#3e2723]/10" : ""}`}
+                              className={`p-2 rounded-lg ${brushSize === 2 ? "bg-ink/10" : ""}`}
                             >
-                              <div className="w-1 h-1 bg-[#3e2723] rounded-full"></div>
+                              <div className="w-1 h-1 bg-ink rounded-full"></div>
                             </button>
                             <button
                               onClick={() => setBrushSize(5)}
-                              className={`p-2 rounded-lg ${brushSize === 5 ? "bg-[#3e2723]/10" : ""}`}
+                              className={`p-2 rounded-lg ${brushSize === 5 ? "bg-ink/10" : ""}`}
                             >
-                              <div className="w-2 h-2 bg-[#3e2723] rounded-full"></div>
+                              <div className="w-2 h-2 bg-ink rounded-full"></div>
                             </button>
                             <button
                               onClick={() => setBrushSize(10)}
-                              className={`p-2 rounded-lg ${brushSize === 10 ? "bg-[#3e2723]/10" : ""}`}
+                              className={`p-2 rounded-lg ${brushSize === 10 ? "bg-ink/10" : ""}`}
                             >
-                              <div className="w-4 h-4 bg-[#3e2723] rounded-full"></div>
+                              <div className="w-4 h-4 bg-ink rounded-full"></div>
                             </button>
                           </div>
                         </div>
@@ -1334,22 +1334,22 @@ const SmartNotebook: React.FC = () => {
             <div className="flex flex-col h-full overflow-hidden">
               <div className="flex flex-col gap-4 mb-4">
                 <div>
-                  <h1 className="text-4xl font-extrabold text-[#3e2723] font-display">
-                    <span className="text-[#001d3d]">Community</span> Feed
+                  <h1 className="text-4xl font-extrabold text-ink font-display">
+                    <span className="text-primary">Community</span> Feed
                   </h1>
-                  <p className="text-[#3e2723]/60">See what other students are sharing.</p>
+                  <p className="text-ink/60">See what other students are sharing.</p>
                 </div>
 
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                    <Search className="text-[#3e2723]/40" size={20} />
+                    <Search className="text-ink/40" size={20} />
                   </div>
                   <input
                     type="text"
                     placeholder="Search topics..."
                     value={communitySearch}
                     onChange={(e) => setCommunitySearch(e.target.value)}
-                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-[#f0f2f5] focus:bg-white focus:outline-none focus:ring-0 transition-all"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl bg-surface focus:bg-white focus:outline-none focus:ring-0 transition-all"
                   />
                 </div>
               </div>
@@ -1361,7 +1361,7 @@ const SmartNotebook: React.FC = () => {
                   </div>
                 )}
                 {communityLoading ? (
-                  <div className="flex items-center justify-center py-12 gap-2 text-[#3e2723]/60">
+                  <div className="flex items-center justify-center py-12 gap-2 text-ink/60">
                     <Loader2 size={24} className="animate-spin" /> Loading…
                   </div>
                 ) : filteredCommunityNotes.length > 0 ? (
@@ -1373,19 +1373,19 @@ const SmartNotebook: React.FC = () => {
                         tabIndex={0}
                         onClick={() => openCommunityNoteViewer(note)}
                         onKeyDown={(e) => e.key === "Enter" && openCommunityNoteViewer(note)}
-                        className="bg-white rounded-2xl shadow-sm border border-[#3e2723]/10 p-6 hover:shadow-md transition-shadow group cursor-pointer flex flex-col min-h-[220px]"
+                        className="bg-white rounded-2xl shadow-sm border border-ink/10 p-6 hover:shadow-md transition-shadow group cursor-pointer flex flex-col min-h-[220px]"
                       >
                         <div className="flex-1 min-h-0">
                           <div className="flex justify-between items-start mb-4">
-                            <div className="bg-[#001d3d]/5 p-3 rounded-xl text-[#001d3d] group-hover:scale-110 transition-transform">
+                            <div className="bg-primary/5 p-3 rounded-xl text-primary group-hover:scale-110 transition-transform">
                               <BookOpen size={24} />
                             </div>
                           </div>
 
-                          <h3 className="text-xl font-bold text-[#3e2723] font-display mb-2">
+                          <h3 className="text-xl font-bold text-ink font-display mb-2">
                             {note.title}
                           </h3>
-                          <p className="text-[#3e2723]/70 mb-4 line-clamp-2 text-sm">
+                          <p className="text-ink/70 mb-4 line-clamp-2 text-sm">
                             {note.description}
                           </p>
 
@@ -1393,7 +1393,7 @@ const SmartNotebook: React.FC = () => {
                             {note.tags.map((tag) => (
                               <span
                                 key={tag}
-                                className="flex items-center gap-1 text-xs font-bold text-[#001d3d] bg-[#001d3d]/10 px-2 py-1 rounded-md"
+                                className="flex items-center gap-1 text-xs font-bold text-primary bg-primary/10 px-2 py-1 rounded-md"
                               >
                                 <Tag size={12} /> {tag}
                               </span>
@@ -1401,8 +1401,8 @@ const SmartNotebook: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="flex items-center justify-between border-t border-[#3e2723]/15 pt-4 mt-4 shrink-0">
-                          <span className="text-sm font-medium text-[#3e2723]/60">
+                        <div className="flex items-center justify-between border-t border-ink/15 pt-4 mt-4 shrink-0">
+                          <span className="text-sm font-medium text-ink/60">
                             by {note.authorName}
                           </span>
                           <button
@@ -1422,8 +1422,8 @@ const SmartNotebook: React.FC = () => {
                     ))}
                   </div>
                 ) : (
-                  <div className="text-center py-12 bg-gray-50 rounded-2xl border-2 border-dashed border-[#3e2723]/10">
-                    <p className="text-[#3e2723]/60 font-display">
+                  <div className="text-center py-12 bg-surface rounded-2xl border-2 border-dashed border-ink/10">
+                    <p className="text-ink/60 font-display">
                       {communitySearch.trim() ? "No matching notes." : "No posts found yet."}
                     </p>
                   </div>
@@ -1438,15 +1438,13 @@ const SmartNotebook: React.FC = () => {
       {showShareModal && (
         <div className="fixed inset-0 z-[60] bg-black/50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl animate-fade-in">
-            <h3 className="text-2xl font-bold text-[#3e2723] mb-4 font-display">
-              Share to Community
-            </h3>
-            <p className="text-sm text-[#3e2723]/70 mb-2">
+            <h3 className="text-2xl font-bold text-ink mb-4 font-display">Share to Community</h3>
+            <p className="text-sm text-ink/70 mb-2">
               Title: <strong>{title || "Untitled Note"}</strong>
             </p>
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-bold text-[#3e2723] mb-1">
+                <label className="block text-sm font-bold text-ink mb-1">
                   Description (required)
                 </label>
                 <textarea
@@ -1457,7 +1455,7 @@ const SmartNotebook: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-bold text-[#3e2723] mb-1">
+                <label className="block text-sm font-bold text-ink mb-1">
                   Tags (optional, comma-separated)
                 </label>
                 <input
@@ -1476,14 +1474,14 @@ const SmartNotebook: React.FC = () => {
                     setShareTags("");
                   }}
                   disabled={shareSubmitting}
-                  className="px-4 py-2 text-[#3e2723] hover:bg-gray-100 rounded-lg font-bold"
+                  className="px-4 py-2 text-ink hover:bg-surface rounded-lg font-bold"
                 >
                   Cancel
                 </button>
                 <button
                   onClick={handleShareToCommunity}
                   disabled={!shareDescription.trim() || shareSubmitting}
-                  className="px-6 py-2 bg-[#001d3d] text-white rounded-lg font-bold hover:bg-[#002855] disabled:opacity-50"
+                  className="px-6 py-2 bg-primary text-white rounded-lg font-bold hover:bg-primary-hover disabled:opacity-50"
                 >
                   {shareSubmitting ? "Sharing…" : "Share"}
                 </button>
@@ -1503,14 +1501,14 @@ const SmartNotebook: React.FC = () => {
             className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] flex flex-col animate-fade-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-4 border-b border-[#3e2723]/10 shrink-0">
-              <h3 className="text-xl font-bold text-[#3e2723] font-display truncate pr-4">
+            <div className="flex items-center justify-between p-4 border-b border-ink/10 shrink-0">
+              <h3 className="text-xl font-bold text-ink font-display truncate pr-4">
                 {selectedCommunityNote.title}
               </h3>
               <button
                 type="button"
                 onClick={closeCommunityNoteViewer}
-                className="p-2 rounded-lg hover:bg-[#f0f2f5] text-[#3e2723]"
+                className="p-2 rounded-lg hover:bg-surface text-ink"
                 aria-label="Close"
               >
                 <X size={24} />
@@ -1518,16 +1516,16 @@ const SmartNotebook: React.FC = () => {
             </div>
             <div className="p-4 overflow-y-auto flex-1 min-h-0">
               {loadingViewedNote ? (
-                <div className="flex items-center justify-center py-12 gap-2 text-[#3e2723]/60">
+                <div className="flex items-center justify-center py-12 gap-2 text-ink/60">
                   <Loader2 size={24} className="animate-spin" /> Loading note…
                 </div>
               ) : viewedNoteContent ? (
                 <div className="space-y-4">
-                  <p className="text-sm text-[#3e2723]/60">
+                  <p className="text-sm text-ink/60">
                     by {selectedCommunityNote.authorName} · {viewedNoteContent.date}
                   </p>
                   {selectedCommunityNote.description && (
-                    <p className="text-[#3e2723] text-base leading-relaxed">
+                    <p className="text-ink text-base leading-relaxed">
                       {selectedCommunityNote.description}
                     </p>
                   )}
@@ -1538,7 +1536,7 @@ const SmartNotebook: React.FC = () => {
                           key={i}
                           type="button"
                           onClick={() => setViewingCommunityImage(item.src)}
-                          className="rounded-lg overflow-hidden w-full aspect-square bg-[#f0f2f5] p-0 border-0 cursor-pointer focus:ring-2 focus:ring-[#001d3d] focus:ring-offset-2"
+                          className="rounded-lg overflow-hidden w-full aspect-square bg-surface p-0 border-0 cursor-pointer focus:ring-2 focus:ring-primary focus:ring-offset-2"
                         >
                           <img src={item.src} alt="" className="w-full h-full object-cover" />
                         </button>
@@ -1567,15 +1565,15 @@ const SmartNotebook: React.FC = () => {
                     </div>
                   )}
                   {viewedNoteContent.content ? (
-                    <pre className="whitespace-pre-wrap font-sans text-[#3e2723] text-base leading-relaxed bg-[#f8f9fa] rounded-xl p-4">
+                    <pre className="whitespace-pre-wrap font-sans text-ink text-base leading-relaxed bg-[#f8f9fa] rounded-xl p-4">
                       {viewedNoteContent.content}
                     </pre>
                   ) : (
                     !viewedNoteContent.attachments.length && (
-                      <p className="text-[#3e2723]/50 italic">No text content.</p>
+                      <p className="text-ink/50 italic">No text content.</p>
                     )
                   )}
-                  <div className="pt-4 border-t border-[#3e2723]/10">
+                  <div className="pt-4 border-t border-ink/10">
                     <button
                       type="button"
                       onClick={handleGenerateStudyGuideFromViewed}
@@ -1584,7 +1582,7 @@ const SmartNotebook: React.FC = () => {
                         (!viewedNoteContent.content.trim() &&
                           viewedNoteContent.attachments.length === 0)
                       }
-                      className="flex items-center gap-2 w-full sm:w-auto justify-center bg-[#001d3d] text-white px-4 py-3 rounded-xl font-bold shadow-md hover:bg-[#002855] transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex items-center gap-2 w-full sm:w-auto justify-center bg-primary text-white px-4 py-3 rounded-xl font-bold shadow-md hover:bg-primary-hover transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {generatingGuideFromViewed ? (
                         <>
@@ -1601,7 +1599,7 @@ const SmartNotebook: React.FC = () => {
                   </div>
                 </div>
               ) : (
-                <p className="text-[#3e2723]/60">Could not load this note.</p>
+                <p className="text-ink/60">Could not load this note.</p>
               )}
             </div>
           </div>

@@ -256,7 +256,7 @@ const StudentReportDetail: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center gap-2 text-[#3e2723]/60">
+      <div className="flex items-center gap-2 text-ink/60">
         <Loader2 className="animate-spin" size={18} /> Loading report...
       </div>
     );
@@ -269,11 +269,11 @@ const StudentReportDetail: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => navigate(reportsBackPath)}
-          className="flex items-center gap-2 text-[#001d3d] font-bold"
+          className="flex items-center gap-2 text-primary font-bold"
         >
           <ChevronLeft size={18} /> Back to Student reports
         </button>
-        <p className="text-[#3e2723]/70">Student not found or you don’t have access.</p>
+        <p className="text-ink/70">Student not found or you don’t have access.</p>
       </div>
     );
   }
@@ -283,7 +283,7 @@ const StudentReportDetail: React.FC = () => {
       <div className="space-y-4">
         <button
           onClick={() => navigate(reportsBackPath)}
-          className="flex items-center gap-2 text-[#001d3d] font-bold"
+          className="flex items-center gap-2 text-primary font-bold"
         >
           <ChevronLeft size={18} /> Back to Student reports
         </button>
@@ -349,7 +349,7 @@ const StudentReportDetail: React.FC = () => {
 
   const handleShare = async () => {
     const title = `Student report: ${displayName}`;
-    const text = `Leko student report for ${displayName} (${displayEmail}).`;
+    const text = `Loop student report for ${displayName} (${displayEmail}).`;
     const url = window.location.href;
     if (typeof navigator.share === "function") {
       try {
@@ -384,19 +384,19 @@ const StudentReportDetail: React.FC = () => {
         <div>
           <button
             onClick={() => navigate(reportsBackPath)}
-            className="flex items-center gap-2 text-[#001d3d] font-bold mb-2"
+            className="flex items-center gap-2 text-primary font-bold mb-2"
           >
             <ChevronLeft size={18} /> Back to Student reports
           </button>
-          <h2 className="text-3xl font-extrabold text-[#3e2723] font-display">{displayName}</h2>
-          <p className="text-[#3e2723]/70 font-display">{displayEmail}</p>
+          <h2 className="text-3xl font-extrabold text-ink font-display">{displayName}</h2>
+          <p className="text-ink/70 font-display">{displayEmail}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={handleExportPdf}
             disabled={exportingPdf}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#001d3d] text-[#001d3d] font-bold px-4 py-2 hover:bg-[#001d3d] hover:text-white transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl border border-primary text-primary font-bold px-4 py-2 hover:bg-primary hover:text-white transition-colors disabled:opacity-50"
           >
             {exportingPdf ? <Loader2 className="animate-spin" size={18} /> : <FileDown size={18} />}
             {exportingPdf ? "Exporting…" : "Export PDF"}
@@ -404,7 +404,7 @@ const StudentReportDetail: React.FC = () => {
           <button
             type="button"
             onClick={handleShare}
-            className="inline-flex items-center gap-2 rounded-xl border border-[#001d3d] text-[#001d3d] font-bold px-4 py-2 hover:bg-[#001d3d] hover:text-white transition-colors"
+            className="inline-flex items-center gap-2 rounded-xl border border-primary text-primary font-bold px-4 py-2 hover:bg-primary hover:text-white transition-colors"
           >
             <Share2 size={18} /> Share
           </button>
@@ -422,7 +422,7 @@ const StudentReportDetail: React.FC = () => {
                     ? `Chat with ${firstChatCounterparty.name} (re: ${displayName})`
                     : undefined
               }
-              className="inline-flex items-center gap-2 rounded-xl border border-[#001d3d] text-[#001d3d] font-bold px-4 py-2 hover:bg-[#001d3d] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 rounded-xl border border-primary text-primary font-bold px-4 py-2 hover:bg-primary hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {openChatLoading ? (
                 <Loader2 className="animate-spin" size={18} />
@@ -452,7 +452,7 @@ const StudentReportDetail: React.FC = () => {
                     ? `Chat with ${firstChatCounterparty.name} (re: ${displayName})`
                     : undefined
               }
-              className="inline-flex items-center gap-2 rounded-xl border border-[#001d3d] text-[#001d3d] font-bold px-4 py-2 hover:bg-[#001d3d] hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="inline-flex items-center gap-2 rounded-xl border border-primary text-primary font-bold px-4 py-2 hover:bg-primary hover:text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {openChatLoading ? (
                 <Loader2 className="animate-spin" size={18} />
@@ -471,17 +471,17 @@ const StudentReportDetail: React.FC = () => {
         </div>
       </div>
       {shareMessage && (
-        <div className="rounded-xl bg-[#001d3d]/10 border border-[#001d3d]/20 text-[#001d3d] text-sm font-semibold px-4 py-3">
+        <div className="rounded-xl bg-primary/10 border border-primary/20 text-primary text-sm font-semibold px-4 py-3">
           {shareMessage}
         </div>
       )}
       <div ref={reportRef} className="space-y-8">
-        <section className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6">
-          <div className="flex items-center gap-2 text-[#001d3d] font-bold mb-4">
+        <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6">
+          <div className="flex items-center gap-2 text-primary font-bold mb-4">
             <BookOpen size={18} /> Classes
           </div>
           {studentClasses.length === 0 ? (
-            <p className="text-sm text-[#3e2723]/60">Not enrolled in any class.</p>
+            <p className="text-sm text-ink/60">Not enrolled in any class.</p>
           ) : (
             <div className="flex flex-wrap gap-2">
               {studentClasses.map((c) =>
@@ -490,14 +490,14 @@ const StudentReportDetail: React.FC = () => {
                     key={c.classId}
                     type="button"
                     onClick={() => navigate(`/teacher/class/${c.classId}`)}
-                    className="px-4 py-2 rounded-xl border border-[#001d3d] text-[#001d3d] font-semibold hover:bg-[#001d3d] hover:text-white transition-colors"
+                    className="px-4 py-2 rounded-xl border border-primary text-primary font-semibold hover:bg-primary hover:text-white transition-colors"
                   >
                     {c.className}
                   </button>
                 ) : (
                   <span
                     key={c.classId}
-                    className="px-4 py-2 rounded-xl border border-[#3e2723]/20 text-[#3e2723] font-semibold bg-[#f8fafc]"
+                    className="px-4 py-2 rounded-xl border border-ink/20 text-ink font-semibold bg-surface"
                   >
                     {c.className}
                   </span>
@@ -507,12 +507,12 @@ const StudentReportDetail: React.FC = () => {
           )}
         </section>
 
-        <section className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6">
-          <div className="flex items-center gap-2 text-[#001d3d] font-bold mb-4">
+        <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6">
+          <div className="flex items-center gap-2 text-primary font-bold mb-4">
             <BarChart3 size={18} /> Missions & results
           </div>
           {missions.length === 0 ? (
-            <p className="text-sm text-[#3e2723]/60">No missions assigned yet.</p>
+            <p className="text-sm text-ink/60">No missions assigned yet.</p>
           ) : (
             <div className="space-y-6">
               {missions.map((mission) => {
@@ -520,14 +520,11 @@ const StudentReportDetail: React.FC = () => {
                 const latestQuiz = missionSubs[0];
                 const activities = activityByMission.get(mission.id) ?? [];
                 return (
-                  <div
-                    key={mission.id}
-                    className="rounded-2xl border border-[#3e2723]/10 p-4 space-y-3"
-                  >
-                    <p className="font-bold text-[#3e2723]">{mission.title}</p>
+                  <div key={mission.id} className="rounded-2xl border border-ink/10 p-4 space-y-3">
+                    <p className="font-bold text-ink">{mission.title}</p>
                     {latestQuiz ? (
                       <>
-                        <p className="text-sm text-[#3e2723]/70">
+                        <p className="text-sm text-ink/70">
                           Quiz:{" "}
                           {latestQuiz.total
                             ? Math.round((latestQuiz.score / latestQuiz.total) * 100)
@@ -549,10 +546,10 @@ const StudentReportDetail: React.FC = () => {
                         )}
                       </>
                     ) : (
-                      <p className="text-sm text-[#3e2723]/60">No quiz submission yet.</p>
+                      <p className="text-sm text-ink/60">No quiz submission yet.</p>
                     )}
                     {activities.length > 0 && (
-                      <div className="pt-2 border-t border-[#3e2723]/10 space-y-1">
+                      <div className="pt-2 border-t border-ink/10 space-y-1">
                         {activities.map((a) => (
                           <p key={`${a.activityIndex}-${a.createdAt}`} className="text-xs">
                             Activity {a.activityIndex + 1}: {a.score}% · {a.feedback}
@@ -567,18 +564,18 @@ const StudentReportDetail: React.FC = () => {
           )}
         </section>
 
-        <section className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6">
-          <div className="flex items-center gap-2 text-[#001d3d] font-bold mb-6">
+        <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6">
+          <div className="flex items-center gap-2 text-primary font-bold mb-6">
             <TrendingUp size={18} /> Trend over time
           </div>
 
           <div className="space-y-8">
             <div>
-              <h4 className="text-sm font-bold text-[#3e2723]/80 mb-3 uppercase tracking-wide">
+              <h4 className="text-sm font-bold text-ink/80 mb-3 uppercase tracking-wide">
                 Quizzes (trend over time)
               </h4>
               {quizChartData.length === 0 ? (
-                <p className="text-sm text-[#3e2723]/60">No quiz data yet.</p>
+                <p className="text-sm text-ink/60">No quiz data yet.</p>
               ) : (
                 <>
                   <div className="h-64 w-full mb-4">
@@ -587,13 +584,13 @@ const StudentReportDetail: React.FC = () => {
                         data={quizChartData}
                         margin={{ top: 8, right: 8, left: 0, bottom: 8 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#3e2723/10" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="ink/10" />
                         <XAxis
                           dataKey="index"
                           type="number"
                           domain={["dataMin", "dataMax"]}
                           allowDecimals={false}
-                          tick={{ fontSize: 11, fill: "#3e2723" }}
+                          tick={{ fontSize: 11, fill: "ink" }}
                           tickFormatter={(val) => {
                             const idx = Math.max(
                               0,
@@ -602,18 +599,18 @@ const StudentReportDetail: React.FC = () => {
                             const p = quizChartData[idx];
                             return p ? formatChartDate(p.timestamp) : "";
                           }}
-                          stroke="#3e2723/30"
+                          stroke="ink/30"
                         />
                         <YAxis
                           domain={[0, 100]}
-                          tick={{ fontSize: 11, fill: "#3e2723" }}
-                          stroke="#3e2723/30"
+                          tick={{ fontSize: 11, fill: "ink" }}
+                          stroke="ink/30"
                           tickFormatter={(v) => `${v}%`}
                         />
                         <Tooltip
                           contentStyle={{
                             backgroundColor: "#fff",
-                            border: "1px solid #3e2723/20",
+                            border: "1px solid ink/20",
                             borderRadius: "12px",
                             fontSize: "12px",
                           }}
@@ -629,9 +626,9 @@ const StudentReportDetail: React.FC = () => {
                         <Line
                           type="monotone"
                           dataKey="score"
-                          stroke="#001d3d"
+                          stroke="#0ea5e9"
                           strokeWidth={2}
-                          dot={{ fill: "#001d3d", r: 4 }}
+                          dot={{ fill: "#0ea5e9", r: 4 }}
                           activeDot={{ r: 6 }}
                         />
                       </LineChart>
@@ -640,7 +637,7 @@ const StudentReportDetail: React.FC = () => {
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="text-left text-[#3e2723]/60 border-b border-[#3e2723]/10">
+                        <tr className="text-left text-ink/60 border-b border-ink/10">
                           <th className="py-2 pr-4">Mission</th>
                           <th className="py-2 pr-4">Date</th>
                           <th className="py-2">Score</th>
@@ -653,11 +650,11 @@ const StudentReportDetail: React.FC = () => {
                             const mission = missions.find((m) => m.id === s.missionId);
                             const pct = s.total ? Math.round((s.score / s.total) * 100) : 0;
                             return (
-                              <tr key={s.id} className="border-b border-[#3e2723]/5">
-                                <td className="py-2 pr-4 font-medium text-[#3e2723]">
+                              <tr key={s.id} className="border-b border-ink/5">
+                                <td className="py-2 pr-4 font-medium text-ink">
                                   {mission?.title ?? "—"}
                                 </td>
-                                <td className="py-2 pr-4 text-[#3e2723]/70">
+                                <td className="py-2 pr-4 text-ink/70">
                                   {new Date(s.completedAt).toLocaleDateString()}
                                 </td>
                                 <td className="py-2">{pct}%</td>
@@ -672,11 +669,11 @@ const StudentReportDetail: React.FC = () => {
             </div>
 
             <div>
-              <h4 className="text-sm font-bold text-[#3e2723]/80 mb-3 uppercase tracking-wide">
+              <h4 className="text-sm font-bold text-ink/80 mb-3 uppercase tracking-wide">
                 Activities (trend over time)
               </h4>
               {activityChartData.length === 0 ? (
-                <p className="text-sm text-[#3e2723]/60">No activity data yet.</p>
+                <p className="text-sm text-ink/60">No activity data yet.</p>
               ) : (
                 <>
                   <div className="h-64 w-full mb-4">
@@ -685,13 +682,13 @@ const StudentReportDetail: React.FC = () => {
                         data={activityChartData}
                         margin={{ top: 8, right: 8, left: 0, bottom: 8 }}
                       >
-                        <CartesianGrid strokeDasharray="3 3" stroke="#3e2723/10" />
+                        <CartesianGrid strokeDasharray="3 3" stroke="ink/10" />
                         <XAxis
                           dataKey="index"
                           type="number"
                           domain={["dataMin", "dataMax"]}
                           allowDecimals={false}
-                          tick={{ fontSize: 11, fill: "#3e2723" }}
+                          tick={{ fontSize: 11, fill: "ink" }}
                           tickFormatter={(val) => {
                             const idx = Math.max(
                               0,
@@ -700,18 +697,18 @@ const StudentReportDetail: React.FC = () => {
                             const p = activityChartData[idx];
                             return p ? formatChartDate(p.timestamp) : "";
                           }}
-                          stroke="#3e2723/30"
+                          stroke="ink/30"
                         />
                         <YAxis
                           domain={[0, 100]}
-                          tick={{ fontSize: 11, fill: "#3e2723" }}
-                          stroke="#3e2723/30"
+                          tick={{ fontSize: 11, fill: "ink" }}
+                          stroke="ink/30"
                           tickFormatter={(v) => `${v}%`}
                         />
                         <Tooltip
                           contentStyle={{
                             backgroundColor: "#fff",
-                            border: "1px solid #3e2723/20",
+                            border: "1px solid ink/20",
                             borderRadius: "12px",
                             fontSize: "12px",
                           }}
@@ -727,9 +724,9 @@ const StudentReportDetail: React.FC = () => {
                         <Line
                           type="monotone"
                           dataKey="score"
-                          stroke="#0f766e"
+                          stroke="#0ea5e9"
                           strokeWidth={2}
-                          dot={{ fill: "#0f766e", r: 4 }}
+                          dot={{ fill: "#0ea5e9", r: 4 }}
                           activeDot={{ r: 6 }}
                         />
                       </LineChart>
@@ -738,7 +735,7 @@ const StudentReportDetail: React.FC = () => {
                   <div className="overflow-x-auto">
                     <table className="w-full text-sm">
                       <thead>
-                        <tr className="text-left text-[#3e2723]/60 border-b border-[#3e2723]/10">
+                        <tr className="text-left text-ink/60 border-b border-ink/10">
                           <th className="py-2 pr-4">Activity name</th>
                           <th className="py-2 pr-4">Date</th>
                           <th className="py-2">Score</th>
@@ -758,11 +755,9 @@ const StudentReportDetail: React.FC = () => {
                                 ? Math.round(raw * 100)
                                 : Math.round(raw);
                             return (
-                              <tr key={a.id} className="border-b border-[#3e2723]/5">
-                                <td className="py-2 pr-4 font-medium text-[#3e2723]">
-                                  {activityTitle}
-                                </td>
-                                <td className="py-2 pr-4 text-[#3e2723]/70">
+                              <tr key={a.id} className="border-b border-ink/5">
+                                <td className="py-2 pr-4 font-medium text-ink">{activityTitle}</td>
+                                <td className="py-2 pr-4 text-ink/70">
                                   {new Date(a.createdAt).toLocaleDateString()}
                                 </td>
                                 <td className="py-2">{score}%</td>
@@ -778,12 +773,12 @@ const StudentReportDetail: React.FC = () => {
           </div>
         </section>
 
-        <section className="bg-white rounded-3xl border border-[#3e2723]/10 shadow-sm p-6">
-          <div className="flex items-center gap-2 text-[#001d3d] font-bold mb-4">
+        <section className="bg-white rounded-3xl border border-ink/10 shadow-sm p-6">
+          <div className="flex items-center gap-2 text-primary font-bold mb-4">
             <Target size={18} /> Personalized intervention suggestions
           </div>
           {interventionsLoading ? (
-            <div className="flex items-center gap-2 text-[#3e2723]/60">
+            <div className="flex items-center gap-2 text-ink/60">
               <Loader2 className="animate-spin" size={18} /> Generating suggestions...
             </div>
           ) : interventionsError ? (
@@ -791,17 +786,17 @@ const StudentReportDetail: React.FC = () => {
               {interventionsError}
             </div>
           ) : !interventions ? (
-            <p className="text-sm text-[#3e2723]/60">
+            <p className="text-sm text-ink/60">
               No intervention suggestions yet. Complete at least one mission to generate
               suggestions.
             </p>
           ) : (
-            <div className="space-y-4 text-sm text-[#3e2723]/80">
-              <p className="font-medium text-[#3e2723]">{interventions.trendSummary}</p>
+            <div className="space-y-4 text-sm text-ink/80">
+              <p className="font-medium text-ink">{interventions.trendSummary}</p>
               <ul className="space-y-2">
                 {interventions.interventions.map((item, i) => (
                   <li key={i} className="flex items-start gap-2">
-                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-[#001d3d]/70 flex-shrink-0" />
+                    <span className="mt-1 h-1.5 w-1.5 rounded-full bg-primary/70 flex-shrink-0" />
                     <span>{item}</span>
                   </li>
                 ))}
