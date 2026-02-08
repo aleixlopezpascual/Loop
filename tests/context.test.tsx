@@ -52,7 +52,7 @@ function TestApp({ actionRef }: { actionRef: React.MutableRefObject<AppContextTy
   );
 }
 
-const mockLekoResult: LoopResponse = {
+const mockLoopResult: LoopResponse = {
   id: "result-1",
   title: "Test Study Guide",
   summary: "Summary",
@@ -83,7 +83,7 @@ describe("AppContext", () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
     act(() => {
-      actionRef.current?.setResult(mockLekoResult);
+      actionRef.current?.setResult(mockLoopResult);
     });
     await waitFor(() => {
       expect(screen.getByTestId("current-result-title").textContent).toBe("Test Study Guide");
@@ -115,8 +115,8 @@ describe("AppContext", () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
     const guides: LoopResponse[] = [
-      mockLekoResult,
-      { ...mockLekoResult, id: "result-2", title: "Second Guide", timestamp: 456 },
+      mockLoopResult,
+      { ...mockLoopResult, id: "result-2", title: "Second Guide", timestamp: 456 },
     ];
     act(() => {
       actionRef.current?.setAiHistory(guides);
@@ -131,7 +131,7 @@ describe("AppContext", () => {
     render(<TestApp actionRef={actionRef} />);
     await waitFor(() => expect(actionRef.current).toBeTruthy());
     act(() => {
-      actionRef.current?.setResult(mockLekoResult);
+      actionRef.current?.setResult(mockLoopResult);
     });
     await waitFor(() => expect(screen.getByTestId("ai-history-count").textContent).toBe("1"));
     act(() => {

@@ -191,9 +191,9 @@ const TeacherDashboard: React.FC = () => {
 
       <section
         id="class-create"
-        className="bg-teal-50 rounded-3xl border border-teal-200 shadow-sm p-6 space-y-4"
+        className="bg-loop-50 rounded-3xl border border-blue-200 shadow-sm p-6 space-y-4"
       >
-        <div className="flex items-center gap-2 text-teal-700 font-bold">
+        <div className="flex items-center gap-2 text-loop-900 font-bold">
           <Users size={18} /> Create a class
         </div>
         <div className="grid gap-4 md:grid-cols-3">
@@ -202,28 +202,28 @@ const TeacherDashboard: React.FC = () => {
             value={name}
             onChange={(event) => setName(event.target.value)}
             placeholder="Class name (e.g. Grade 5 Science)"
-            className="rounded-xl border border-teal-200 p-3 focus:outline-none focus:ring-2 focus:ring-teal-400"
+            className="rounded-xl border border-blue-200 p-3 focus:outline-none focus:ring-2 focus:ring-primary"
           />
           <input
             type="text"
             value={grade}
             onChange={(event) => setGrade(event.target.value)}
             placeholder="Grade (required, e.g. 5th, Year 3)"
-            className="rounded-xl border border-teal-200 p-3 focus:outline-none focus:ring-2 focus:ring-teal-400"
+            className="rounded-xl border border-blue-200 p-3 focus:outline-none focus:ring-2 focus:ring-primary"
           />
           <input
             type="text"
             value={subject}
             onChange={(event) => setSubject(event.target.value)}
             placeholder="Subject (e.g. Math)"
-            className="rounded-xl border border-teal-200 p-3 focus:outline-none focus:ring-2 focus:ring-teal-400"
+            className="rounded-xl border border-blue-200 p-3 focus:outline-none focus:ring-2 focus:ring-primary"
           />
         </div>
         <button
           onClick={handleCreateClass}
           disabled={isCreating || !name.trim()}
           className={`w-full md:w-auto px-6 py-3 rounded-xl font-bold text-white transition-colors ${
-            isCreating || !name.trim() ? "bg-ink/40" : "bg-teal-500 hover:bg-teal-600"
+            isCreating || !name.trim() ? "bg-ink/40" : "bg-primary hover:bg-primary-hover"
           }`}
         >
           {isCreating ? "Creating..." : "Create class"}

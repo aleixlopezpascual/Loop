@@ -1,9 +1,5 @@
 {
-  "name": "Leko v2 ",
-  "description": "Leko transforms your messy notes, photos, and textbooks into structured plans, flashcards, and easy explanations.",
-  "requestFramePermissions": [
-    "microphone",
-    "camera",
-    "geolocation"
-  ]
+  "name": "Loop v2 ",
+  "description": "Loop transforms your messy notes, photos, and textbooks into structured plans, flashcards, and easy explanations.",
+  "requestFramePermissions": ["microphone", "camera", "geolocation"]
 }

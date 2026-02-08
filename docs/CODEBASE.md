@@ -111,7 +111,7 @@ Only these routes are registered in `App.tsx`:
 
 ## 6. UI / Styling Conventions
 
-- **Tailwind:** Via CDN in `index.html`; custom theme (leko colors, accent, fonts, keyframes).
+- **Tailwind:** Via CDN in `index.html`; custom theme (loop colors, accent, fonts, keyframes).
 - **Design tokens:**
   - Primary dark: `#001d3d` (nav, buttons, headings).
   - Brown/text: `#3e2723`.

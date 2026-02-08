@@ -182,8 +182,8 @@ const StudentDashboard: React.FC = () => {
         </p>
       </div>
 
-      <section className="bg-violet-50 rounded-3xl border border-violet-200 shadow-sm p-6 space-y-4">
-        <div className="flex items-center gap-2 text-violet-700 font-bold">
+      <section className="bg-loop-50 rounded-3xl border border-blue-200 shadow-sm p-6 space-y-4">
+        <div className="flex items-center gap-2 text-loop-900 font-bold">
           <LogIn size={18} /> Join a class
         </div>
         <div className="flex flex-col md:flex-row gap-3">
@@ -195,13 +195,13 @@ const StudentDashboard: React.FC = () => {
               if (joinError) setJoinError("");
             }}
             placeholder="Enter 6-character code"
-            className="flex-1 rounded-xl border border-violet-200 p-3 focus:outline-none focus:ring-2 focus:ring-violet-400 uppercase tracking-widest"
+            className="flex-1 rounded-xl border border-blue-200 p-3 focus:outline-none focus:ring-2 focus:ring-primary uppercase tracking-widest"
           />
           <button
             onClick={handleJoinClass}
             disabled={isJoining || !joinCode.trim()}
             className={`px-6 py-3 rounded-xl font-bold text-white transition-colors ${
-              isJoining || !joinCode.trim() ? "bg-ink/40" : "bg-violet-500 hover:bg-violet-600"
+              isJoining || !joinCode.trim() ? "bg-ink/40" : "bg-primary hover:bg-primary-hover"
             }`}
           >
             {isJoining ? "Joining..." : "Join"}

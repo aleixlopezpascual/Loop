@@ -102,7 +102,7 @@ const LinkingInviteView: React.FC<{
   );
 };
 
-const PENDING_INVITE_SUCCESS_KEY = "leko_invite_success";
+const PENDING_INVITE_SUCCESS_KEY = "loop_invite_success";
 
 const Auth: React.FC = () => {
   const [searchParams] = useSearchParams();

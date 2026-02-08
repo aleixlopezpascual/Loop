@@ -144,7 +144,9 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         <div className="h-16 flex items-center justify-between px-4">
           <div className="flex items-center gap-2">
             <img src={loopLogo} alt="Loop" className="w-8 h-8 object-contain" />
-            <span className="font-bold text-ink font-display text-lg">Loop</span>
+            <span className="font-bold font-display text-lg bg-gradient-to-r from-primary via-accent-orange to-accent-pink bg-clip-text text-transparent">
+              Loop
+            </span>
           </div>
 
           {/* Mobile Pomodoro Display */}
@@ -196,14 +198,16 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
       {/* Sidebar (Visible on Tablet/Desktop MD+; hidden on Home and Auth) */}
       {!isFullWidthRoute && (
-        <aside className="w-64 bg-amber-50/70 border-r border-ink/10 hidden md:flex flex-col flex-shrink-0 overflow-y-auto h-full">
+        <aside className="w-64 bg-blue-50/80 border-r border-ink/10 hidden md:flex flex-col flex-shrink-0 overflow-y-auto h-full">
           <div className="p-6 flex items-center gap-3">
             <img
               src={loopLogo}
               alt="Loop"
               className="w-20 h-20 object-contain hover:scale-105 transition-transform"
             />
-            <span className="text-3xl font-bold text-ink tracking-tight font-display">Loop</span>
+            <span className="text-3xl font-bold tracking-tight font-display bg-gradient-to-r from-primary via-accent-orange to-accent-pink bg-clip-text text-transparent">
+              Loop
+            </span>
           </div>
 
           {authLoading && (
@@ -247,14 +251,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
           {/* Pomodoro Widget */}
           <div className="p-4 border-t border-ink/10">
-            <div className="bg-teal-50/90 rounded-xl p-4 border border-teal-100 shadow-sm relative overflow-hidden">
+            <div className="bg-blue-100/45 rounded-xl p-4 border border-blue-200/70 shadow-sm relative overflow-hidden">
               <div className="flex items-center justify-between mb-2">
                 {/* Mode Label - Not Clickable */}
-                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-teal-700/80 z-10 cursor-default">
+                <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-blue-700/80 z-10 cursor-default">
                   <Clock size={12} /> {pomodoro.mode}
                 </div>
                 <div
-                  className="flex items-center gap-1 text-xs font-semibold text-teal-600"
+                  className="flex items-center gap-1 text-xs font-semibold text-blue-600"
                   title="Completed Today"
                 >
                   <CheckCircle size={12} /> {pomodoro.completedCount}
@@ -265,14 +269,14 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 <div
                   onClick={resetPomodoro}
                   title="Click to Restart Timer"
-                  className="text-3xl font-bold font-mono tracking-wider cursor-pointer text-teal-800 hover:text-teal-900 transition-colors"
+                  className="text-3xl font-bold font-mono tracking-wider cursor-pointer text-blue-800 hover:text-blue-900 transition-colors"
                 >
                   {formatTime(pomodoro.timeLeft)}
                 </div>
                 <button
                   onClick={togglePomodoro}
                   title={pomodoro.isActive ? "Pause Timer" : "Start Timer"}
-                  className="p-2 rounded-full bg-teal-100 text-teal-700 hover:bg-teal-200/80 transition-colors z-10"
+                  className="p-2 rounded-full bg-blue-200 text-blue-800 hover:bg-blue-300/80 transition-colors z-10"
                 >
                   {pomodoro.isActive ? (
                     <Pause size={16} fill="currentColor" />

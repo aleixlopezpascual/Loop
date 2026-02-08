@@ -29,7 +29,7 @@ const defaultState = {
     level: 1,
     streak: 0,
     challenges: [],
-    pet: { name: "Leko", stage: "BABY", mood: "HAPPY" },
+    pet: { name: "Loop", stage: "BABY", mood: "HAPPY" },
   },
   pomodoro: { timeLeft: 25 * 60, isActive: false, mode: "FOCUS" as const, completedCount: 0 },
 };
