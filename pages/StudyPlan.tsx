@@ -1632,11 +1632,11 @@ const StudyPlan: React.FC = () => {
                               onKeyDown={
                                 canAddEvent
                                   ? (e) => {
-                                      if (e.key === "Enter" || e.key === " ") {
-                                        e.preventDefault();
-                                        openEditEventModal(ev);
-                                      }
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      e.preventDefault();
+                                      openEditEventModal(ev);
                                     }
+                                  }
                                   : undefined
                               }
                               className="relative flex-1 min-w-0 rounded-lg border-l-4 p-2 flex flex-col justify-center group/ev pointer-events-auto overflow-hidden"
@@ -1979,11 +1979,11 @@ const StudyPlan: React.FC = () => {
                               onKeyDown={
                                 canAddEvent
                                   ? (e) => {
-                                      if (e.key === "Enter" || e.key === " ") {
-                                        e.preventDefault();
-                                        openEditEventModal(ev);
-                                      }
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      e.preventDefault();
+                                      openEditEventModal(ev);
                                     }
+                                  }
                                   : undefined
                               }
                               className="relative m-1 rounded border-l-2 p-1.5 flex flex-col justify-center min-w-0 min-h-0 overflow-hidden pointer-events-auto group/ev"
