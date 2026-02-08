@@ -27,7 +27,7 @@ This is a **demo** app. The team intentionally uses **free-tier** keys only. The
 
 All text/multimodal calls (study material, quiz explanations, translations, etc.) go through `services/geminiService.ts`, which uses a **list of models** instead of a single one. If the first model returns a **rate-limit** error (HTTP 429, `RESOURCE_EXHAUSTED`, or a message containing “rate limit” or “quota”), the service automatically retries with the next model in the list. Other errors are not retried.
 
-**Order:** primary (see below) → `gemini-2.5-flash` → `gemini-2.5-flash-lite` → `gemma-3-27b-it`.
+**Order:** primary (see below) → `gemini-2.5-flash` → `gemini-2.5-flash-lite`.
 
 - **Primary model:** Set via `GEMINI_TEXT_MODEL` in `.env.local` (or `VITE_GEMINI_TEXT_MODEL`). Default is `gemini-3-flash-preview`. Only this first model is overridable; the fallback list is fixed in code.
 - **When fallback is used:** Only when the API response is treated as a rate-limit error. A successful response from any model is returned; no fallback is tried.

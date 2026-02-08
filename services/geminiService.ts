@@ -13,16 +13,11 @@ const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
  * Text/multimodal model list for Gemini. The first model is used for every request;
  * if it returns a rate-limit error (429, RESOURCE_EXHAUSTED, or message containing
  * "rate limit" / "quota"), the next model in the list is tried automatically.
- * Order: primary (env or default) → gemini-2.5-flash → gemini-2.5-flash-lite → gemma-3-27b-it.
+ * Order: primary (env or default) → gemini-2.5-flash → gemini-2.5-flash-lite.
  * Override the primary only via GEMINI_TEXT_MODEL; fallbacks are fixed in code.
  */
 const TEXT_MODEL_PRIMARY = process.env.GEMINI_TEXT_MODEL || "gemini-3-flash-preview";
-const TEXT_MODELS: string[] = [
-  TEXT_MODEL_PRIMARY,
-  "gemini-2.5-flash",
-  "gemini-2.5-flash-lite",
-  "gemma-3-27b-it",
-];
+const TEXT_MODELS: string[] = [TEXT_MODEL_PRIMARY, "gemini-2.5-flash", "gemini-2.5-flash-lite"];
 
 /** Small thinking budget (tokens) for mission generation and student interventions. */
 const THINKING_BUDGET_SMALL = 1024;
