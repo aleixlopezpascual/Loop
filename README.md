@@ -2,6 +2,10 @@
 
 **Loop** is an AI-powered study app built with the **Google Gemini 3 API**. It turns notes, links, photos, and video into **grade-adapted study plans**—outlines, mind maps, flashcards, quizzes, and activities—and gives students a **voice and text live tutor** with their mission content. Built for the [Gemini 3 Hackathon](https://gemini3.devpost.com).
 
+## Inspiration
+
+Students and teachers often struggle with fragmented materials—scattered notes, Wikipedia links, or class videos. This disconnect affects everyone: **teachers** find it difficult to build structured study plans, while **students** lack access to high-quality resources and real-time support. Meanwhile, **parents** often feel sidelined, unable to track what their children are learning or how to help them. That’s why we built Loop. We transform these raw inputs into grade-appropriate outlines, mindmaps, flashcards, quizzes, and activities, paired with an AI tutor that students can interact with via voice or text—all in one app.
+
 ## Built with Gemini 3
 
 Loop is powered by the **Gemini 3 API** end to end:
