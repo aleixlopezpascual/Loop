@@ -29,7 +29,7 @@
     "@google/genai": "^1.32.0",
     "@supabase/supabase-js": "^2.93.3",
     "html2canvas": "1.4.1",
-    "jspdf": "^4.1.0",
+    "jspdf": "^4.2.1",
     "lucide-react": "^0.559.0",
     "react": "^19.2.1",
     "react-dom": "^19.2.1",
